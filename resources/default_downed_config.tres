@@ -1,0 +1,66 @@
+[gd_resource type="Resource" script_class="DownedConfig" load_steps=2 format=3 uid="uid://downed_default_config"]
+
+[ext_resource type="Script" path="res://scripts/downed/downed_config.gd" id="1_config"]
+
+[resource]
+script = ExtResource("1_config")
+enable_downed_system = true
+bleedout_time = 45.0
+revive_time = 3.0
+revive_distance = 80.0
+pause_revive_if_ally_leaves = true
+reset_revive_progress_on_leave = false
+can_be_downed_multiple_times = true
+invulnerability_after_revive = true
+invulnerability_duration = 3.0
+reduce_bleedout_on_subsequent_downs = false
+bleedout_reduction_per_down = 0.15
+max_downs_before_permadeath = 0
+enemies_attack_downed = false
+enemies_attack_downed_damage_multiplier = 0.5
+enemies_prioritize_downed = false
+death_condition = 0
+instant_death_in_solo = false
+can_crawl = true
+crawl_speed_multiplier = 0.2
+can_rotate_view = true
+downed_tint_color = Color(0.5, 0.5, 0.5, 0.8)
+show_help_indicator = true
+help_indicator_color = Color(1, 0.2, 0.2, 1)
+help_indicator_size = 48
+progress_circle_color = Color(0.2, 1, 0.3, 1)
+bleedout_bar_color = Color(1, 0.3, 0.3, 1)
+progress_circle_thickness = 6.0
+progress_circle_radius = 50.0
+show_revive_range_circle = true
+revive_range_color = Color(0.3, 1, 0.3, 0.2)
+enable_critical_particles = true
+particle_rate = 15
+particle_color = Color(1, 0.2, 0.2, 1)
+breathing_animation = true
+breathing_speed = 1.5
+ai_revive_allies = true
+ai_detection_range = 500.0
+ai_knight_revive_priority = 10
+ai_archer_revive_priority = 5
+ai_cleric_revive_priority = 8
+ai_abort_revive_if_enemies_near = true
+ai_abort_distance = 150.0
+enable_downed_sounds = false
+downed_sound_path = ""
+revive_sound_path = ""
+revive_complete_sound_path = ""
+death_sound_path = ""
+show_downed_count_in_hud = true
+show_bleedout_timer_on_healthbar = true
+downed_healthbar_color = Color(1, 0.3, 0.3, 1)
+blink_downed_healthbars = true
+blink_speed = 2.0
+send_downed_message = true
+custom_downed_message = ""
+send_revived_message = true
+custom_revived_message = ""
+revive_hp_percent = 0.5
+hp_regen_after_revive = true
+hp_regen_duration = 10.0
+hp_regen_rate = 2

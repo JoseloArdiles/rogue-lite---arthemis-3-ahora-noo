@@ -1,0 +1,227 @@
+[gd_scene load_steps=4 format=3 uid="uid://o4ykdb4uvctr"]
+
+[ext_resource type="Script" uid="uid://b2d1hv5nf1x6h" path="res://scripts/multiplayer/lobby/multiplayer_lobby.gd" id="1_8ihvg"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_0t1s1"]
+bg_color = Color(0.17215216, 0.17215216, 0.17215216, 1)
+border_width_left = 3
+border_width_top = 3
+border_width_right = 3
+border_width_bottom = 3
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_4ea5e"]
+bg_color = Color(0.17215216, 0.17215216, 0.17215216, 1)
+border_width_left = 3
+border_width_top = 3
+border_width_right = 3
+border_width_bottom = 3
+
+[node name="MultiplayerLobby" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_8ihvg")
+
+[node name="Fondo" type="ColorRect" parent="."]
+z_index = -1
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0, 0, 0, 1)
+
+[node name="MainContainer" type="VBoxContainer" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/separation = 5
+
+[node name="LeftPanel" type="VBoxContainer" parent="MainContainer"]
+custom_minimum_size = Vector2(400, 0)
+layout_mode = 2
+theme_override_constants/separation = 15
+
+[node name="TitleLabel" type="Label" parent="MainContainer/LeftPanel"]
+layout_mode = 2
+text = "SERVIDORES DISPONIBLES"
+
+[node name="ScrollContainer" type="ScrollContainer" parent="MainContainer/LeftPanel"]
+custom_minimum_size = Vector2(600, 400)
+layout_mode = 2
+
+[node name="ServerList" type="VBoxContainer" parent="MainContainer/LeftPanel/ScrollContainer"]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="ButtonsContainer" type="HBoxContainer" parent="MainContainer/LeftPanel"]
+custom_minimum_size = Vector2(400, 0)
+layout_mode = 2
+theme_override_constants/separation = 20
+
+[node name="CreateServerButton" type="Button" parent="MainContainer/LeftPanel/ButtonsContainer"]
+layout_mode = 2
+text = "Crear Servidor"
+
+[node name="RefreshButton" type="Button" parent="MainContainer/LeftPanel/ButtonsContainer"]
+layout_mode = 2
+text = "Actualizar"
+
+[node name="BackButton" type="Button" parent="MainContainer/LeftPanel/ButtonsContainer"]
+layout_mode = 2
+text = "Volver"
+
+[node name="RightPanel" type="VBoxContainer" parent="MainContainer"]
+layout_mode = 2
+
+[node name="PlayerInfoContainer" type="VBoxContainer" parent="MainContainer/RightPanel"]
+layout_mode = 2
+
+[node name="PlayerInfoContainer" type="Label" parent="MainContainer/RightPanel/PlayerInfoContainer"]
+layout_mode = 2
+text = "Tu nombre:"
+
+[node name="PlayerNameInput" type="LineEdit" parent="MainContainer/RightPanel/PlayerInfoContainer"]
+layout_mode = 2
+
+[node name="PlayerCountLabel" type="Label" parent="MainContainer/RightPanel/PlayerInfoContainer"]
+layout_mode = 2
+text = "Jugadores: 0"
+
+[node name="StatusLabel" type="Label" parent="MainContainer/RightPanel"]
+layout_mode = 2
+text = "Estado: Esperando..."
+
+[node name="CreateServerPanel" type="Panel" parent="."]
+custom_minimum_size = Vector2(500, 400)
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -250.0
+offset_top = -200.0
+offset_right = 250.0
+offset_bottom = 200.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_0t1s1")
+
+[node name="VBoxContainer" type="VBoxContainer" parent="CreateServerPanel"]
+layout_mode = 1
+anchors_preset = 13
+anchor_left = 0.5
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_left = -123.5
+offset_right = 123.5
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/separation = 6
+
+[node name="TitleLabel" type="Label" parent="CreateServerPanel/VBoxContainer"]
+layout_mode = 2
+text = "CREAR SERVIDOR"
+horizontal_alignment = 1
+
+[node name="ServerNameInput" type="LineEdit" parent="CreateServerPanel/VBoxContainer"]
+layout_mode = 2
+
+[node name="MaxPlayersContainer" type="HBoxContainer" parent="CreateServerPanel/VBoxContainer"]
+layout_mode = 2
+
+[node name="Label" type="Label" parent="CreateServerPanel/VBoxContainer/MaxPlayersContainer"]
+layout_mode = 2
+text = "Jugadores máximos:"
+
+[node name="MaxPlayersSpin" type="SpinBox" parent="CreateServerPanel/VBoxContainer/MaxPlayersContainer"]
+layout_mode = 2
+min_value = 2.0
+max_value = 8.0
+value = 4.0
+
+[node name="PortContainer" type="HBoxContainer" parent="CreateServerPanel/VBoxContainer"]
+layout_mode = 2
+theme_override_constants/separation = 5
+
+[node name="Label" type="Label" parent="CreateServerPanel/VBoxContainer/PortContainer"]
+layout_mode = 2
+text = "Puerto:"
+
+[node name="PortInput" type="LineEdit" parent="CreateServerPanel/VBoxContainer/PortContainer"]
+layout_mode = 2
+text = "3500"
+placeholder_text = "Puerto"
+
+[node name="ButtonsContainer" type="HBoxContainer" parent="CreateServerPanel/VBoxContainer"]
+layout_mode = 2
+alignment = 1
+
+[node name="ConfirmButton" type="Button" parent="CreateServerPanel/VBoxContainer/ButtonsContainer"]
+layout_mode = 2
+text = "Crear"
+
+[node name="CancelButton" type="Button" parent="CreateServerPanel/VBoxContainer/ButtonsContainer"]
+layout_mode = 2
+text = "Cancelar"
+
+[node name="JoinServerPanel" type="Panel" parent="."]
+visible = false
+custom_minimum_size = Vector2(500, 400)
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -250.0
+offset_top = -200.0
+offset_right = 250.0
+offset_bottom = 200.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_4ea5e")
+
+[node name="VBoxContainer" type="VBoxContainer" parent="JoinServerPanel"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/separation = 6
+
+[node name="TitleLabel" type="Label" parent="JoinServerPanel/VBoxContainer"]
+layout_mode = 2
+text = "UNIRSE A SERVIDOR"
+horizontal_alignment = 1
+
+[node name="IPInput" type="LineEdit" parent="JoinServerPanel/VBoxContainer"]
+layout_mode = 2
+placeholder_text = "IP del servidor"
+alignment = 1
+
+[node name="PortInput" type="LineEdit" parent="JoinServerPanel/VBoxContainer"]
+layout_mode = 2
+placeholder_text = "Puerto"
+alignment = 1
+
+[node name="ButtonsContainer" type="HBoxContainer" parent="JoinServerPanel/VBoxContainer"]
+layout_mode = 2
+alignment = 1
+
+[node name="ConfirmButton" type="Button" parent="JoinServerPanel/VBoxContainer/ButtonsContainer"]
+layout_mode = 2
+text = "Conectar"
+
+[node name="CancelButton" type="Button" parent="JoinServerPanel/VBoxContainer/ButtonsContainer"]
+layout_mode = 2
+text = "Cancelar"

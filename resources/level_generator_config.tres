@@ -1,0 +1,9 @@
+[gd_resource type="Resource" script_class="LevelGeneratorConfig" load_steps=2 format=3 uid="uid://g5i58q7cou0e"]
+
+[ext_resource type="Script" uid="uid://d21sg2epehj6k" path="res://scripts/level_generation/level_generator_config.gd" id="1_abcde"]
+
+[resource]
+script = ExtResource("1_abcde")
+use_seeding = false
+destructible_object_scene = "\"res://scenes/level_objects/mesa.tscn\""
+metadata/_custom_type_script = "uid://d21sg2epehj6k"

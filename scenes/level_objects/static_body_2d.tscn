@@ -1,0 +1,16 @@
+[gd_scene load_steps=4 format=3 uid="uid://sxb88xtum6se"]
+
+[ext_resource type="Script" uid="uid://xdbiakxl260p" path="res://scripts/level_generation/destructible_object.gd" id="1_hdc5e"]
+
+[sub_resource type="Texture2DRD" id="Texture2DRD_1v3yc"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_f2k6w"]
+
+[node name="StaticBody2D" type="StaticBody2D"]
+script = ExtResource("1_hdc5e")
+
+[node name="Sprite2D" type="Sprite2D" parent="."]
+texture = SubResource("Texture2DRD_1v3yc")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+shape = SubResource("RectangleShape2D_f2k6w")

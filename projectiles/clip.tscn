@@ -1,0 +1,17 @@
+[gd_scene load_steps=4 format=3 uid="uid://dt5e25ukv5s0v"]
+
+[ext_resource type="Script" uid="uid://c66cbo1kkbhd7" path="res://scripts/projectiles/clip.gd" id="1_0tdik"]
+[ext_resource type="Texture2D" uid="uid://2q1jshotp1tl" path="res://assets/props_itens/barrel.png" id="2_5114h"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_5114h"]
+
+[node name="Area2D" type="Area2D"]
+collision_layer = 0
+collision_mask = 2
+script = ExtResource("1_0tdik")
+
+[node name="Sprite2D" type="Sprite2D" parent="."]
+texture = ExtResource("2_5114h")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+shape = SubResource("RectangleShape2D_5114h")

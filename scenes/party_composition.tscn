@@ -1,0 +1,90 @@
+[gd_scene load_steps=2 format=3 uid="uid://2kpy5je2uumj"]
+
+[ext_resource type="Script" uid="uid://ersnix87q6p8" path="res://scripts/ui/menus/party_composition.gd" id="1_gli4i"]
+
+[node name="PartyComposition" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_gli4i")
+
+[node name="ColorRect" type="ColorRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0, 0, 0, 0.83137256)
+
+[node name="MenuContainer" type="VBoxContainer" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="TitleLabel" type="Label" parent="MenuContainer"]
+layout_mode = 2
+text = "Select ia company"
+horizontal_alignment = 1
+
+[node name="PlayerCharacterContainer" type="VBoxContainer" parent="MenuContainer"]
+custom_minimum_size = Vector2(0, 60)
+layout_mode = 2
+
+[node name="PlayerCharLabel" type="Label" parent="MenuContainer/PlayerCharacterContainer"]
+layout_mode = 2
+horizontal_alignment = 1
+
+[node name="SlotsLabel" type="Label" parent="MenuContainer"]
+layout_mode = 2
+horizontal_alignment = 1
+
+[node name="AddAIContainer" type="HBoxContainer" parent="MenuContainer"]
+layout_mode = 2
+theme_override_constants/separation = 10
+alignment = 1
+
+[node name="AddKnightButton" type="Button" parent="MenuContainer/AddAIContainer"]
+layout_mode = 2
+text = "Add Knight AI"
+
+[node name="AddArcherButton" type="Button" parent="MenuContainer/AddAIContainer"]
+layout_mode = 2
+text = "Add Archer AI"
+
+[node name="AddClericButton" type="Button" parent="MenuContainer/AddAIContainer"]
+layout_mode = 2
+text = "Add Cleric AI"
+
+[node name="AICharactersContainer" type="VBoxContainer" parent="MenuContainer"]
+layout_mode = 2
+alignment = 1
+
+[node name="Label" type="Label" parent="MenuContainer/AICharactersContainer"]
+layout_mode = 2
+text = "AI Companions:"
+horizontal_alignment = 1
+
+[node name="AIList" type="VBoxContainer" parent="MenuContainer/AICharactersContainer"]
+custom_minimum_size = Vector2(40, 50)
+layout_mode = 2
+alignment = 1
+
+[node name="ActionButtons" type="HBoxContainer" parent="MenuContainer"]
+layout_mode = 2
+alignment = 1
+
+[node name="StartButton" type="Button" parent="MenuContainer/ActionButtons"]
+layout_mode = 2
+theme_override_constants/outline_size = 3
+text = "iniciar"
+
+[node name="BackButton" type="Button" parent="MenuContainer/ActionButtons"]
+layout_mode = 2
+text = "regresar"

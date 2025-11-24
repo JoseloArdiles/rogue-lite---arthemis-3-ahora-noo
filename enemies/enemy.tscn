@@ -1,0 +1,28 @@
+[gd_scene load_steps=6 format=3 uid="uid://cabf6yr7ol2gn"]
+
+[ext_resource type="PackedScene" uid="uid://d30s0lr2nflaa" path="res://scenes/character.tscn" id="1_7frlh"]
+[ext_resource type="Script" uid="uid://cuoy2a5lh1hxu" path="res://scripts/enemies/enemy_base.gd" id="2_orwns"]
+[ext_resource type="Script" uid="uid://bquvwls55eemd" path="res://scripts/core/combat_stats.gd" id="3_orwns"]
+[ext_resource type="Resource" uid="uid://byo46fkfx7hbs" path="res://resources/default_hit_effects.tres" id="4_a6vjd"]
+
+[sub_resource type="Resource" id="Resource_a6vjd"]
+script = ExtResource("3_orwns")
+max_hp = 2
+move_speed = 80
+knockback_force = 50
+metadata/_custom_type_script = "uid://bquvwls55eemd"
+
+[node name="Enemy" instance=ExtResource("1_7frlh")]
+collision_layer = 12
+collision_mask = 2
+script = ExtResource("2_orwns")
+combat_stats = SubResource("Resource_a6vjd")
+hit_effects = ExtResource("4_a6vjd")
+
+[node name="PathTimer" type="Timer" parent="." index="4"]
+wait_time = 0.5
+autostart = true
+
+[node name="NavigationAgent2D" type="NavigationAgent2D" parent="." index="5"]
+
+[connection signal="timeout" from="PathTimer" to="." method="_on_path_timer_timeout"]

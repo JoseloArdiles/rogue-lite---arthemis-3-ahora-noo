@@ -1,0 +1,24 @@
+[gd_scene load_steps=4 format=3 uid="uid://gp8gebswwr1o"]
+
+[ext_resource type="Script" uid="uid://x737le2mtwan" path="res://scripts/combat/healing_cup.gd" id="1_7lkjs"]
+[ext_resource type="Texture2D" uid="uid://dfkxajh254rhh" path="res://assets/heroes/cup.png" id="2_136dl"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_0htdj"]
+size = Vector2(7, 9)
+
+[node name="HealingCup" type="Area2D"]
+collision_layer = 64
+collision_mask = 3
+script = ExtResource("1_7lkjs")
+heal_radius = 40.0
+
+[node name="Sprite2D" type="Sprite2D" parent="."]
+texture_filter = 1
+texture = ExtResource("2_136dl")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+position = Vector2(0.5, -1.5)
+shape = SubResource("RectangleShape2D_0htdj")
+
+[node name="CPUParticles2D" type="CPUParticles2D" parent="."]
+emitting = false

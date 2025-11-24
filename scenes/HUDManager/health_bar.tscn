@@ -1,0 +1,75 @@
+[gd_scene load_steps=6 format=3 uid="uid://chlum0xm3iugv"]
+
+[ext_resource type="Script" uid="uid://c8ftpjtktvgor" path="res://scripts/ui/hud/health_bar.gd" id="1_1bvlm"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_1bvlm"]
+bg_color = Color(0, 0, 0, 0.5)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_y3kqx"]
+bg_color = Color(1, 0.78431374, 0, 1)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0, 0, 0, 1)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_6opq1"]
+bg_color = Color(0.47772512, 0.47772512, 0.47772512, 0)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_tujlf"]
+bg_color = Color(0.7058824, 0.078431375, 0.078431375, 1)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0, 0, 0, 1)
+
+[node name="HealthBar" type="Control"]
+custom_minimum_size = Vector2(40, 6)
+layout_mode = 3
+anchors_preset = 0
+offset_left = 1.0
+offset_top = 1.0
+offset_right = 58.0
+offset_bottom = 11.0
+script = ExtResource("1_1bvlm")
+
+[node name="HealthBarBack" type="ProgressBar" parent="."]
+custom_minimum_size = Vector2(40, 6)
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_styles/background = SubResource("StyleBoxFlat_1bvlm")
+theme_override_styles/fill = SubResource("StyleBoxFlat_y3kqx")
+value = 100.0
+show_percentage = false
+
+[node name="HealthBarFront" type="ProgressBar" parent="."]
+custom_minimum_size = Vector2(40, 6)
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_styles/background = SubResource("StyleBoxFlat_6opq1")
+theme_override_styles/fill = SubResource("StyleBoxFlat_tujlf")
+value = 100.0
+show_percentage = false
+
+[node name="HealthLabel" type="Label" parent="."]
+custom_minimum_size = Vector2(40, 6)
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/outline_size = 2
+theme_override_font_sizes/font_size = 6
+text = "100/100"
+horizontal_alignment = 1
+vertical_alignment = 1

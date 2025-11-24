@@ -1,0 +1,19 @@
+[remap]
+
+importer="mp3"
+type="AudioStreamMP3"
+uid="uid://ceoidier0n0yi"
+path="res://.godot/imported/Office Survival Loop.mp3-ca57efa921c46b70d3d9fcfbd254d76f.mp3str"
+
+[deps]
+
+source_file="res://sounds/music/Office Survival Loop.mp3"
+dest_files=["res://.godot/imported/Office Survival Loop.mp3-ca57efa921c46b70d3d9fcfbd254d76f.mp3str"]
+
+[params]
+
+loop=false
+loop_offset=0
+bpm=0
+beat_count=0
+bar_beats=4

@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="HitEffectsConfig" load_steps=2 format=3 uid="uid://oata33yrshut"]
+
+[ext_resource type="Script" uid="uid://dtrxddolo1x41" path="res://scripts/effects/hit_effects_config.gd" id="1_pvxgf"]
+
+[resource]
+script = ExtResource("1_pvxgf")
+particle_count = 12
+particle_damage_color = Color(1, 0.5019608, 0.2, 1)
+shake_intensity = 10.0
+metadata/_custom_type_script = "uid://dtrxddolo1x41"

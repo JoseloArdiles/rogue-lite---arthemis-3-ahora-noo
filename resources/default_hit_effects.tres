@@ -1,0 +1,7 @@
+[gd_resource type="Resource" script_class="HitEffectsConfig" load_steps=2 format=3 uid="uid://byo46fkfx7hbs"]
+
+[ext_resource type="Script" uid="uid://dtrxddolo1x41" path="res://scripts/effects/hit_effects_config.gd" id="1_f4emc"]
+
+[resource]
+script = ExtResource("1_f4emc")
+metadata/_custom_type_script = "uid://dtrxddolo1x41"

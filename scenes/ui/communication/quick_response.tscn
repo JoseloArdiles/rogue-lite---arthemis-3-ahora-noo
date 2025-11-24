@@ -1,0 +1,6 @@
+[gd_scene load_steps=2 format=3 uid="uid://bugges5sxm6en"]
+
+[ext_resource type="Script" uid="uid://dtgcn3uo7md7p" path="res://scripts/ui/communication/quick_response.gd" id="1_f2wqc"]
+
+[node name="QuickResponse" type="Node2D"]
+script = ExtResource("1_f2wqc")

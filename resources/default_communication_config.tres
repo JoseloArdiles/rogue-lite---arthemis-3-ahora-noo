@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="CommunicationConfig" load_steps=2 format=3 uid="uid://sge6ytvynei2"]
+
+[ext_resource type="Script" uid="uid://chlsvplnejueq" path="res://resources/communication_config.gd" id="1_kqxyj"]
+
+[resource]
+script = ExtResource("1_kqxyj")
+enable_chat_log = false
+enable_typing_indicator = false
+enable_ping_system = false
+enable_contextual_messages = false
+contextual_boss_detection = false
+metadata/_custom_type_script = "uid://chlsvplnejueq"

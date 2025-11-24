@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="HitEffectsConfig" load_steps=2 format=3 uid="uid://c2lcldtohungl"]
+
+[ext_resource type="Script" uid="uid://dtrxddolo1x41" path="res://scripts/effects/hit_effects_config.gd" id="1_cp73x"]
+
+[resource]
+script = ExtResource("1_cp73x")
+particle_damage_color = Color(0.16078432, 0.9490196, 0.3254902, 1)
+enable_screen_shake = false
+enable_knockback_trail = true
+trail_count = 4
+metadata/_custom_type_script = "uid://dtrxddolo1x41"

@@ -1,0 +1,17 @@
+[gd_scene load_steps=3 format=3 uid="uid://d30s0lr2nflaa"]
+
+[ext_resource type="Script" uid="uid://c5wa7lkl0eqgv" path="res://scripts/core/character_base.gd" id="1_c3xf5"]
+[ext_resource type="Script" uid="uid://c0xoou4twuhyf" path="res://scripts/FSM.gd" id="2_m466x"]
+
+[node name="CharacterKnight" type="CharacterBody2D"]
+script = ExtResource("1_c3xf5")
+
+[node name="FiniteStateMachine" type="Node" parent="."]
+script = ExtResource("2_m466x")
+metadata/_custom_type_script = "uid://c0xoou4twuhyf"
+
+[node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="."]
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+
+[node name="AnimationPlayer" type="AnimationPlayer" parent="."]

@@ -1,0 +1,94 @@
+[gd_scene load_steps=4 format=3 uid="uid://cmlosphqfc0wf"]
+
+[ext_resource type="Script" uid="uid://bveex5s0ui4ll" path="res://scripts/ui/hud/world_health_bar.gd" id="1_71sfv"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_71sfv"]
+bg_color = Color(1, 0.9019608, 0, 1)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_nt7ea"]
+bg_color = Color(0.9098039, 0.20784314, 0.20784314, 1)
+
+[node name="WorldHealthBar" type="Control"]
+layout_mode = 3
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -20.0
+offset_top = -20.0
+offset_right = 20.0
+offset_bottom = 20.0
+grow_horizontal = 2
+grow_vertical = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
+script = ExtResource("1_71sfv")
+damage_delay = 0.7
+
+[node name="BackgroundPanel" type="Panel" parent="."]
+custom_minimum_size = Vector2(80, 20)
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -60.0
+offset_top = -30.0
+offset_right = 20.0
+offset_bottom = -10.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="VBoxContainer" type="Control" parent="BackgroundPanel"]
+anchors_preset = 0
+offset_top = 45.5
+offset_right = 80.0
+offset_bottom = 45.5
+
+[node name="NameLabel" type="Label" parent="BackgroundPanel/VBoxContainer"]
+layout_mode = 0
+offset_left = 1.0
+offset_top = -47.5
+offset_right = 81.0
+offset_bottom = -34.5
+theme_override_constants/outline_size = 2
+theme_override_font_sizes/font_size = 9
+text = "Player"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="HealthBarBack" type="ProgressBar" parent="BackgroundPanel/VBoxContainer"]
+custom_minimum_size = Vector2(70, 8)
+layout_mode = 0
+offset_top = -34.0
+offset_right = 80.0
+offset_bottom = -26.0
+theme_override_colors/font_color = Color(0.9490196, 0.9490196, 0.9490196, 0)
+theme_override_colors/font_outline_color = Color(0, 0, 0, 0)
+theme_override_styles/fill = SubResource("StyleBoxFlat_71sfv")
+value = 100.0
+show_percentage = false
+
+[node name="HealthBarFront" type="ProgressBar" parent="BackgroundPanel/VBoxContainer"]
+custom_minimum_size = Vector2(70, 8)
+layout_mode = 0
+offset_top = -34.5
+offset_right = 80.0
+offset_bottom = -26.5
+theme_override_styles/fill = SubResource("StyleBoxFlat_nt7ea")
+value = 100.0
+show_percentage = false
+
+[node name="HPLabel" type="Label" parent="BackgroundPanel/VBoxContainer"]
+texture_filter = 1
+layout_mode = 0
+offset_top = -37.5
+offset_right = 80.0
+offset_bottom = -24.5
+theme_override_constants/outline_size = 1
+theme_override_font_sizes/font_size = 9
+text = "10/10"
+horizontal_alignment = 1
+vertical_alignment = 1
