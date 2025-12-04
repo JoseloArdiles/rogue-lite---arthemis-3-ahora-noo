@@ -21,6 +21,7 @@ var current_scene: String = ""
 var is_transitioning: bool = false
 var transition_layer: CanvasLayer = null
 var fade_rect: ColorRect = null
+var loading_screen: LoadingScreen = null
 
 # ==================== CONFIGURACIÓN ====================
 
@@ -42,15 +43,31 @@ signal transition_finished()
 func _ready() -> void:
 	# Crear capa de transición
 	_create_transition_layer()
+	_create_loading_screen()
 	
 	# Detectar escena actual
 	_detect_current_scene()
 	
 	print("SceneManager initialized")
 
+func _create_loading_screen() -> void:
+	var loading_scene = load("res://scenes/ui/loading_screen.tscn")
+	if loading_scene:
+		# ✅ Crear un CanvasLayer específico para la loading screen
+		var loading_layer = CanvasLayer.new()
+		loading_layer.layer = 100  # Siempre visible encima de todo
+		add_child(loading_layer)
+		
+		loading_screen = loading_scene.instantiate()
+		loading_layer.add_child(loading_screen)
+		loading_screen.loading_completed.connect(_on_loading_screen_completed)
+		print("Loading Screen system ready")
+	else:
+		push_warning("Loading screen scene not found!")
+
 func _create_transition_layer() -> void:
 	transition_layer = CanvasLayer.new()
-	transition_layer.layer = 100  # Siempre encima
+	transition_layer.layer = 99  # ✅ CAMBIO: Un nivel DEBAJO de loading screen
 	add_child(transition_layer)
 	
 	fade_rect = ColorRect.new()
@@ -117,46 +134,71 @@ func return_to_main_menu() -> void:
 
 # ==================== TRANSICIÓN ====================
 
+var _pending_scene_path: String = ""
+
 func _change_scene(scene_path: String, scene_name: String, _force_reload: bool) -> void:
 	is_transitioning = true
 	
 	var from_scene = current_scene
 	current_scene = scene_name
 	
-	# Emitir señales
 	scene_changing.emit(from_scene, scene_name)
 	transition_started.emit()
 	
-	print("═══════════════════════════════════════")
+	print("╔══════════════════════════════════════╗")
 	print("Scene Transition")
 	print("  From: ", from_scene)
 	print("  To: ", scene_name)
-	print("  Path: ", scene_path)
-	print("═══════════════════════════════════════")
+	print("  Use Loading Screen: ", should_use_loading_screen(scene_name))
+	print("╚══════════════════════════════════════╝")
 	
-	# Fade out
-	await _fade_out()
+	_pending_scene_path = scene_path
 	
-	# Cambiar escena
-	var error = get_tree().change_scene_to_file(scene_path)
-	
-	if error != OK:
-		push_error("Failed to load scene: ", scene_path, " Error: ", error)
+	# ✅ CAMBIO CRÍTICO: Decidir flujo ANTES del fade
+	if should_use_loading_screen(scene_name) and loading_screen:
+		# CON loading screen: fade out → quitar fade → mostrar loading screen → cargar escena
+		await _fade_out()
+		
+		# ✅ IMPORTANTE: Quitar el fade negro INMEDIATAMENTE
+		if fade_rect:
+			fade_rect.modulate.a = 0.0
+		
+		# Ahora mostrar loading screen (ya sin fade negro)
+		loading_screen.start_loading(scene_name)
+		# La loading screen emitirá loading_completed cuando termine
+	else:
+		# SIN loading screen: fade out → cargar escena → fade in
+		await _fade_out()
+		_load_scene_directly()
+
+func _on_loading_screen_completed() -> void:
+	print("Loading screen completed, now loading actual scene...")
+	_load_scene_directly()
+
+func _load_scene_directly() -> void:
+	if _pending_scene_path == "":
+		push_error("No pending scene to load!")
 		is_transitioning = false
 		return
 	
-	# Esperar un frame para que la escena cargue
-	await get_tree().process_frame
+	var error = get_tree().change_scene_to_file(_pending_scene_path)
+	if error != OK:
+		push_error("Failed to load scene: ", _pending_scene_path)
+		is_transitioning = false
+		return
 	
-	# Fade in
+	_pending_scene_path = ""
+	
+	await get_tree().process_frame
 	await _fade_in()
 	
-	# Finalizar
 	is_transitioning = false
-	scene_changed.emit(scene_name)
+	scene_changed.emit(current_scene)
 	transition_finished.emit()
-	
-	print("Scene transition complete: ", scene_name)
+
+func should_use_loading_screen(scene_name: String) -> bool:
+	# Solo mostrar loading screen al entrar al juego
+	return scene_name == "game"
 
 func _fade_out() -> void:
 	if not fade_rect:

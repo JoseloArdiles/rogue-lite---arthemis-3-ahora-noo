@@ -1,0 +1,208 @@
+[gd_scene load_steps=2 format=3 uid="uid://ip25yluk02fp"]
+
+[ext_resource type="Script" uid="uid://cpm3274bbi4b1" path="res://scripts/debug/multiplayer_testing.gd" id="1"]
+
+[node name="MultiplayerTesting" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1")
+
+[node name="Background" type="ColorRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.1, 0.1, 0.1, 1)
+
+[node name="MainContainer" type="VBoxContainer" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 20.0
+offset_top = 20.0
+offset_right = -20.0
+offset_bottom = -20.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/separation = 10
+
+[node name="TitleLabel" type="Label" parent="MainContainer"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 32
+text = "🧪 MULTIPLAYER TESTING"
+horizontal_alignment = 1
+
+[node name="StatusLabel" type="Label" parent="MainContainer"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 18
+text = "Status: Not Connected"
+horizontal_alignment = 1
+
+[node name="HSeparator" type="HSeparator" parent="MainContainer"]
+layout_mode = 2
+
+[node name="HBoxContainer" type="HBoxContainer" parent="MainContainer"]
+layout_mode = 2
+theme_override_constants/separation = 20
+
+[node name="LeftPanel" type="VBoxContainer" parent="MainContainer/HBoxContainer"]
+custom_minimum_size = Vector2(400, 0)
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="NetworkLabel" type="Label" parent="MainContainer/HBoxContainer/LeftPanel"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 20
+text = "🌐 NETWORK"
+
+[node name="ServerButtons" type="HBoxContainer" parent="MainContainer/HBoxContainer/LeftPanel"]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="HostButton" type="Button" parent="MainContainer/HBoxContainer/LeftPanel/ServerButtons"]
+layout_mode = 2
+size_flags_horizontal = 3
+text = "Host Server (ENet)"
+
+[node name="HostWebSocketButton" type="Button" parent="MainContainer/HBoxContainer/LeftPanel/ServerButtons"]
+layout_mode = 2
+size_flags_horizontal = 3
+text = "Host Server (WebSocket)"
+
+[node name="ClientButtons" type="HBoxContainer" parent="MainContainer/HBoxContainer/LeftPanel"]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="JoinButton" type="Button" parent="MainContainer/HBoxContainer/LeftPanel/ClientButtons"]
+layout_mode = 2
+size_flags_horizontal = 3
+text = "Join Server (ENet)"
+
+[node name="JoinWebSocketButton" type="Button" parent="MainContainer/HBoxContainer/LeftPanel/ClientButtons"]
+layout_mode = 2
+size_flags_horizontal = 3
+text = "Join Server (WebSocket)"
+
+[node name="DisconnectButton" type="Button" parent="MainContainer/HBoxContainer/LeftPanel"]
+layout_mode = 2
+text = "Disconnect"
+
+[node name="HSeparator2" type="HSeparator" parent="MainContainer/HBoxContainer/LeftPanel"]
+layout_mode = 2
+
+[node name="CharactersLabel" type="Label" parent="MainContainer/HBoxContainer/LeftPanel"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 20
+text = "👥 CHARACTERS"
+
+[node name="SpawnPlayerButton" type="Button" parent="MainContainer/HBoxContainer/LeftPanel"]
+layout_mode = 2
+text = "Spawn Local Player (Knight)"
+
+[node name="SpawnAIButton" type="Button" parent="MainContainer/HBoxContainer/LeftPanel"]
+layout_mode = 2
+text = "Spawn AI Character"
+
+[node name="ClearCharactersButton" type="Button" parent="MainContainer/HBoxContainer/LeftPanel"]
+layout_mode = 2
+text = "Clear All Characters"
+
+[node name="HSeparator3" type="HSeparator" parent="MainContainer/HBoxContainer/LeftPanel"]
+layout_mode = 2
+
+[node name="EnemiesLabel" type="Label" parent="MainContainer/HBoxContainer/LeftPanel"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 20
+text = "👾 ENEMIES"
+
+[node name="SpawnEnemyButton" type="Button" parent="MainContainer/HBoxContainer/LeftPanel"]
+layout_mode = 2
+text = "Spawn Enemy (Manual)"
+
+[node name="StartSpawningButton" type="Button" parent="MainContainer/HBoxContainer/LeftPanel"]
+layout_mode = 2
+text = "Start Enemy Spawning"
+
+[node name="StopSpawningButton" type="Button" parent="MainContainer/HBoxContainer/LeftPanel"]
+layout_mode = 2
+text = "Stop Enemy Spawning"
+
+[node name="ClearEnemiesButton" type="Button" parent="MainContainer/HBoxContainer/LeftPanel"]
+layout_mode = 2
+text = "Clear All Enemies"
+
+[node name="RightPanel" type="VBoxContainer" parent="MainContainer/HBoxContainer"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 10
+
+[node name="RoundsLabel" type="Label" parent="MainContainer/HBoxContainer/RightPanel"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 20
+text = "⏱️ ROUNDS"
+
+[node name="StartGameButton" type="Button" parent="MainContainer/HBoxContainer/RightPanel"]
+layout_mode = 2
+text = "Start Game / Round 1"
+
+[node name="CompleteRoundButton" type="Button" parent="MainContainer/HBoxContainer/RightPanel"]
+layout_mode = 2
+text = "Complete Current Round"
+
+[node name="SkipToBossButton" type="Button" parent="MainContainer/HBoxContainer/RightPanel"]
+layout_mode = 2
+text = "Skip to Boss Round"
+
+[node name="HSeparator4" type="HSeparator" parent="MainContainer/HBoxContainer/RightPanel"]
+layout_mode = 2
+
+[node name="DebugLabel" type="Label" parent="MainContainer/HBoxContainer/RightPanel"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 20
+text = "🔧 DEBUG"
+
+[node name="PrintStatusButton" type="Button" parent="MainContainer/HBoxContainer/RightPanel"]
+layout_mode = 2
+text = "Print All Status"
+
+[node name="SimulateLagButton" type="Button" parent="MainContainer/HBoxContainer/RightPanel"]
+layout_mode = 2
+text = "Simulate Lag (500ms)"
+
+[node name="HSeparator5" type="HSeparator" parent="MainContainer/HBoxContainer/RightPanel"]
+layout_mode = 2
+
+[node name="InfoLabel" type="Label" parent="MainContainer/HBoxContainer/RightPanel"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 14
+text = "ℹ️ INFO"
+
+[node name="InfoPanel" type="PanelContainer" parent="MainContainer/HBoxContainer/RightPanel"]
+layout_mode = 2
+size_flags_vertical = 3
+
+[node name="InfoText" type="RichTextLabel" parent="MainContainer/HBoxContainer/RightPanel/InfoPanel"]
+layout_mode = 2
+bbcode_enabled = true
+text = "[b]Platform:[/b] Desktop
+[b]Mode:[/b] None
+[b]Peers:[/b] 0
+[b]Characters:[/b] 0
+[b]Enemies:[/b] 0
+[b]Round:[/b] 0"
+fit_content = true
+
+[node name="HSeparator6" type="HSeparator" parent="MainContainer"]
+layout_mode = 2
+
+[node name="BottomLabel" type="Label" parent="MainContainer"]
+layout_mode = 2
+text = "Press buttons to test multiplayer functionality | Check console for detailed logs"
+horizontal_alignment = 1

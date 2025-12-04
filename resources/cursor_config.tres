@@ -1,0 +1,25 @@
+[gd_resource type="Resource" script_class="CursorConfig" load_steps=9 format=3 uid="uid://bhv2qo2k5jwwd"]
+
+[ext_resource type="Script" uid="uid://cofyq2nfxk2k8" path="res://resources/cursor_config.gd" id="1_6odyw"]
+[ext_resource type="Texture2D" uid="uid://bpxxbu836l3ow" path="res://cursors/ability.png" id="1_maq7r"]
+[ext_resource type="Texture2D" uid="uid://cjld2ec7ug5sh" path="res://cursors/menu.png" id="1_v1c8t"]
+[ext_resource type="Texture2D" uid="uid://gxqvw0k16obk" path="res://cursors/attack.png" id="2_kqddk"]
+[ext_resource type="Texture2D" uid="uid://1mmkmkvggnm3" path="res://cursors/unavailable.png" id="4_vy5mn"]
+[ext_resource type="Texture2D" uid="uid://du86bmnc8n06f" path="res://cursors/game.png" id="5_8mxp6"]
+[ext_resource type="Texture2D" uid="uid://dgdp1mkdrxv6y" path="res://cursors/interact.png" id="6_52v3m"]
+[ext_resource type="Texture2D" uid="uid://cbtyvqgsyjwvu" path="res://cursors/loading.png" id="7_lh8kj"]
+
+[resource]
+script = ExtResource("1_6odyw")
+default_cursor = ExtResource("1_v1c8t")
+menu_cursor = ExtResource("1_v1c8t")
+game_cursor = ExtResource("5_8mxp6")
+attack_cursor = ExtResource("2_kqddk")
+interact_cursor = ExtResource("6_52v3m")
+ability_cursor = ExtResource("1_maq7r")
+disabled_cursor = ExtResource("4_vy5mn")
+loading_cursor = ExtResource("7_lh8kj")
+default_cursor_size = Vector2i(8, 8)
+menu_cursor_scale = 0.5
+game_cursor_scale = 0.5
+metadata/_custom_type_script = "uid://cofyq2nfxk2k8"

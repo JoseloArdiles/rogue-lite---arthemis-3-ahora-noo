@@ -1,24 +1,33 @@
-[gd_scene load_steps=44 format=3 uid="uid://dp3nwr74gnc13"]
+[gd_scene load_steps=48 format=3 uid="uid://dp3nwr74gnc13"]
 
 [ext_resource type="PackedScene" uid="uid://d30s0lr2nflaa" path="res://scenes/character.tscn" id="1_61isr"]
 [ext_resource type="Script" uid="uid://1tqr2xcxrv4t" path="res://scripts/boss/deadline_boss.gd" id="1_hgqjb"]
 [ext_resource type="Script" uid="uid://0a2e3tfuwx8w" path="res://scripts/combat/hitbox.gd" id="2_gwkd7"]
 [ext_resource type="PackedScene" uid="uid://dt5e25ukv5s0v" path="res://projectiles/clip.tscn" id="3_2p2rm"]
-[ext_resource type="Script" uid="uid://bquvwls55eemd" path="res://scripts/core/combat_stats.gd" id="3_d6fyj"]
 [ext_resource type="PackedScene" uid="uid://c5sb11y20m3bj" path="res://projectiles/paper.tscn" id="4_5fab2"]
 [ext_resource type="Script" uid="uid://da7x22rdq1pb2" path="res://scripts/boss/DeadlineFSM.gd" id="4_jii42"]
+[ext_resource type="Script" uid="uid://cef0fg7ej64ge" path="res://scripts/boss/boss_telegraph_config.gd" id="5_4qc27"]
+[ext_resource type="Script" uid="uid://bquvwls55eemd" path="res://scripts/core/combat_stats.gd" id="5_5fab2"]
 [ext_resource type="Texture2D" uid="uid://dltbh5llvpxpt" path="res://assets/effects (new)/enemy_afterdead_explosion_anim_spritesheet.png" id="5_v115w"]
+[ext_resource type="Script" uid="uid://dtrxddolo1x41" path="res://scripts/effects/hit_effects_config.gd" id="6_4qc27"]
 [ext_resource type="Texture2D" uid="uid://dwrlrjjwhnjrh" path="res://assets/enemies/slime/slime_idle_spritesheet.png" id="6_sqhx5"]
 [ext_resource type="Texture2D" uid="uid://cwa05ag2h3tj4" path="res://assets/enemies/slime/slime_run_spritesheeet.png" id="7_2p2rm"]
 
-[sub_resource type="Resource" id="Resource_a6vjd"]
-script = ExtResource("3_d6fyj")
-max_hp = 100
-move_speed = 50
-acceleration = 30
-knockback_force = 50
-knockback_recovery = 1.0
+[sub_resource type="Resource" id="Resource_13jkc"]
+script = ExtResource("5_4qc27")
+metadata/_custom_type_script = "uid://cef0fg7ej64ge"
+
+[sub_resource type="Resource" id="Resource_7y1up"]
+script = ExtResource("5_5fab2")
+max_hp = 200
+move_speed = 30
+acceleration = 12
+knockback_recovery = 5.0
 metadata/_custom_type_script = "uid://bquvwls55eemd"
+
+[sub_resource type="Resource" id="Resource_t3h25"]
+script = ExtResource("6_4qc27")
+metadata/_custom_type_script = "uid://dtrxddolo1x41"
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_2ew7b"]
 atlas = ExtResource("7_2p2rm")
@@ -429,14 +438,21 @@ melee_range = 100.0
 preferred_distance = 250.0
 clip_scene = ExtResource("3_2p2rm")
 paper_scene = ExtResource("4_5fab2")
-heavy_stapler_damage = 1
-body_slam_damage = 2
+heavy_stapler_damage = 15
+body_slam_damage = 40
 body_slam_radius = 120.0
 body_slam_knockback = 400
 minion_scene = null
 max_minions = 3
 minion_spawn_interval = 25.0
-combat_stats = SubResource("Resource_a6vjd")
+telegraph_config = SubResource("Resource_13jkc")
+enable_telegraph = true
+enable_attack_names = true
+ranged_attack_cooldown = 2.0
+body_slam_cooldown = 5.0
+special_attack_cooldown = 10.0
+combat_stats = SubResource("Resource_7y1up")
+hit_effects = SubResource("Resource_t3h25")
 
 [node name="FiniteStateMachine" parent="." index="0"]
 script = ExtResource("4_jii42")

@@ -1,8 +1,7 @@
 extends Node
 
-## 🎮 CHARACTER SPAWNER - Sistema centralizado de spawning
-## Autoload: Añadir como "CharacterSpawner" en Project Settings
-## Maneja spawning de jugadores, IA y multiplayer de forma unificada
+## 🎮 CHARACTER SPAWNER - SINCRONIZADO PARA MULTIPLAYER
+## ✅ CORREGIDO: Sin call_local, servidor authoritative
 
 # ==================== SEÑALES ====================
 
@@ -14,15 +13,12 @@ signal all_characters_spawned()
 
 # ==================== CONFIGURACIÓN ====================
 
-## Tiempo de espera entre fases de inicialización (en segundos)
 @export var initialization_delay: float = 0.1
-
-## Habilitar logs detallados para debugging
 @export var verbose_logging: bool = true
+@export var spawn_effects_config: SpawnEffectsConfig
 
 # ==================== ESTADO ====================
 
-# Cola de spawns pendientes
 class SpawnRequest:
 	var character_type: PlayerManager.CharacterType
 	var spawn_position: Vector2
@@ -49,31 +45,57 @@ class SpawnRequest:
 		peer_id = p_peer_id
 		callback = p_callback
 
-var spawn_queue: Array[SpawnRequest] = []
 var spawned_characters: Dictionary = {}  # {character_id: Character}
-var is_processing_queue: bool = false
 var spawn_parent: Node = null
 var total_expected_spawns: int = 0
 var completed_spawns: int = 0
+var spawn_effect_manager: SpawnEffectManager = null
 
 # ==================== SETUP ====================
 
 func _ready() -> void:
 	_log("CharacterSpawner initialized")
 	
+	# Crear gestor de efectos
+	spawn_effect_manager = SpawnEffectManager.new()
+	add_child(spawn_effect_manager)
+	
+	# Cargar configuración por defecto si no existe
+	if not spawn_effects_config:
+		spawn_effects_config = _load_default_spawn_config()
+		_log("  └─ Loaded default spawn effects config")
+	
 	# Conectar a señales de multiplayer
 	if multiplayer.has_multiplayer_peer():
 		multiplayer.peer_connected.connect(_on_peer_connected)
 		multiplayer.peer_disconnected.connect(_on_peer_disconnected)
 
-## Configurar el nodo padre donde se agregarán los personajes
+func _load_default_spawn_config() -> SpawnEffectsConfig:
+	var config_path = "res://resources/default_spawn_effects.tres"
+	
+	if ResourceLoader.exists(config_path):
+		return load(config_path)
+	else:
+		var config = SpawnEffectsConfig.new()
+		config.entry_effect = SpawnEffectsConfig.EntryEffect.PORTAL_MAGICO
+		config.shield_effect = SpawnEffectsConfig.ShieldEffect.ESCUDO_HEXAGONAL
+		return config
+
 func set_spawn_parent(parent: Node) -> void:
 	spawn_parent = parent
 	_log("Spawn parent set: " + parent.name)
 
+func _auto_setup_spawn_parent() -> void:
+	var main_scene = get_tree().current_scene
+	
+	if main_scene:
+		spawn_parent = main_scene
+		_log("  └─ ✅ Auto-configured spawn_parent: " + main_scene.name)
+	else:
+		push_error("  └─ ❌ Could not find main scene for spawn_parent!")
+
 # ==================== 🎯 API PRINCIPAL ====================
 
-## Spawnear jugador local (single player o local multiplayer)
 func spawn_local_player(
 	character_type: PlayerManager.CharacterType,
 	spawn_pos: Vector2,
@@ -97,7 +119,6 @@ func spawn_local_player(
 	_log("🎮 Queueing local player spawn: " + character_id)
 	return await _spawn_character_immediate(request)
 
-## Spawnear personaje IA
 func spawn_ai_character(
 	character_type: PlayerManager.CharacterType,
 	spawn_pos: Vector2,
@@ -117,7 +138,6 @@ func spawn_ai_character(
 	_log("🤖 Queueing AI character spawn: " + ai_id)
 	return await _spawn_character_immediate(request)
 
-## Spawnear jugador remoto (multiplayer)
 func spawn_remote_player(
 	character_type: PlayerManager.CharacterType,
 	spawn_pos: Vector2,
@@ -139,9 +159,8 @@ func spawn_remote_player(
 	_log("📡 Queueing remote player spawn: " + character_id)
 	return await _spawn_character_immediate(request)
 
-## Spawnear múltiples personajes IA en batch
 func spawn_ai_party(
-	composition: Dictionary,  # {"knight": 1, "archer": 1, "cleric": 1}
+	composition: Dictionary,
 	base_spawn_pos: Vector2,
 	callback: Callable = Callable()
 ) -> Array[Character]:
@@ -190,7 +209,7 @@ func spawn_ai_party(
 		spawn_offset += Vector2(100, 0)
 		ai_index += 1
 	
-	_log(" AI party spawned: " + str(characters.size()) + " characters")
+	_log("✅ AI party spawned: " + str(characters.size()) + " characters")
 	
 	if callback.is_valid():
 		callback.call(characters)
@@ -199,16 +218,27 @@ func spawn_ai_party(
 
 # ==================== 🔧 SPAWN INTERNO ====================
 
-## Spawn inmediato con inicialización completa
 func _spawn_character_immediate(request: SpawnRequest) -> Character:
 	if not spawn_parent:
-		push_error("CharacterSpawner: No spawn parent set! Call set_spawn_parent() first")
+		push_error("CharacterSpawner: No spawn parent set!")
 		return null
 	
 	character_spawn_started.emit(request.character_id)
 	
+	# 🆕 FASE 0: Si es servidor, sincronizar ANTES de spawnear
+	if multiplayer.has_multiplayer_peer() and multiplayer.is_server():
+		_log("  📡 [SERVER] Syncing spawn to all clients...")
+		# ✅ SIN call_local - solo envía a clientes
+		_sync_character_spawn_to_clients(
+			request.character_type,
+			request.spawn_position,
+			request.character_id,
+			request.is_ai,
+			request.peer_id
+		)
+	
 	# FASE 1: Instanciar escena
-	var character = await _instantiate_character(request)
+	var character = _instantiate_character(request)
 	if not character:
 		push_error("Failed to instantiate character: " + request.character_id)
 		return null
@@ -233,11 +263,16 @@ func _spawn_character_immediate(request: SpawnRequest) -> Character:
 	if request.is_ai:
 		await _initialize_ai_controller(character, request)
 	
+	# FASE 6: EFECTOS DE SPAWN
+	if spawn_effects_config and spawn_effect_manager:
+		_log("  ├─ Playing spawn effects...")
+		spawn_effect_manager.play_spawn_effects(character, spawn_effects_config)
+	
 	# Registrar
 	spawned_characters[request.character_id] = character
 	completed_spawns += 1
 	
-	_log(" Character fully initialized: " + request.character_id)
+	_log("✅ Character fully initialized: " + request.character_id)
 	character_fully_initialized.emit(character, request.character_id)
 	
 	# Callback personalizado
@@ -251,7 +286,6 @@ func _spawn_character_immediate(request: SpawnRequest) -> Character:
 	
 	return character
 
-## Instanciar la escena del personaje
 func _instantiate_character(request: SpawnRequest) -> Character:
 	_log("  ├─ Instantiating: " + request.character_id)
 	
@@ -267,7 +301,6 @@ func _instantiate_character(request: SpawnRequest) -> Character:
 	
 	return character
 
-## Configurar propiedades ANTES de agregar al árbol
 func _configure_character_pre_tree(character: Character, request: SpawnRequest) -> void:
 	_log("  ├─ Configuring (pre-tree): " + request.character_id)
 	
@@ -288,7 +321,6 @@ func _configure_character_pre_tree(character: Character, request: SpawnRequest) 
 	
 	character.add_to_group("playable_character")
 
-## Configurar propiedades DESPUÉS de estar en el árbol
 func _configure_character_post_tree(character: Character, request: SpawnRequest) -> void:
 	_log("  ├─ Configuring (post-tree): " + request.character_id)
 	
@@ -306,18 +338,15 @@ func _configure_character_post_tree(character: Character, request: SpawnRequest)
 	
 	character_ready.emit(character, request.character_id)
 
-## Inicializar controlador de IA
 func _initialize_ai_controller(character: Character, request: SpawnRequest) -> void:
 	_log("  ├─ Initializing AI controller...")
 	
-	# Crear el controlador apropiado
 	var controller: AIController = _create_ai_controller(request.character_type)
 	
 	if not controller:
 		push_error("Failed to create AI controller for: " + request.character_id)
 		return
 	
-	# ORDEN CORRECTO:
 	# 1. Agregar controlador como hijo del personaje
 	controller.name = "AIController"
 	character.add_child(controller)
@@ -332,12 +361,11 @@ func _initialize_ai_controller(character: Character, request: SpawnRequest) -> v
 	# 4. Esperar un frame adicional
 	await get_tree().process_frame
 	
-	# 5. AHORA inicializar (con todo en el árbol)
+	# 5. Inicializar
 	controller.initialize(character)
 	
 	_log("    └─ AI controller initialized: " + controller.get_class())
 
-## Crear controlador de IA según el tipo
 func _create_ai_controller(character_type: PlayerManager.CharacterType) -> AIController:
 	match character_type:
 		PlayerManager.CharacterType.KNIGHT:
@@ -350,7 +378,71 @@ func _create_ai_controller(character_type: PlayerManager.CharacterType) -> AICon
 			push_error("Unknown character type for AI: " + str(character_type))
 			return null
 
-# ==================== 🌐 MULTIPLAYER ====================
+# ==================== 🌐 MULTIPLAYER RPCS ====================
+
+## 🆕 HELPER: Enviar RPC solo a clientes (sin call_local)
+func _sync_character_spawn_to_clients(
+	char_type: int,
+	pos: Vector2,
+	char_id: String,
+	is_ai: bool,
+	peer_id: int
+) -> void:
+	# Enviar a TODOS los peers conectados (excepto nosotros)
+	for connected_peer in multiplayer.get_peers():
+		sync_character_spawn.rpc_id(connected_peer, char_type, pos, char_id, is_ai, peer_id)
+
+## 🆕 RPC: Sincronizar spawn de personaje (SIN call_local)
+@rpc("authority", "reliable")
+func sync_character_spawn(
+	char_type: int,
+	pos: Vector2,
+	char_id: String,
+	is_ai: bool,
+	peer_id: int
+) -> void:
+	_log("📥 [CLIENT] Received sync_character_spawn: " + char_id)
+	
+	# 🔴 IMPORTANTE: Solo los clientes ejecutan esto
+	if multiplayer.is_server():
+		_log("  └─ [SERVER] Ignoring own RPC (no call_local)")
+		return
+	
+	# 🆕 CRÍTICO: Verificar spawn_parent en cliente
+	if not spawn_parent:
+		_log("  └─ ⚠️ No spawn_parent, attempting auto-setup...")
+		_auto_setup_spawn_parent()
+		
+		if not spawn_parent:
+			push_error("  └─ ❌ Failed to setup spawn_parent on client!")
+			return
+	
+	# Verificar si ya existe
+	if spawned_characters.has(char_id):
+		_log("  └─ Character already exists, skipping")
+		return
+	
+	# Crear request para spawn remoto
+	var request = SpawnRequest.new(
+		char_type as PlayerManager.CharacterType,
+		pos,
+		char_id,
+		is_ai,
+		false,  # NO es local para clientes
+		peer_id
+	)
+	
+	# Spawnear localmente en el cliente
+	await _spawn_character_immediate(request)
+	_log("  └─ [CLIENT] Character spawned locally: " + char_id)
+
+## 🆕 RPC: Sincronizar despawn de personaje
+@rpc("authority", "reliable")
+func sync_character_despawn(char_id: String) -> void:
+	_log("📥 Received sync_character_despawn: " + char_id)
+	remove_character(char_id)
+
+# ==================== 🌐 MULTIPLAYER CALLBACKS ====================
 
 func _on_peer_connected(peer_id: int) -> void:
 	_log("📡 Peer connected: " + str(peer_id))
@@ -359,10 +451,27 @@ func _on_peer_connected(peer_id: int) -> void:
 	if not multiplayer.is_server():
 		return
 	
-	# Notificar al nuevo cliente sobre personajes existentes
+	# 🆕 MEJORADO: Notificar al nuevo cliente sobre TODOS los personajes existentes
+	_log("  └─ Syncing existing characters to new peer...")
 	for character_id in spawned_characters.keys():
-		if character_id != str(peer_id):
-			rpc_id(peer_id, "_sync_existing_character", character_id)
+		var character = spawned_characters[character_id]
+		if not is_instance_valid(character):
+			continue
+		
+		# Determinar tipo de personaje
+		var char_type = _get_character_type(character)
+		
+		# Sincronizar con el nuevo cliente
+		sync_character_spawn.rpc_id(
+			peer_id,
+			char_type,
+			character.global_position,
+			character_id,
+			character.is_ai_controlled,
+			character.get_multiplayer_authority()
+		)
+		
+		_log("    ├─ Synced " + character_id + " to peer " + str(peer_id))
 
 func _on_peer_disconnected(peer_id: int) -> void:
 	_log("📡 Peer disconnected: " + str(peer_id))
@@ -375,16 +484,24 @@ func _on_peer_disconnected(peer_id: int) -> void:
 			character.queue_free()
 		spawned_characters.erase(character_id)
 		_log("  └─ Removed character: " + character_id)
+		
+		# Sincronizar despawn con todos
+		if multiplayer.is_server():
+			for connected_peer in multiplayer.get_peers():
+				sync_character_despawn.rpc_id(connected_peer, character_id)
 
-@rpc("authority", "call_local")
-func _sync_existing_character(character_id: String) -> void:
-	_log("📡 Syncing existing character: " + character_id)
-	# El cliente debe spawnearlo localmente
-	# (esto requiere más info, se puede expandir según necesidad)
+func _get_character_type(character: Character) -> PlayerManager.CharacterType:
+	if character is Knight:
+		return PlayerManager.CharacterType.KNIGHT
+	elif character is Archer:
+		return PlayerManager.CharacterType.ARCHER
+	elif character is Cleric:
+		return PlayerManager.CharacterType.CLERIC
+	else:
+		return PlayerManager.CharacterType.KNIGHT  # Default
 
 # ==================== 🔍 QUERIES ====================
 
-## Obtener personaje por ID
 func get_character(character_id: String) -> Character:
 	if spawned_characters.has(character_id):
 		var character = spawned_characters[character_id]
@@ -392,7 +509,6 @@ func get_character(character_id: String) -> Character:
 			return character
 	return null
 
-## Obtener todos los personajes
 func get_all_characters() -> Array[Character]:
 	var result: Array[Character] = []
 	for character in spawned_characters.values():
@@ -400,7 +516,6 @@ func get_all_characters() -> Array[Character]:
 			result.append(character)
 	return result
 
-## Obtener personajes IA
 func get_ai_characters() -> Array[Character]:
 	var result: Array[Character] = []
 	for character in get_all_characters():
@@ -408,24 +523,20 @@ func get_ai_characters() -> Array[Character]:
 			result.append(character)
 	return result
 
-## Obtener personaje local
 func get_local_character() -> Character:
 	if multiplayer.has_multiplayer_peer():
 		return get_character(str(multiplayer.get_unique_id()))
 	else:
 		return get_character("Player")
 
-## Obtener cantidad de personajes
 func get_character_count() -> int:
 	return spawned_characters.size()
 
-## Verificar si un personaje existe
 func has_character(character_id: String) -> bool:
 	return spawned_characters.has(character_id) and is_instance_valid(spawned_characters[character_id])
 
 # ==================== 🧹 LIMPIEZA ====================
 
-## Limpiar todos los personajes
 func clear_all_characters() -> void:
 	_log("🧹 Clearing all characters...")
 	
@@ -439,7 +550,6 @@ func clear_all_characters() -> void:
 	
 	_log("  └─ All characters cleared")
 
-## Remover un personaje específico
 func remove_character(character_id: String) -> void:
 	if spawned_characters.has(character_id):
 		var character = spawned_characters[character_id]
@@ -455,20 +565,36 @@ func _log(message: String) -> void:
 		print("[CharacterSpawner] " + message)
 
 func print_status() -> void:
-	print("╔══════════════════════════════════════════╗")
+	print("╔═══════════════════════════════════════╗")
 	print("  CharacterSpawner Status")
 	print("  Characters: ", get_character_count())
 	print("  AI Characters: ", get_ai_characters().size())
 	print("  Completed: ", completed_spawns, "/", total_expected_spawns)
-	print("──────────────────────────────────────────")
+	print("  Spawn Effects: ", "ENABLED" if spawn_effects_config else "DISABLED")
+	print("────────────────────────────────────────")
 	for character_id in spawned_characters.keys():
 		var character = spawned_characters[character_id]
 		var status = "VALID" if is_instance_valid(character) else "INVALID"
 		var ai_marker = " [AI]" if character.is_ai_controlled else ""
 		print("  - ", character_id, ": ", status, ai_marker)
-	print("╚══════════════════════════════════════════╝")
+	print("╚═══════════════════════════════════════╝")
 
-## Configurar expectativa de spawns totales (para all_characters_spawned)
 func set_expected_spawn_count(count: int) -> void:
 	total_expected_spawns = count
 	_log("📊 Expected spawn count set to: " + str(count))
+
+func set_spawn_effects_config(config: SpawnEffectsConfig) -> void:
+	spawn_effects_config = config
+	_log("✨ Spawn effects config updated")
+
+func get_spawn_effects_config() -> SpawnEffectsConfig:
+	return spawn_effects_config
+
+func disable_spawn_effects() -> void:
+	spawn_effects_config = null
+	_log("✨ Spawn effects disabled")
+
+func enable_spawn_effects() -> void:
+	if not spawn_effects_config:
+		spawn_effects_config = _load_default_spawn_config()
+		_log("✨ Spawn effects enabled with default config")

@@ -86,14 +86,14 @@ func _highlight_button(character_type: int) -> void:
 			button = archer_button
 		PlayerManager.CharacterType.CLERIC:
 			button = cleric_button
-	
+	AudioManager.play_sfx("ui/character_select", -2.0)
 	if button:
 		button.modulate = Color(1.5, 1.5, 0.5)
 
 func _on_confirm_pressed() -> void:
 	if selected_character == -1:
 		return
-	
+	AudioManager.play_ui_confirm()
 	print("Confirming character selection...")
 	
 	# Guardar en PlayerManager

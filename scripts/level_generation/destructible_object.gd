@@ -1,8 +1,8 @@
-extends StaticBody2D  #  CAMBIADO de RigidBody2D a StaticBody2D
+extends StaticBody2D
 class_name DestructibleObject
 
-## Sistema para objetos destructibles (mesas, furniture, etc.)
-## Puede ser dañado, destruido, bloquea proyectiles, NO tiene física activa
+## Sistema para objetos destructibles (mesas, sillas, puertas, etc.)
+## ✨ ACTUALIZADO: Colisiones correctas para office roguelike
 
 # ==================== CONFIGURACIÓN ====================
 
@@ -10,9 +10,23 @@ class_name DestructibleObject
 @export var object_type: String = "mesa"
 @export var max_health: int = 100
 @export var destroys_on_hit: bool = false
-@export var blocks_projectiles: bool = true
 
-# ✨ NUEVO: Bloquear navegación de enemigos
+## ✨ NUEVO: Configuración avanzada de colisiones
+@export_subgroup("Collision Behavior")
+## Bloquea movimiento de jugadores y enemigos
+@export var blocks_movement: bool = true
+
+## Bloquea proyectiles (si false, se puede disparar por encima)
+@export var blocks_projectiles: bool = false
+
+## Puede ser destruido por proyectiles de jugador
+@export var destroyed_by_player_projectiles: bool = true
+
+## Puede ser destruido por proyectiles de enemigos (ej: boss)
+@export var destroyed_by_enemy_projectiles: bool = true
+
+@export_subgroup("Navigation")
+## Bloquear navegación de enemigos AI
 @export var block_navigation: bool = true
 
 @export_group("Visuals")
@@ -54,17 +68,15 @@ func _ready() -> void:
 	# Setup visuals
 	_setup_visuals()
 	
-	#  Setup collision según Constants
-	Constants.setup_collision(self, "player")  # Usa config de "player" temporalmente
-	
-	# Pero ajustamos para ser obstáculo
-	collision_layer = Constants.LAYERS.WORLD
-	collision_mask = Constants.LAYERS.WORLD | Constants.LAYERS.PROJECTILES
+	# ✨ NUEVO: Setup de colisiones avanzado
+	_setup_advanced_collisions()
 	
 	add_to_group("destructible_objects")
-	add_to_group("obstacles")
+	if block_navigation:
+		add_to_group("obstacles")
 	
-	print(" DestructibleObject created: ", object_type, " at ", global_position)
+	print("🪑 DestructibleObject created: ", object_type, " at ", global_position)
+	_print_collision_config()
 
 func _setup_visuals() -> void:
 	# Remover sprite por defecto si existe
@@ -78,6 +90,8 @@ func _setup_visuals() -> void:
 	
 	if sprite_texture:
 		sprite.texture = sprite_texture
+		sprite.modulate = base_color
+		add_child(sprite)
 	else:
 		# Placeholder: ColorRect visual
 		var placeholder = ColorRect.new()
@@ -85,17 +99,116 @@ func _setup_visuals() -> void:
 		placeholder.color = base_color
 		placeholder.position = -size / 2
 		add_child(placeholder)
-		return
-	
-	sprite.modulate = base_color
-	add_child(sprite)
 	
 	# Crear collision shape
 	var shape = CollisionShape2D.new()
+	shape.name = "CollisionShape2D"
 	var rect_shape = RectangleShape2D.new()
 	rect_shape.size = size
 	shape.shape = rect_shape
 	add_child(shape)
+
+# ==================== ✨ SISTEMA DE COLISIONES AVANZADO ====================
+
+func _setup_advanced_collisions() -> void:
+	"""
+	Sistema de 3 capas de colisión:
+	1. WORLD layer: Bloquea movimiento (jugadores + enemigos)
+	2. PROJECTILES mask: Define qué proyectiles pueden chocar
+	3. Comportamiento diferenciado según tipo de objeto
+	"""
+	
+	# LAYER: Siempre en WORLD (layer 1)
+	collision_layer = constants.LAYERS.WORLD
+	
+	# MASK: Configurar según comportamiento deseado
+	collision_mask = 0  # Empezar sin colisiones
+	
+	if blocks_movement:
+		# Colisiona con jugadores y enemigos
+		collision_mask |= constants.LAYERS.PLAYERS
+		collision_mask |= constants.LAYERS.ENEMIES
+	
+	if blocks_projectiles:
+		# Colisiona con proyectiles (los detiene)
+		collision_mask |= constants.LAYERS.PROJECTILES
+	
+	# Configurar áreas de detección para proyectiles si es destructible
+	if destroyed_by_player_projectiles or destroyed_by_enemy_projectiles:
+		_setup_projectile_detection()
+
+func _setup_projectile_detection() -> void:
+	"""
+	Crear un Area2D separado para detectar proyectiles sin bloquearlos físicamente
+	Esto permite que los proyectiles "pasen por encima" pero aún detecten colisión
+	"""
+	
+	# Verificar si ya existe
+	if get_node_or_null("ProjectileDetector"):
+		return
+	
+	var detector = Area2D.new()
+	detector.name = "ProjectileDetector"
+	add_child(detector)
+	
+	# Copiar la collision shape
+	var shape = CollisionShape2D.new()
+	shape.name = "DetectorShape"
+	var rect_shape = RectangleShape2D.new()
+	rect_shape.size = size
+	shape.shape = rect_shape
+	detector.add_child(shape)
+	
+	# Configurar layers del detector
+	detector.collision_layer = 0  # No está en ninguna layer
+	detector.collision_mask = constants.LAYERS.PROJECTILES  # Detecta proyectiles
+	
+	# Conectar señales
+	detector.body_entered.connect(_on_projectile_detected)
+	detector.area_entered.connect(_on_projectile_area_detected)
+	
+	print("  └─ Projectile detector created for ", object_type)
+
+func _on_projectile_detected(body: Node2D) -> void:
+	"""Detectar proyectiles que entran (CharacterBody2D)"""
+	if not body.is_in_group("projectiles"):
+		return
+	
+	_handle_projectile_hit(body)
+
+func _on_projectile_area_detected(area: Area2D) -> void:
+	"""Detectar proyectiles que entran (Area2D)"""
+	if not area.is_in_group("projectiles"):
+		return
+	
+	_handle_projectile_hit(area)
+
+func _handle_projectile_hit(projectile: Node) -> void:
+	"""Manejar impacto de proyectil"""
+	
+	# Determinar si es proyectil de jugador o enemigo
+	var is_player_projectile = projectile.is_in_group("player_projectile")
+	var is_enemy_projectile = projectile.is_in_group("enemy_projectile")
+	
+	# Verificar si debemos recibir daño de este tipo de proyectil
+	var should_damage = false
+	
+	if is_player_projectile and destroyed_by_player_projectiles:
+		should_damage = true
+	elif is_enemy_projectile and destroyed_by_enemy_projectiles:
+		should_damage = true
+	
+	if should_damage:
+		# Obtener daño del proyectil
+		var damage = 1
+		if projectile.has_method("get_damage"):
+			damage = projectile.get_damage()
+		elif "damage" in projectile:
+			damage = projectile.damage
+		
+		take_damage(damage, projectile)
+		
+		print("  └─ ", object_type, " hit by projectile (", damage, " damage)")
 
 # ==================== DAÑO & DESTRUCCIÓN ====================
 
@@ -218,11 +331,6 @@ func _drop_rewards() -> void:
 	# TODO: Implementar sistema de rewards cuando lo necesites
 	print("Would drop reward: ", reward_type, " x", reward_amount)
 
-# ==================== PROJECTILE BLOCKING ====================
-
-func can_block_projectile() -> bool:
-	return blocks_projectiles and not is_destroyed
-
 # ==================== GETTERS ====================
 
 func get_health_percent() -> float:
@@ -232,18 +340,103 @@ func is_at_full_health() -> bool:
 	return current_health == max_health
 
 func get_destroyer_name() -> String:
-	if hit_by.is_empty():
+	if hit_by.is_empty() or hit_by[-1] == null:
 		return "Unknown"
-	return hit_by[-1].name if hit_by[-1] else "Unknown"
+	return str(hit_by[-1].name)
+
+
+func can_block_movement() -> bool:
+	return blocks_movement and not is_destroyed
+
+func can_block_projectiles() -> bool:
+	return blocks_projectiles and not is_destroyed
 
 # ==================== DEBUG ====================
 
+func _print_collision_config() -> void:
+	print("  Collision Config:")
+	print("    └─ Blocks Movement: ", blocks_movement)
+	print("    └─ Blocks Projectiles: ", blocks_projectiles)
+	print("    └─ Layer: ", collision_layer, " (", _layer_to_binary(collision_layer), ")")
+	print("    └─ Mask: ", collision_mask, " (", _layer_to_binary(collision_mask), ")")
+
+func _layer_to_binary(value: int) -> String:
+	var binary = ""
+	for i in range(8):
+		binary = str(value & 1) + binary
+		value >>= 1
+	return "0b" + binary
+
 func print_info() -> void:
-	print("══════════════════════════════════════")
-	print("🪑 DestructibleObject Info")
+	print("╔════════════════════════════════════════════╗")
+	print("║  🪑 DestructibleObject Info               ║")
+	print("╚════════════════════════════════════════════╝")
 	print("  Type: ", object_type)
 	print("  Health: ", current_health, "/", max_health)
 	print("  Position: ", global_position)
 	print("  Destroyed: ", is_destroyed)
-	print("  Blocks Navigation: ", block_navigation)
-	print("══════════════════════════════════════")
+	print("  Blocks Movement: ", blocks_movement)
+	print("  Blocks Projectiles: ", blocks_projectiles)
+	print("  Block Navigation: ", block_navigation)
+	print("════════════════════════════════════════════")
+
+# ==================== ✨ FACTORY METHODS ====================
+
+## Crear mesa destructible (escritorio)
+static func create_desk(pos: Vector2, rotation_deg: float = 0.0) -> DestructibleObject:
+	var desk = DestructibleObject.new()
+	desk.object_type = "desk"
+	desk.max_health = 150
+	desk.global_position = pos
+	desk.rotation = deg_to_rad(rotation_deg)
+	desk.size = Vector2(48, 32)  # Escritorio rectangular
+	
+	# Configuración de colisión
+	desk.blocks_movement = true
+	desk.blocks_projectiles = false  # Puedes disparar por encima
+	desk.destroyed_by_player_projectiles = false
+	desk.destroyed_by_enemy_projectiles = true  # Boss puede destruirlo
+	
+	desk.base_color = Color(0.6, 0.4, 0.2)  # Marrón madera
+	desk.particle_color = Color(0.7, 0.5, 0.3)
+	
+	return desk
+
+## Crear silla destructible
+static func create_chair(pos: Vector2, rotation_deg: float = 0.0) -> DestructibleObject:
+	var chair = DestructibleObject.new()
+	chair.object_type = "chair"
+	chair.max_health = 50
+	chair.global_position = pos
+	chair.rotation = deg_to_rad(rotation_deg)
+	chair.size = Vector2(20, 20)
+	
+	# Configuración de colisión
+	chair.blocks_movement = true
+	chair.blocks_projectiles = false
+	chair.destroyed_by_player_projectiles = false
+	chair.destroyed_by_enemy_projectiles = true
+	
+	chair.base_color = Color(0.3, 0.3, 0.3)  # Gris
+	chair.particle_color = Color(0.4, 0.4, 0.4)
+	
+	return chair
+
+## Crear puerta destructible
+static func create_door(pos: Vector2, is_horizontal: bool = true) -> DestructibleObject:
+	var door = DestructibleObject.new()
+	door.object_type = "door"
+	door.max_health = 100
+	door.global_position = pos
+	door.size = Vector2(32, 8) if is_horizontal else Vector2(8, 32)
+	
+	# Configuración de colisión
+	door.blocks_movement = true
+	door.blocks_projectiles = true  # Puertas bloquean todo
+	door.destroyed_by_player_projectiles = true
+	door.destroyed_by_enemy_projectiles = true
+	
+	door.base_color = Color(0.4, 0.25, 0.15)  # Marrón oscuro
+	door.particle_color = Color(0.5, 0.35, 0.25)
+	
+	return door

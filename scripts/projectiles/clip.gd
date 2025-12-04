@@ -3,7 +3,8 @@ class_name Clip
 
 ## Clip de papel - Proyectil rápido del boss Deadline
 ## Puede rebotar en paredes durante la fase 2
-
+# ✅ Precargar script de constants para funciones estáticas
+const ConstantsScript = preload("res://scripts/utils/constants.gd")
 ## Si el clip puede rebotar en paredes (se activa en fase 2 del boss)
 @export var bounce_enabled: bool = false
 
@@ -14,7 +15,7 @@ var bounce_count: int = 0
 
 func _on_projectile_ready() -> void:
 	
-	Constants.setup_collision(self, "enemy_projectile")	
+	ConstantsScript.setup_collision(self, "enemy_projectile")	
 	# Los clips golpean jugadores y el entorno
 	can_hit_enemies = false
 	can_hit_characters = true

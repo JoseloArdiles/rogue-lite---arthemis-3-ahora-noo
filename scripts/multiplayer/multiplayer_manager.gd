@@ -1,13 +1,12 @@
 extends Node
 class_name MultiplayerManager
 
-##  MULTIPLAYER MANAGER - REFACTORIZADO
-## Ahora solo coordina conexiones, el spawning lo hace CharacterSpawner
+## 🌐 MULTIPLAYER MANAGER - REFACTORIZADO
+## Ahora SOLO coordina conexiones, CharacterSpawner maneja el spawning
 
 # ==================== CONFIGURACIÓN ====================
 
 @export_group("Spawn Settings")
-## Posiciones predefinidas donde pueden aparecer los jugadores
 @export var spawn_points: Array[Vector2] = [
 	Vector2(200, 300),
 	Vector2(800, 300),
@@ -15,7 +14,6 @@ class_name MultiplayerManager
 	Vector2(800, 500)
 ]
 
-## Rango aleatorio agregado a cada spawn point para variación (X, Y en píxeles)
 @export var random_spawn_range: Vector2 = Vector2(100, 100)
 
 # ==================== ESTADO ====================
@@ -36,21 +34,28 @@ func _ready() -> void:
 	multiplayer.peer_disconnected.connect(_on_peer_disconnected)
 	multiplayer.server_disconnected.connect(_on_server_disconnected)
 	
-	print("MultiplayerManager initialized | Server: ", multiplayer.is_server())
+	print("╔═══════════════════════════════════════╗")
+	print("  MultiplayerManager Initialized")
+	print("  Mode: ", "SERVER" if multiplayer.is_server() else "CLIENT")
+	print("  Peer ID: ", multiplayer.get_unique_id())
+	print("╚═══════════════════════════════════════╝")
 
 # ==================== 📡 CALLBACKS DE RED ====================
 
 func _on_peer_connected(id: int) -> void:
 	print("📡 Peer connected: ", id)
 	
-	# Solo el servidor spawna jugadores para nuevos peers
+	# 🆕 MEJORADO: Solo el servidor spawna nuevos jugadores
 	if multiplayer.is_server():
-		await get_tree().create_timer(0.3).timeout
+		print("  └─ [SERVER] Spawning character for new peer...")
+		await get_tree().create_timer(0.5).timeout  # Dar tiempo para que el cliente se estabilice
 		
-		#  Usar CharacterSpawner
+		# Obtener tipo de personaje (por ahora default KNIGHT)
+		# TODO: Sincronizar selección de personaje del lobby
+		var player_type = PlayerManager.CharacterType.KNIGHT
 		var spawn_pos = get_spawn_position()
-		var player_type = PlayerManager.CharacterType.KNIGHT  # Default, podría sincronizar el tipo real
 		
+		# 🔴 CRÍTICO: CharacterSpawner maneja el spawn Y la sincronización
 		var character = await CharacterSpawner.spawn_remote_player(
 			player_type,
 			spawn_pos,
@@ -58,31 +63,21 @@ func _on_peer_connected(id: int) -> void:
 		)
 		
 		if character:
-			print("   Remote player spawned: ", character.name)
-		
-		# Notificar al nuevo cliente sobre jugadores existentes
-		var existing_characters = CharacterSpawner.get_all_characters()
-		for existing_char in existing_characters:
-			if existing_char.name != str(id):
-				rpc_id(id, "_notify_existing_player", existing_char.name)
+			print("  └─ [SERVER] ✅ Remote player spawned and synced: ", character.name)
+		else:
+			push_error("  └─ [SERVER] ❌ Failed to spawn remote player!")
 
 func _on_peer_disconnected(id: int) -> void:
 	print("📡 Peer disconnected: ", id)
 	
-	# Remover el jugador desconectado
-	CharacterSpawner.remove_character(str(id))
+	# CharacterSpawner maneja la limpieza automáticamente
+	print("  └─ CharacterSpawner will handle cleanup")
 
 func _on_server_disconnected() -> void:
 	print("⚠️ Server disconnected!")
 	
 	# Limpiar y volver al menú
 	SceneManager.return_to_main_menu()
-
-@rpc("authority", "call_local")
-func _notify_existing_player(character_id: String) -> void:
-	print("📡 Notified of existing player: ", character_id)
-	# El cliente podría spawnearlo localmente si es necesario
-	# (requiere más sincronización de datos)
 
 # ==================== 🗺️ SPAWN POSITIONS ====================
 
@@ -128,7 +123,7 @@ func is_peer_connected(peer_id: int) -> bool:
 # ==================== 📊 DEBUG ====================
 
 func print_status() -> void:
-	print("╔═══════════════════════════════════════════╗")
+	print("╔═══════════════════════════════════════╗")
 	print("  MultiplayerManager Status")
 	print("  Server: ", multiplayer.is_server())
 	print("  Local ID: ", multiplayer.get_unique_id())
@@ -138,4 +133,4 @@ func print_status() -> void:
 		var ai_marker = " [AI]" if character.is_ai_controlled else ""
 		print("    - ", character.name, ai_marker)
 	
-	print("╚═══════════════════════════════════════════╝")
+	print("╚═══════════════════════════════════════╝")

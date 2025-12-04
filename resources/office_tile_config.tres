@@ -1,0 +1,38 @@
+[gd_resource type="Resource" script_class="OfficeTileConfig" load_steps=2 format=3 uid="uid://dr44ob2h70r5d"]
+
+[ext_resource type="Script" uid="uid://5rtwraieso1" path="res://scripts/level_generation/office_tile_config.gd" id="1_tmbyt"]
+
+[resource]
+script = ExtResource("1_tmbyt")
+floor_basic = 14
+floor_carpet = 15
+floor_marble = 16
+wall_horizontal_top = -1
+wall_horizontal_bottom = -1
+wall_horizontal_shadow = -1
+wall_vertical_left = -1
+wall_vertical_right = -1
+wall_corner_top_left = -1
+wall_corner_top_right = -1
+wall_corner_bottom_left = -1
+wall_corner_bottom_right = -1
+door_horizontal_closed = -1
+door_horizontal_open = -1
+door_vertical_closed = -1
+door_vertical_open = -1
+divider_horizontal = -1
+divider_vertical = -1
+divider_corner = -1
+desk_horizontal = -1
+desk_vertical = -1
+chair_down = -1
+chair_up = -1
+chair_left = -1
+chair_right = -1
+plant_small = -1
+plant_large = -1
+marker_player_spawn = -1
+marker_enemy_spawn = -1
+marker_safe_zone = -1
+marker_light_point = -1
+metadata/_custom_type_script = "uid://5rtwraieso1"

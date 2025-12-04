@@ -1,0 +1,50 @@
+site_name: Rogue-lite Arthemis - Docs
+nav:
+  - Home: index.md
+  - Arquitectura:
+      - Visión General: arquitectura/vision-general.md
+      - Diagrama de Sistemas: arquitectura/diagrama-sistemas.md
+      - Flujo de Juego: arquitectura/flujo-juego.md
+  - Sistemas:
+      - Personajes: sistemas/personajes.md
+      - Combate: sistemas/combate.md
+      - FSM: sistemas/fsm.md
+      - Downed: sistemas/downed.md
+  - Generación:
+      - Level Generator: generacion/level-generator.md
+      - Boss Arena: generacion/boss-arena.md
+      - Terrain Themes: generacion/terrain-themes.md
+  - Multiplayer:
+      - Manager: multiplayer/manager.md
+      - Sync: multiplayer/sync.md
+      - LAN: multiplayer/lan.md
+      - Party: multiplayer/party.md
+  - IA:
+      - Controller: ia/controller.md
+      - Party Manager: ia/party-manager.md
+      - Class Controllers: ia/class-controllers.md
+  - UI:
+      - HUD: ui/hud.md
+      - Comunicación: ui/comunicacion.md
+      - Menús: ui/menus.md
+      - Health Bars: ui/health-bars.md
+  - Enemigos:
+      - Enemy Base: enemigos/enemy-base.md
+      - Flying Creature: enemigos/flying-creature.md
+      - Deadline Boss: enemigos/deadline-boss.md
+      - Spawner: enemigos/spawner.md
+  - Efectos:
+      - Hit Effects: efectos/hit-effects.md
+      - Screen Shake: efectos/screen-shake.md
+      - Floating Damage: efectos/floating-damage.md
+  - Decisiones:
+      - Opciones Excluyentes: decisiones/opciones-excluyentes.md
+      - Patrones: decisiones/patrones.md
+  - Referencia:
+      - Mapa de Archivos: referencia/mapa-archivos.md
+      - Signals: referencia/signals.md
+      - Autoloads: referencia/autoloads.md
+      - Constantes: referencia/constantes.md
+theme:
+  name: readthedocs
+docs_dir: docs

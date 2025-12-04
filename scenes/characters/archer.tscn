@@ -12,8 +12,9 @@
 
 [sub_resource type="Resource" id="Resource_vmqvw"]
 script = ExtResource("3_agr2k")
-max_hp = 100
+max_hp = 140
 base_damage = 10
+attack_cooldown = 0.4
 metadata/_custom_type_script = "uid://bquvwls55eemd"
 
 [sub_resource type="Resource" id="Resource_x7hqs"]
@@ -354,6 +355,7 @@ _data = {
 }
 
 [node name="archer" groups=["playable_character"] instance=ExtResource("1_mak8i")]
+position = Vector2(240, 159)
 collision_layer = 2
 collision_mask = 13
 script = ExtResource("2_c85qa")
@@ -396,4 +398,4 @@ texture = ExtResource("7_vlvv2")
 position = Vector2(-2, 5)
 
 [node name="Camera2D" type="Camera2D" parent="." index="5"]
-zoom = Vector2(2, 2)
+zoom = Vector2(2.5, 2.5)

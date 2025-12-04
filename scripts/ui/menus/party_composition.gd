@@ -20,7 +20,7 @@ extends Control
 # Info
 @onready var slots_label: Label = $MenuContainer/SlotsLabel
 
-# Rutas de escenas
+# Rutas de escenas (ya no se usan directamente, pero mantener por compatibilidad)
 ## Ruta a la escena principal del juego
 @export var game_scene: String = "res://scenes/main.tscn"
 
@@ -57,13 +57,25 @@ func _ready() -> void:
 	
 	# Animación de entrada
 	animate_entrance()
-	
+	_connect_button_sounds(add_knight_button)
+	_connect_button_sounds(add_archer_button)
+	_connect_button_sounds(add_cleric_button)
+	_connect_button_sounds(start_button)
+	_connect_button_sounds(back_button)	
 	print("═══════════════════════════════════════")
 	print("Party Composition Menu loaded")
 	print("  Player character: ", PlayerManager.get_character_name())
 	print("  GameState mode: ", GameState._get_mode_name(GameState.get_mode()))
 	print("  Has multiplayer peer: ", multiplayer.has_multiplayer_peer())
 	print("═══════════════════════════════════════")
+func _connect_button_sounds(button: Button) -> void:
+	if button:
+		button.mouse_entered.connect(func():
+			AudioManager.play_ui_hover()
+		)
+		button.pressed.connect(func():
+			AudioManager.play_ui_click()
+		)
 
 func setup_ui() -> void:
 	# Mostrar personaje del jugador
@@ -226,8 +238,8 @@ func _on_start_pressed() -> void:
 	
 	await get_tree().create_timer(0.3).timeout
 	
-	# Ir al juego
-	get_tree().change_scene_to_file(game_scene)
+	# ✅ CORREGIDO: Usar SceneManager en lugar de cambio directo
+	SceneManager.change_to("game")
 
 func _on_back_pressed() -> void:
 	print("═══════════════════════════════════════")
@@ -243,9 +255,8 @@ func _on_back_pressed() -> void:
 	
 	await get_tree().create_timer(0.3).timeout
 	
-	#  CORREGIDO: Siempre volver a character_selection
-	# (character_selection se encargará de decidir a dónde ir según GameState)
-	get_tree().change_scene_to_file(character_selection_scene)
+	# ✅ CORREGIDO: Usar SceneManager
+	SceneManager.change_to("character_selection")
 
 func show_warning(message: String) -> void:
 	print("WARNING: ", message)

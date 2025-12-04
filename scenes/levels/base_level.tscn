@@ -1,0 +1,9 @@
+[gd_scene format=3 uid="uid://c15iyk8h1vpi4"]
+
+[node name="BaseLevel" type="Node2D"]
+
+[node name="NavigationRegion2D" type="NavigationRegion2D" parent="."]
+
+[node name="TileMapLayer" type="TileMapLayer" parent="NavigationRegion2D"]
+
+[node name="Marker2D" type="Marker2D" parent="."]

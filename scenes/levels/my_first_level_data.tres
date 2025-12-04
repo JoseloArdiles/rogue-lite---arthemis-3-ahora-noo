@@ -1,0 +1,9 @@
+[gd_resource type="Resource" script_class="LevelData" load_steps=2 format=3 uid="uid://bnisjssevdnas"]
+
+[ext_resource type="Script" uid="uid://b87ihagb4fch4" path="res://scripts/levels/level_data.gd" id="1_bnvkx"]
+
+[resource]
+script = ExtResource("1_bnvkx")
+level_name = "Mi Primer Nivel"
+level_scene_path = "uid://6fykfvmtcv4j"
+metadata/_custom_type_script = "uid://b87ihagb4fch4"

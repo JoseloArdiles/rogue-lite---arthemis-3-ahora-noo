@@ -2,24 +2,27 @@
 
 [ext_resource type="PackedScene" uid="uid://d30s0lr2nflaa" path="res://scenes/character.tscn" id="1_14u3r"]
 [ext_resource type="Script" uid="uid://d3vtggrkgcgea" path="res://scripts/characters/knight.gd" id="2_3cm67"]
-[ext_resource type="Script" uid="uid://bquvwls55eemd" path="res://scripts/core/combat_stats.gd" id="3_jg4sg"]
+[ext_resource type="Script" uid="uid://bquvwls55eemd" path="res://scripts/core/combat_stats.gd" id="3_t4aln"]
 [ext_resource type="Script" uid="uid://cmn31ejnjnbjx" path="res://scripts/finite_state_machine.gd" id="3_w8y5l"]
 [ext_resource type="Texture2D" uid="uid://bciidvg8vgxfn" path="res://assets/heroes/knight/knight_idle_spritesheet.png" id="4_nw3uw"]
-[ext_resource type="Script" uid="uid://dtrxddolo1x41" path="res://scripts/effects/hit_effects_config.gd" id="4_t4aln"]
+[ext_resource type="Script" uid="uid://dtrxddolo1x41" path="res://scripts/effects/hit_effects_config.gd" id="4_ysy3t"]
 [ext_resource type="Texture2D" uid="uid://dltbh5llvpxpt" path="res://assets/effects (new)/enemy_afterdead_explosion_anim_spritesheet.png" id="5_4ok4f"]
 [ext_resource type="Texture2D" uid="uid://bfcymxdt0dkqt" path="res://assets/heroes/knight/knight_run_spritesheet.png" id="6_c7bgd"]
 [ext_resource type="Texture2D" uid="uid://dvdq2sksk87un" path="res://assets/heroes/knight/weapon_sword_1.png" id="7_oi1vv"]
 [ext_resource type="Script" uid="uid://0a2e3tfuwx8w" path="res://scripts/combat/hitbox.gd" id="8_06ia3"]
 [ext_resource type="Texture2D" uid="uid://3cbauqiak0sq" path="res://assets/effects (new)/slash_effect_anim_spritesheet.png" id="9_8a0iq"]
 
-[sub_resource type="Resource" id="Resource_ysy3t"]
-script = ExtResource("3_jg4sg")
-max_hp = 20
+[sub_resource type="Resource" id="Resource_6rmq0"]
+script = ExtResource("3_t4aln")
+max_hp = 150
 base_damage = 10
 metadata/_custom_type_script = "uid://bquvwls55eemd"
 
-[sub_resource type="Resource" id="Resource_6rmq0"]
-script = ExtResource("4_t4aln")
+[sub_resource type="Resource" id="Resource_vms05"]
+script = ExtResource("4_ysy3t")
+filter_show_other_attacks = false
+filter_show_other_damage = false
+filter_shake_my_attacks = true
 metadata/_custom_type_script = "uid://dtrxddolo1x41"
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_qlg0r"]
@@ -492,15 +495,26 @@ _data = {
 }
 
 [node name="knight" groups=["Player", "playable_character"] instance=ExtResource("1_14u3r")]
+position = Vector2(299, 201)
 collision_layer = 2
 collision_mask = 13
 script = ExtResource("2_3cm67")
-auto_attack_enabled = true
-auto_attack_range = 150.0
-force_auto_attack = false
-player_color = Color(1, 1, 1, 1)
-combat_stats = SubResource("Resource_ysy3t")
-hit_effects = SubResource("Resource_6rmq0")
+auto_attack_enabled = null
+auto_attack_range = null
+force_auto_attack = null
+power_enabled = true
+power_hits_required = 3
+power_accumulate = null
+power_damage_multiplier = 2.0
+power_area_multiplier = 2.0
+power_show_preview = true
+power_preview_color = Color(0.30175605, 0.3605698, 0.9605219, 1)
+power_indicator_type = 3
+power_indicator_anchor = 0
+power_indicator_offset = null
+player_color = null
+combat_stats = SubResource("Resource_6rmq0")
+hit_effects = SubResource("Resource_vms05")
 
 [node name="FiniteStateMachine" parent="." index="0"]
 script = ExtResource("3_w8y5l")

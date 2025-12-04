@@ -6,7 +6,8 @@ class_name DownedSystem
 
 # Configuración
 @export var config: DownedConfig
-
+var character_original_speeds: Dictionary = {} 
+var is_processing_enabled: bool = true
 # Escena del indicador visual
 const REVIVE_INDICATOR_SCENE = preload("res://scenes/ui/revive_indicator.tscn")
 
@@ -55,6 +56,9 @@ func _ready() -> void:
 	print("DownedSystem initialized with config")
 
 func _process(delta: float) -> void:
+	if not is_processing_enabled:
+		return
+	
 	if not config.enable_downed_system:
 		return
 	
@@ -92,7 +96,6 @@ func _update_downed_character(character: Character, data: DownedCharacterData, d
 	
 	# 5. Actualizar indicador visual
 	if data.indicator and is_instance_valid(data.indicator):
-		# ← CAMBIO: Castear a ReviveIndicator antes de llamar métodos
 		if data.indicator is ReviveIndicator:
 			var bleedout_percent = data.bleedout_timer / config.get_adjusted_bleedout_time(data.times_downed)
 			data.indicator.set_bleedout_progress(bleedout_percent)
@@ -101,23 +104,52 @@ func _update_downed_character(character: Character, data: DownedCharacterData, d
 	# 6. Aplicar movimiento de gateo
 	if config.can_crawl:
 		_apply_crawl_movement(character, data)
-## Poner a un personaje en estado derribado
+
+
+func stop_processing() -> void:
+	"""Detener completamente el procesamiento del sistema"""
+	is_processing_enabled = false
+	set_process(false)
+	
+	# Detener todos los indicadores activos
+	for character in downed_characters.keys():
+		if downed_characters.has(character):
+			var data: DownedCharacterData = downed_characters[character]
+			if data.indicator and is_instance_valid(data.indicator):
+				if data.indicator is ReviveIndicator:
+					data.indicator.stop_processing()
+	
+	print("🛑 DownedSystem: Processing stopped")
+
+func resume_processing() -> void:
+	"""Reanudar el procesamiento del sistema"""
+	is_processing_enabled = true
+	set_process(true)
+	print("▶️ DownedSystem: Processing resumed")
 ## Poner a un personaje en estado derribado
 func down_character(character: Character) -> void:
-	print("🆘 down_character() called for: ", character.name)
-	print("   → Config enabled: ", config.enable_downed_system)
+	print("🔻 down_character() called for: ", character.name)
+	print("   ↳ Config enabled: ", config.enable_downed_system)
 	
+	# ✅ CORREGIDO: Usar AudioManager.config en lugar de AudioManager.audio_config
+	AudioManager.play_sfx_at_position(
+		"downed/player_downed",
+		character.global_position,
+		AudioManager.config.vol_downed,  # ✅ Correcto
+		"downed"
+	)
+
 	if not config.enable_downed_system:
-		print("   → System disabled, killing character")
+		print("   ↳ System disabled, killing character")
 		character.die()
 		return
 	
 	# Verificar si ya está derribado
 	if is_character_downed(character):
-		print("   → Already downed, ignoring")
+		print("   ↳ Already downed, ignoring")
 		return
 	
-	print("   → Proceeding with downed state...")
+	print("   ↳ Proceeding with downed state...")
 	
 	# Verificar si puede ser derribado nuevamente
 	var times_downed = 0
@@ -125,23 +157,28 @@ func down_character(character: Character) -> void:
 		times_downed = downed_characters[character].times_downed
 	
 	if not config.can_be_downed_again(times_downed):
-		print("   → Max downs reached, dying permanently")
+		print("   ↳ Max downs reached, dying permanently")
 		character.die()
 		return
 	
-	#  CRÍTICO: Setear HP a 1 INMEDIATAMENTE para evitar muerte
+	# 🔴 CRÍTICO: Setear HP a 1 INMEDIATAMENTE para evitar muerte
 	character.current_hp = 1
-	print("   → HP set to 1 to prevent death")
+	print("   ↳ HP set to 1 to prevent death")
 	
-	#  CRÍTICO: Marcar como derribado ANTES de cualquier otra cosa
+	# 🔴 CRÍTICO: Marcar como derribado ANTES de cualquier otra cosa
 	character.set_meta("is_downed", true)
-	print("   → Marked as downed")
+	print("   ↳ Marked as downed")
+	
+	# 🔴 NUEVO: Guardar la velocidad original SOLO la primera vez
+	if not character_original_speeds.has(character):
+		character_original_speeds[character] = character.combat_stats.move_speed
+		print("   ↳ Saved original speed: ", character_original_speeds[character])
 	
 	# Crear datos del personaje derribado
 	var bleedout_time = config.get_adjusted_bleedout_time(times_downed)
 	var data = DownedCharacterData.new(character, bleedout_time)
 	data.times_downed = times_downed + 1
-	data.original_speed = character.combat_stats.move_speed
+	data.original_speed = character_original_speeds[character]
 	
 	downed_characters[character] = data
 	
@@ -174,7 +211,6 @@ func _check_for_revivers(character: Character, data: DownedCharacterData) -> voi
 	data.reviving_characters.clear()
 	
 	# Buscar aliados vivos cercanos
-	# Obtener solo los jugadores, no enemigos
 	var allies = get_tree().get_nodes_in_group("playable_character")
 	allies = allies.filter(func(ally): return not ally is Enemy)
 	
@@ -209,6 +245,14 @@ func _complete_revival(character: Character, data: DownedCharacterData) -> void:
 	# Remover de la lista de derribados
 	downed_characters.erase(character)
 	
+	# ✅ CORREGIDO: Usar AudioManager.config
+	AudioManager.play_sfx_at_position(
+		"downed/revive_complete",
+		character.global_position,
+		AudioManager.config.vol_downed,  # ✅ Correcto
+		"downed"
+	)
+	
 	# Restaurar HP
 	var revive_hp = config.get_revive_hp(character.combat_stats.max_hp)
 	character.current_hp = revive_hp
@@ -217,8 +261,9 @@ func _complete_revival(character: Character, data: DownedCharacterData) -> void:
 	# Remover meta
 	character.remove_meta("is_downed")
 	
-	# Restaurar velocidad
-	character.combat_stats.move_speed = data.original_speed
+	# 🔴 CRÍTICO: Restaurar velocidad a la ORIGINAL guardada globalmente
+	character.combat_stats.move_speed = character_original_speeds[character]
+	print("   ↳ Restored speed to: ", character_original_speeds[character])
 	
 	# Remover efectos visuales
 	_remove_downed_visuals(character, data)
@@ -230,6 +275,7 @@ func _complete_revival(character: Character, data: DownedCharacterData) -> void:
 			await get_tree().create_timer(0.3).timeout
 			if is_instance_valid(data.indicator):
 				data.indicator.queue_free()
+	
 	# Aplicar invulnerabilidad temporal
 	if config.invulnerability_after_revive:
 		_apply_temporary_invulnerability(character)
@@ -251,6 +297,18 @@ func _character_bled_out(character: Character, data: DownedCharacterData) -> voi
 	# Remover de derribados
 	downed_characters.erase(character)
 	
+	# 🔴 NUEVO: Restaurar velocidad antes de morir
+	character.combat_stats.move_speed = character_original_speeds.get(character, character.combat_stats.move_speed)
+	print("   ↳ Restored speed before death: ", character.combat_stats.move_speed)
+	
+	# ✅ CORREGIDO: Usar AudioManager.config
+	AudioManager.play_sfx_at_position(
+		"downed/bleedout_death",
+		character.global_position,
+		AudioManager.config.vol_downed + 3.0,  # ✅ Correcto
+		"downed"
+	)
+	
 	# Matar definitivamente
 	character.remove_meta("is_downed")
 	character.die()
@@ -258,6 +316,10 @@ func _character_bled_out(character: Character, data: DownedCharacterData) -> voi
 	# Limpiar indicador
 	if data.indicator and is_instance_valid(data.indicator):
 		data.indicator.queue_free()
+	
+	# 🔴 NUEVO: Limpiar velocidad guardada
+	character_original_speeds.erase(character)
+	
 	# Emitir señal
 	character_bled_out.emit(character)
 	
@@ -266,6 +328,15 @@ func _character_bled_out(character: Character, data: DownedCharacterData) -> voi
 		_check_team_wipe()
 	
 	print(character.name, " bled out and died permanently")
+
+func _on_character_death(character: Character) -> void:
+	"""Limpieza cuando un personaje muere por cualquier causa"""
+	if character_original_speeds.has(character):
+		character_original_speeds.erase(character)
+		print("   ↳ Cleaned up original speed data for: ", character.name)
+	
+	if downed_characters.has(character):
+		downed_characters.erase(character)
 
 func _apply_downed_visuals(character: Character, _data: DownedCharacterData) -> void:
 	# Tintar sprite
@@ -276,13 +347,15 @@ func _apply_downed_visuals(character: Character, _data: DownedCharacterData) -> 
 	character.scale = Vector2(0.9, 0.9)
 
 func _remove_downed_visuals(character: Character, _data: DownedCharacterData) -> void:
+	var tween: Tween
+	
 	# Restaurar color
 	if character.animated_sprite:
-		var tween = character.create_tween()
+		tween = character.create_tween()
 		tween.tween_property(character.animated_sprite, "modulate", Color.WHITE, 0.5)
 	
 	# Restaurar escala
-	var tween = character.create_tween()
+	tween = character.create_tween()
 	tween.tween_property(character, "scale", Vector2.ONE, 0.3)
 
 func _create_indicator(character: Character, data: DownedCharacterData) -> void:

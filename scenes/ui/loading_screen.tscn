@@ -1,0 +1,373 @@
+[gd_scene load_steps=24 format=3 uid="uid://bkniyirdof3ip"]
+
+[ext_resource type="Script" uid="uid://bbnh23qxyoke3" path="res://scripts/ui/loading_screen.gd" id="1_rqdcv"]
+[ext_resource type="Texture2D" uid="uid://bciidvg8vgxfn" path="res://assets/heroes/knight/knight_idle_spritesheet.png" id="2_s2kth"]
+[ext_resource type="Script" uid="uid://c20kegkq6h2pa" path="res://scripts/ui/loading_control_demo.gd" id="2_y06jl"]
+[ext_resource type="Texture2D" uid="uid://dltbh5llvpxpt" path="res://assets/effects (new)/enemy_afterdead_explosion_anim_spritesheet.png" id="3_s41fs"]
+[ext_resource type="Texture2D" uid="uid://bfcymxdt0dkqt" path="res://assets/heroes/knight/knight_run_spritesheet.png" id="4_y06jl"]
+[ext_resource type="Script" uid="uid://c4n1evj3fkuls" path="res://scripts/ui/loading_comm_wheel_demo.gd" id="6_g5iak"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_qlg0r"]
+atlas = ExtResource("2_s2kth")
+region = Rect2(0, 0, 16, 16)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_tuyoq"]
+atlas = ExtResource("2_s2kth")
+region = Rect2(16, 0, 16, 16)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_fjrip"]
+atlas = ExtResource("2_s2kth")
+region = Rect2(32, 0, 16, 16)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_smehm"]
+atlas = ExtResource("2_s2kth")
+region = Rect2(48, 0, 16, 16)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_ur7pv"]
+atlas = ExtResource("2_s2kth")
+region = Rect2(64, 0, 16, 16)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_y4r1p"]
+atlas = ExtResource("2_s2kth")
+region = Rect2(80, 0, 16, 16)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_qfm1y"]
+atlas = ExtResource("3_s41fs")
+region = Rect2(0, 0, 16, 16)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_fulsm"]
+atlas = ExtResource("3_s41fs")
+region = Rect2(16, 0, 16, 16)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_4r5pv"]
+atlas = ExtResource("3_s41fs")
+region = Rect2(32, 0, 16, 16)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_60mlk"]
+atlas = ExtResource("3_s41fs")
+region = Rect2(48, 0, 16, 16)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_d2wvv"]
+atlas = ExtResource("4_y06jl")
+region = Rect2(0, 0, 16, 16)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_3v2ag"]
+atlas = ExtResource("4_y06jl")
+region = Rect2(16, 0, 16, 16)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_jej6c"]
+atlas = ExtResource("4_y06jl")
+region = Rect2(32, 0, 16, 16)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_f1ej7"]
+atlas = ExtResource("4_y06jl")
+region = Rect2(48, 0, 16, 16)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_oprun"]
+atlas = ExtResource("4_y06jl")
+region = Rect2(64, 0, 16, 16)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_a8ls1"]
+atlas = ExtResource("4_y06jl")
+region = Rect2(80, 0, 16, 16)
+
+[sub_resource type="SpriteFrames" id="SpriteFrames_g5iak"]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_qlg0r")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_tuyoq")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_fjrip")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_smehm")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_ur7pv")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_y4r1p")
+}],
+"loop": true,
+"name": &"Idle",
+"speed": 5.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_qfm1y")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_fulsm")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_4r5pv")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_60mlk")
+}],
+"loop": true,
+"name": &"dead",
+"speed": 5.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_d2wvv")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_3v2ag")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_jej6c")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_f1ej7")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_oprun")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_a8ls1")
+}],
+"loop": true,
+"name": &"move",
+"speed": 5.0
+}]
+
+[node name="LoadingScreen" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_rqdcv")
+total_loading_time = 10.0
+
+[node name="Background" type="ColorRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0, 0, 0, 1)
+
+[node name="Container" type="MarginContainer" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="MainVBox" type="VBoxContainer" parent="Container"]
+layout_mode = 2
+
+[node name="Header" type="CenterContainer" parent="Container/MainVBox"]
+layout_mode = 2
+
+[node name="Logo" type="Label" parent="Container/MainVBox/Header"]
+layout_mode = 2
+text = "logo"
+
+[node name="ContentHBox" type="HBoxContainer" parent="Container/MainVBox"]
+layout_mode = 2
+size_flags_vertical = 3
+alignment = 1
+
+[node name="LeftPanel" type="PanelContainer" parent="Container/MainVBox/ContentHBox"]
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="ControlsVBox" type="VBoxContainer" parent="Container/MainVBox/ContentHBox/LeftPanel"]
+layout_mode = 2
+
+[node name="ControlsTitle" type="Label" parent="Container/MainVBox/ContentHBox/LeftPanel/ControlsVBox"]
+layout_mode = 2
+text = "🎮 CONTROLS"
+
+[node name="Separator1" type="HSeparator" parent="Container/MainVBox/ContentHBox/LeftPanel/ControlsVBox"]
+layout_mode = 2
+
+[node name="MovementSection" type="VBoxContainer" parent="Container/MainVBox/ContentHBox/LeftPanel/ControlsVBox"]
+layout_mode = 2
+size_flags_vertical = 3
+
+[node name="MovementLabel" type="Label" parent="Container/MainVBox/ContentHBox/LeftPanel/ControlsVBox/MovementSection"]
+layout_mode = 2
+text = "Movement"
+horizontal_alignment = 1
+
+[node name="WASDDemo" type="Control" parent="Container/MainVBox/ContentHBox/LeftPanel/ControlsVBox/MovementSection" node_paths=PackedStringArray("character_sprite")]
+layout_mode = 2
+size_flags_vertical = 3
+script = ExtResource("2_y06jl")
+character_sprite = NodePath("CharacterSprite")
+idle_animation = "Idle"
+
+[node name="KeysContainer" type="Control" parent="Container/MainVBox/ContentHBox/LeftPanel/ControlsVBox/MovementSection/WASDDemo"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="KeyW" type="Label" parent="Container/MainVBox/ContentHBox/LeftPanel/ControlsVBox/MovementSection/WASDDemo/KeysContainer"]
+layout_mode = 0
+offset_left = 257.0
+offset_top = 91.0
+offset_right = 297.0
+offset_bottom = 114.0
+text = "W"
+
+[node name="KeyA" type="Label" parent="Container/MainVBox/ContentHBox/LeftPanel/ControlsVBox/MovementSection/WASDDemo/KeysContainer"]
+layout_mode = 0
+offset_left = 237.0
+offset_top = 99.0
+offset_right = 277.0
+offset_bottom = 122.0
+text = "A"
+
+[node name="KeyS" type="Label" parent="Container/MainVBox/ContentHBox/LeftPanel/ControlsVBox/MovementSection/WASDDemo/KeysContainer"]
+layout_mode = 0
+offset_left = 259.0
+offset_top = 115.0
+offset_right = 299.0
+offset_bottom = 138.0
+text = "S"
+
+[node name="KeyD" type="Label" parent="Container/MainVBox/ContentHBox/LeftPanel/ControlsVBox/MovementSection/WASDDemo/KeysContainer"]
+layout_mode = 1
+anchors_preset = -1
+anchor_right = 0.97800004
+anchor_bottom = 0.786
+offset_left = 288.0
+offset_top = 99.0
+offset_right = -256.84406
+offset_bottom = -105.15401
+text = "D"
+
+[node name="CharacterSprite" type="AnimatedSprite2D" parent="Container/MainVBox/ContentHBox/LeftPanel/ControlsVBox/MovementSection/WASDDemo"]
+texture_filter = 1
+texture_repeat = 1
+position = Vector2(267, 78)
+sprite_frames = SubResource("SpriteFrames_g5iak")
+animation = &"move"
+
+[node name="Separator2" type="HSeparator" parent="Container/MainVBox/ContentHBox/LeftPanel/ControlsVBox/MovementSection"]
+layout_mode = 2
+
+[node name="CommSection" type="VBoxContainer" parent="Container/MainVBox/ContentHBox/LeftPanel/ControlsVBox"]
+layout_mode = 2
+size_flags_vertical = 3
+
+[node name="CommLabel" type="Label" parent="Container/MainVBox/ContentHBox/LeftPanel/ControlsVBox/CommSection"]
+layout_mode = 2
+text = "Communication"
+horizontal_alignment = 1
+
+[node name="CommWheelDemo" type="Control" parent="Container/MainVBox/ContentHBox/LeftPanel/ControlsVBox/CommSection"]
+layout_mode = 2
+script = ExtResource("6_g5iak")
+
+[node name="KeySpace" type="Label" parent="Container/MainVBox/ContentHBox/LeftPanel/ControlsVBox/CommSection/CommWheelDemo"]
+layout_mode = 0
+offset_left = 261.0
+offset_top = 50.0
+offset_right = 301.0
+offset_bottom = 73.0
+text = "ESPACIO"
+
+[node name="WheelPreview" type="Control" parent="Container/MainVBox/ContentHBox/LeftPanel/ControlsVBox/CommSection/CommWheelDemo"]
+anchors_preset = 0
+offset_left = 273.0
+offset_top = 4.0
+offset_right = 313.0
+offset_bottom = 44.0
+
+[node name="RightPanel" type="PanelContainer" parent="Container/MainVBox/ContentHBox"]
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="InfoVBox" type="VBoxContainer" parent="Container/MainVBox/ContentHBox/RightPanel"]
+layout_mode = 2
+
+[node name="PartySection" type="VBoxContainer" parent="Container/MainVBox/ContentHBox/RightPanel/InfoVBox"]
+layout_mode = 2
+
+[node name="PartyTitle" type="Label" parent="Container/MainVBox/ContentHBox/RightPanel/InfoVBox/PartySection"]
+layout_mode = 2
+text = "YOUR PARTY"
+
+[node name="Separator3" type="HSeparator" parent="Container/MainVBox/ContentHBox/RightPanel/InfoVBox/PartySection"]
+layout_mode = 2
+
+[node name="PartyList" type="VBoxContainer" parent="Container/MainVBox/ContentHBox/RightPanel/InfoVBox/PartySection"]
+layout_mode = 2
+
+[node name="Player1" type="HBoxContainer" parent="Container/MainVBox/ContentHBox/RightPanel/InfoVBox/PartySection/PartyList"]
+layout_mode = 2
+
+[node name="Icon1" type="TextureRect" parent="Container/MainVBox/ContentHBox/RightPanel/InfoVBox/PartySection/PartyList/Player1"]
+layout_mode = 2
+
+[node name="Name1" type="Label" parent="Container/MainVBox/ContentHBox/RightPanel/InfoVBox/PartySection/PartyList/Player1"]
+layout_mode = 2
+
+[node name="AI1" type="HBoxContainer" parent="Container/MainVBox/ContentHBox/RightPanel/InfoVBox/PartySection/PartyList"]
+layout_mode = 2
+
+[node name="Icon2" type="TextureRect" parent="Container/MainVBox/ContentHBox/RightPanel/InfoVBox/PartySection/PartyList/AI1"]
+layout_mode = 2
+
+[node name="Name2" type="Label" parent="Container/MainVBox/ContentHBox/RightPanel/InfoVBox/PartySection/PartyList/AI1"]
+layout_mode = 2
+
+[node name="AI2" type="HBoxContainer" parent="Container/MainVBox/ContentHBox/RightPanel/InfoVBox/PartySection/PartyList"]
+layout_mode = 2
+
+[node name="Icon3" type="TextureRect" parent="Container/MainVBox/ContentHBox/RightPanel/InfoVBox/PartySection/PartyList/AI2"]
+layout_mode = 2
+
+[node name="Name3" type="Label" parent="Container/MainVBox/ContentHBox/RightPanel/InfoVBox/PartySection/PartyList/AI2"]
+layout_mode = 2
+
+[node name="Spacer1" type="Control" parent="Container/MainVBox/ContentHBox/RightPanel/InfoVBox"]
+layout_mode = 2
+
+[node name="RoundSection" type="VBoxContainer" parent="Container/MainVBox/ContentHBox/RightPanel/InfoVBox"]
+layout_mode = 2
+
+[node name="RoundTitle" type="Label" parent="Container/MainVBox/ContentHBox/RightPanel/InfoVBox/RoundSection"]
+layout_mode = 2
+
+[node name="Separator4" type="HSeparator" parent="Container/MainVBox/ContentHBox/RightPanel/InfoVBox/RoundSection"]
+layout_mode = 2
+
+[node name="RoundNumber" type="Label" parent="Container/MainVBox/ContentHBox/RightPanel/InfoVBox/RoundSection"]
+layout_mode = 2
+
+[node name="RoundDuration" type="Label" parent="Container/MainVBox/ContentHBox/RightPanel/InfoVBox/RoundSection"]
+layout_mode = 2
+
+[node name="RoundObjective" type="Label" parent="Container/MainVBox/ContentHBox/RightPanel/InfoVBox/RoundSection"]
+layout_mode = 2
+
+[node name="ProgressSection" type="VBoxContainer" parent="Container/MainVBox"]
+layout_mode = 2
+
+[node name="ProgressBar" type="ProgressBar" parent="Container/MainVBox/ProgressSection"]
+layout_mode = 2
+
+[node name="ProgressLabel" type="Label" parent="Container/MainVBox/ProgressSection"]
+layout_mode = 2
+
+[node name="SkipHint" type="Label" parent="Container/MainVBox"]
+layout_mode = 2
+
+[node name="SkipTimer" type="Timer" parent="."]

@@ -23,7 +23,7 @@ func _on_menu_ready() -> void:
 	
 	# Limpiar multiplayer residual
 	_cleanup_multiplayer()
-	
+	AudioManager.play_music("menu_theme")
 	print("Main Menu ready")
 
 func _cleanup_multiplayer() -> void:

@@ -266,14 +266,14 @@ func remove_health_bar_for(character: Character) -> void:
 			bar.queue_free()
 		world_health_bars.erase(character)
 
-## Método para ocultar/mostrar todas las barras
-func set_health_bars_visible(visible: bool) -> void:
+func set_health_bars_visible(visible_flag: bool) -> void:
 	for bar in world_health_bars.values():
 		if is_instance_valid(bar):
-			bar.visible = visible
+			bar.visible = visible_flag
 	
 	if boss_health_bar and is_instance_valid(boss_health_bar):
-		boss_health_bar.visible = visible
+		boss_health_bar.visible = visible_flag
+
 
 ## Obtener todas las barras activas
 func get_active_health_bars() -> Array:
@@ -287,12 +287,3 @@ func get_active_health_bars() -> Array:
 		bars.append(boss_health_bar)
 	
 	return bars
-
-## Debug
-func print_status() -> void:
-	print("═══════════════════════════════════════")
-	print("  HealthBarManager Status")
-	print("  World bars active: ", world_health_bars.size())
-	print("  Boss bar active: ", boss_health_bar != null)
-	print("  Local player: ", local_player.name if local_player else "None")
-	print("═══════════════════════════════════════")

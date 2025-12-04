@@ -1,0 +1,224 @@
+[gd_scene load_steps=4 format=3 uid="uid://6cgvtantbbrr"]
+
+[ext_resource type="Script" uid="uid://dwq1o7iwsxbgb" path="res://scripts/ui/menus/in_game_menu.gd" id="1_menu"]
+[ext_resource type="Script" uid="uid://by6wvn83jc4av" path="res://scripts/ui/menus/options_menu.gd" id="2_options"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_bg"]
+bg_color = Color(0, 0, 0, 0.85)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.8, 0.6, 0.3, 1)
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_right = 8
+corner_radius_bottom_left = 8
+
+[node name="InGameMenu" type="CanvasLayer"]
+layer = 100
+script = ExtResource("1_menu")
+
+[node name="DimOverlay" type="ColorRect" parent="."]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0, 0, 0, 0.6)
+
+[node name="MenuPanel" type="Panel" parent="."]
+custom_minimum_size = Vector2(500, 400)
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -250.0
+offset_top = -200.0
+offset_right = 250.0
+offset_bottom = 200.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_bg")
+
+[node name="MainContainer" type="VBoxContainer" parent="MenuPanel"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/separation = 30
+
+[node name="TitleLabel" type="Label" parent="MenuPanel/MainContainer"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.8, 0.6, 0.3, 1)
+theme_override_font_sizes/font_size = 40
+text = "⏸️ PAUSED"
+horizontal_alignment = 1
+
+[node name="PausedStatusLabel" type="Label" parent="MenuPanel/MainContainer"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 14
+text = "Game Paused"
+horizontal_alignment = 1
+
+[node name="ButtonsContainer" type="VBoxContainer" parent="MenuPanel/MainContainer"]
+layout_mode = 2
+size_flags_horizontal = 4
+size_flags_vertical = 3
+theme_override_constants/separation = 15
+alignment = 1
+
+[node name="ResumeButton" type="Button" parent="MenuPanel/MainContainer/ButtonsContainer"]
+custom_minimum_size = Vector2(350, 60)
+layout_mode = 2
+theme_override_font_sizes/font_size = 24
+text = "REANUDAR"
+
+[node name="OptionsButton" type="Button" parent="MenuPanel/MainContainer/ButtonsContainer"]
+custom_minimum_size = Vector2(350, 60)
+layout_mode = 2
+theme_override_font_sizes/font_size = 24
+text = "OPCIONES"
+
+[node name="MainMenuButton" type="Button" parent="MenuPanel/MainContainer/ButtonsContainer"]
+custom_minimum_size = Vector2(350, 60)
+layout_mode = 2
+theme_override_font_sizes/font_size = 24
+text = "MENU PRINCIPAL"
+
+[node name="HintLabel" type="Label" parent="MenuPanel/MainContainer"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.7, 0.7, 0.7, 1)
+theme_override_font_sizes/font_size = 12
+text = "Presiona ESC para reanudar"
+horizontal_alignment = 1
+
+[node name="OptionsPanel" type="Panel" parent="."]
+visible = false
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_bg")
+script = ExtResource("2_options")
+
+[node name="VBoxContainer" type="VBoxContainer" parent="OptionsPanel"]
+custom_minimum_size = Vector2(600, 0)
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -300.0
+offset_top = -200.0
+offset_right = 300.0
+offset_bottom = 200.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/separation = 18
+
+[node name="TitleLabel" type="Label" parent="OptionsPanel/VBoxContainer"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 30
+text = "OPCIONES"
+horizontal_alignment = 1
+
+[node name="MasterVolume" type="HBoxContainer" parent="OptionsPanel/VBoxContainer"]
+layout_mode = 2
+
+[node name="Label" type="Label" parent="OptionsPanel/VBoxContainer/MasterVolume"]
+custom_minimum_size = Vector2(200, 0)
+layout_mode = 2
+text = "Volumen Master"
+
+[node name="VolumeSlider" type="HSlider" parent="OptionsPanel/VBoxContainer/MasterVolume"]
+custom_minimum_size = Vector2(200, 0)
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 1
+value = 100.0
+
+[node name="ValueLabel" type="Label" parent="OptionsPanel/VBoxContainer/MasterVolume"]
+custom_minimum_size = Vector2(60, 0)
+layout_mode = 2
+text = "100%"
+horizontal_alignment = 2
+
+[node name="MusicVolume" type="HBoxContainer" parent="OptionsPanel/VBoxContainer"]
+layout_mode = 2
+
+[node name="Label" type="Label" parent="OptionsPanel/VBoxContainer/MusicVolume"]
+custom_minimum_size = Vector2(200, 0)
+layout_mode = 2
+text = "Volumen Música"
+
+[node name="VolumeSlider" type="HSlider" parent="OptionsPanel/VBoxContainer/MusicVolume"]
+custom_minimum_size = Vector2(200, 0)
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 1
+value = 100.0
+
+[node name="ValueLabel" type="Label" parent="OptionsPanel/VBoxContainer/MusicVolume"]
+custom_minimum_size = Vector2(60, 0)
+layout_mode = 2
+text = "100%"
+horizontal_alignment = 2
+
+[node name="SFXVolume" type="HBoxContainer" parent="OptionsPanel/VBoxContainer"]
+layout_mode = 2
+
+[node name="Label" type="Label" parent="OptionsPanel/VBoxContainer/SFXVolume"]
+custom_minimum_size = Vector2(200, 0)
+layout_mode = 2
+text = "Volumen SFX"
+
+[node name="VolumeSlider" type="HSlider" parent="OptionsPanel/VBoxContainer/SFXVolume"]
+custom_minimum_size = Vector2(200, 0)
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 1
+value = 100.0
+
+[node name="ValueLabel" type="Label" parent="OptionsPanel/VBoxContainer/SFXVolume"]
+custom_minimum_size = Vector2(60, 0)
+layout_mode = 2
+text = "100%"
+horizontal_alignment = 2
+
+[node name="FullscreenOption" type="HBoxContainer" parent="OptionsPanel/VBoxContainer"]
+layout_mode = 2
+
+[node name="Label" type="Label" parent="OptionsPanel/VBoxContainer/FullscreenOption"]
+custom_minimum_size = Vector2(200, 0)
+layout_mode = 2
+size_flags_horizontal = 0
+text = "Pantalla Completa"
+
+[node name="CheckButton" type="CheckButton" parent="OptionsPanel/VBoxContainer/FullscreenOption"]
+layout_mode = 2
+size_flags_horizontal = 8
+
+[node name="VsyncOption" type="HBoxContainer" parent="OptionsPanel/VBoxContainer"]
+layout_mode = 2
+
+[node name="Label" type="Label" parent="OptionsPanel/VBoxContainer/VsyncOption"]
+custom_minimum_size = Vector2(200, 0)
+layout_mode = 2
+size_flags_horizontal = 0
+text = "VSync"
+
+[node name="CheckButton" type="CheckButton" parent="OptionsPanel/VBoxContainer/VsyncOption"]
+layout_mode = 2
+size_flags_horizontal = 8
+
+[node name="BackButton" type="Button" parent="OptionsPanel/VBoxContainer"]
+custom_minimum_size = Vector2(300, 60)
+layout_mode = 2
+theme_override_font_sizes/font_size = 24
+text = "← VOLVER"

@@ -1,0 +1,14 @@
+[gd_scene load_steps=6 format=3 uid="uid://dc45epbnoglw8"]
+
+[ext_resource type="Script" uid="uid://bdbnrbfokkfhg" path="res://scripts/ui/cooldown/cooldown_display_manager.gd" id="1_8qxdr"]
+[ext_resource type="Resource" uid="uid://by8ocd8v13nva" path="res://resources/cooldown_configs/basic_attack_cooldown.tres" id="2_g1ln7"]
+[ext_resource type="Resource" uid="uid://dcp370qu6s1s3" path="res://resources/cooldown_configs/knight_cooldown.tres" id="3_gnm76"]
+[ext_resource type="Resource" uid="uid://bnuyc7v0u82g4" path="res://resources/cooldown_configs/archer_cooldown.tres" id="4_l3olu"]
+[ext_resource type="Resource" uid="uid://cxt7oh80bdkii" path="res://resources/cooldown_configs/cleric_cooldown.tres" id="5_b63io"]
+
+[node name="CooldownDisplayManager" type="CanvasLayer"]
+script = ExtResource("1_8qxdr")
+basic_attack_config = ExtResource("2_g1ln7")
+knight_config = ExtResource("3_gnm76")
+archer_config = ExtResource("4_l3olu")
+cleric_config = ExtResource("5_b63io")

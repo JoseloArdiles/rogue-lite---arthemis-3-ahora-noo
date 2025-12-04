@@ -39,7 +39,7 @@ func display_message(message: String, character_name: String, character_type: St
 	# Obtener configuración del HUDManager si está disponible
 	var hud_manager = get_tree().get_first_node_in_group("hud_manager")
 	var config: CommunicationConfig = null
-	
+	AudioManager.play_message_receive()
 	if hud_manager and hud_manager.comm_config:
 		config = hud_manager.comm_config
 	

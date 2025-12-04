@@ -4,9 +4,6 @@
 
 [resource]
 script = ExtResource("1_kqxyj")
-enable_chat_log = false
-enable_typing_indicator = false
 enable_ping_system = false
-enable_contextual_messages = false
 contextual_boss_detection = false
 metadata/_custom_type_script = "uid://chlsvplnejueq"

@@ -4,6 +4,9 @@ class_name PlayerCharacter
 ## Clase intermedia para personajes jugables (humanos + IA)
 ## CORREGIDO: Sincronización directa sin componentes adicionales
 
+# Cargar el script de constants como tipo para funciones estáticas
+const ConstantsScript = preload("res://scripts/utils/constants.gd")
+
 # ==================== CONTROL ====================
 var is_ai_controlled: bool = false
 var ai_controller: AIController = null
@@ -29,9 +32,12 @@ var is_reviving_ally: bool = false
 var reviving_target: Character = null
 var revive_check_timer: float = 0.0
 var revive_check_interval: float = 0.2
+var footstep_system: FootstepSystem = null
+
 func _on_ready() -> void:
-	#  Auto-configurar colisiones
-	Constants.setup_collision(self, "player")
+	# ✅ CORREGIDO: Usar el script precargado para llamar función estática
+	ConstantsScript.setup_collision(self, "player")
+	
 	# Agregar a grupo de personajes jugables
 	add_to_group("playable_character")
 	
@@ -44,6 +50,19 @@ func _on_ready() -> void:
 	
 	# Permitir setup adicional de subclases
 	_on_player_ready()
+	if is_local_player:
+		_setup_footsteps()
+	
+	# Permitir setup adicional de subclases
+	_on_player_ready()
+
+# 🚶 NUEVO: Setup de sistema de pasos
+func _setup_footsteps() -> void:
+	footstep_system = FootstepSystem.new()
+	add_child(footstep_system)
+	footstep_system.initialize(self)
+	
+	print("  ✅ Footstep system initialized (LOCAL ONLY)")
 
 ## Método virtual para subclases
 func _on_player_ready() -> void:
@@ -147,17 +166,17 @@ func get_ai_attack_target() -> Node2D:
 
 func take_damage(amount: int, direction: Vector2, force: int) -> void:
 	super.take_damage(amount, direction, force)
-	
-
-
-
 
 ## Método virtual para personalizar recepción de daño
 func _on_damage_taken(_amount: int, _direction: Vector2, _force: int) -> void:
 	pass
+
 ## Determinar si el golpe es crítico (heredado de Character)
 func _is_critical_hit(damage: int) -> bool:
 	return damage >= combat_stats.base_damage * 2 or randf() < 0.2
+
+# ==================== MUERTE Y RESPAWN ====================
+
 ## Muerte unificada
 func _on_death() -> void:
 	print("🪦 _on_death() called on: ", name, " (AI: ", is_ai_controlled, ")")
@@ -178,13 +197,14 @@ func _on_death() -> void:
 		if state_machine.animation_player:
 			await state_machine.animation_player.animation_finished
 	
-	# Sincronizar muerte
+	# 🆕 CORREGIDO: Sincronizar muerte sin parámetros
 	if (is_local_player or is_ai_controlled) and multiplayer.has_multiplayer_peer():
-		rpc("_sync_death")
+		_sync_death.rpc()  # ← SIN PARÁMETROS
 	
 	# Decidir qué hacer tras la muerte
 	_handle_post_death()
 
+# 🆕 CORREGIDO: RPC sin parámetros
 @rpc("any_peer", "call_local", "reliable")
 func _sync_death() -> void:
 	if not is_dead:
@@ -228,12 +248,13 @@ func respawn() -> void:
 	if is_local_player:
 		health_changed.emit(current_hp, combat_stats.max_hp)
 	
-	# Sincronizar respawn
+	# 🆕 CORREGIDO: Sincronizar respawn
 	if (is_local_player or is_ai_controlled) and multiplayer.has_multiplayer_peer():
-		rpc("_sync_respawn", global_position)
+		_sync_respawn.rpc(global_position)
 	
 	print(name, " respawned at: ", global_position)
 
+# 🆕 CORREGIDO: RPC de respawn
 @rpc("any_peer", "call_local", "reliable")
 func _sync_respawn(spawn_pos: Vector2) -> void:
 	is_dead = false
@@ -298,7 +319,6 @@ func sync_message(message: String, character_type: String, sender_name: String) 
 			message_display.display_message(message, sender_name, character_type)
 			print("Received message from ", sender_name, ": ", message)
 
-
 # ==================== OVERHEAD MESSAGES ====================
 
 func show_overhead_message(emoji: String, character_type: String) -> void:
@@ -328,12 +348,12 @@ func show_overhead_message(emoji: String, character_type: String) -> void:
 @rpc("any_peer", "call_local", "reliable")
 func sync_overhead_message(emoji: String, character_type: String) -> void:
 	show_overhead_message(emoji, character_type)
-	
+
 # ==================== TYPING INDICATOR ====================
 
 @rpc("any_peer", "call_local", "reliable")
-func sync_typing_indicator(show: bool) -> void:
-	if show:
+func sync_typing_indicator(should_show: bool) -> void:
+	if should_show:
 		_show_typing_indicator()
 	else:
 		_hide_typing_indicator()
@@ -358,6 +378,7 @@ func _hide_typing_indicator() -> void:
 	if current_typing_indicator and is_instance_valid(current_typing_indicator):
 		current_typing_indicator.remove()
 		current_typing_indicator = null
+
 # ✨ NUEVO: Sistema de detección y reanimación de aliados
 func _check_for_downed_allies(delta: float) -> void:
 	if not downed_system or not downed_system.config.enable_downed_system:
@@ -438,22 +459,3 @@ func _stop_reviving() -> void:
 		print(name, " stopped reviving")
 		is_reviving_ally = false
 		reviving_target = null
-
-# ==================== MODIFICAR _get_player_input() ====================
-# AGREGAR después de verificar movimiento, antes de los ataques (línea ~115):
-
-	# ✨ NUEVO: No permitir ataques mientras se está derribado
-	if is_downed():
-		# Solo permitir movimiento de gateo si está configurado
-		if not downed_system or not downed_system.config.can_crawl:
-			mov_direction = Vector2.ZERO
-		return
-
-# ==================== MODIFICAR _get_ai_input() ====================
-# AGREGAR al inicio de _get_ai_input(), antes del super() (línea ~125):
-
-	# ✨ NUEVO: IA no puede atacar mientras está derribada
-	if is_downed():
-		if not downed_system or not downed_system.config.can_crawl:
-			mov_direction = Vector2.ZERO
-		return

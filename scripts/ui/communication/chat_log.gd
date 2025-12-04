@@ -89,7 +89,8 @@ func add_message(sender_name: String, message: String, character_type: String) -
 	# Auto-scroll
 	if config.chat_auto_scroll:
 		await get_tree().process_frame
-		scroll_container.scroll_vertical = scroll_container.get_v_scroll_bar().max_value
+		scroll_container.scroll_vertical = int(scroll_container.get_v_scroll_bar().max_value)
+
 	
 	# Activar fade in
 	_set_active()

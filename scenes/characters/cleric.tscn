@@ -1,8 +1,9 @@
-[gd_scene load_steps=35 format=3 uid="uid://cjs50vstmit0p"]
+[gd_scene load_steps=36 format=3 uid="uid://cjs50vstmit0p"]
 
 [ext_resource type="PackedScene" uid="uid://d30s0lr2nflaa" path="res://scenes/character.tscn" id="1_qrr8t"]
 [ext_resource type="Script" uid="uid://qlakqc85l2jk" path="res://scripts/characters/cleric.gd" id="2_qrr8t"]
 [ext_resource type="Script" uid="uid://bquvwls55eemd" path="res://scripts/core/combat_stats.gd" id="3_2thvd"]
+[ext_resource type="Resource" uid="uid://d1pfjmhjyurhk" path="res://resources/cleric_aiming_config.tres" id="3_uk3uo"]
 [ext_resource type="Script" uid="uid://cmn31ejnjnbjx" path="res://scripts/finite_state_machine.gd" id="3_yprl5"]
 [ext_resource type="Resource" uid="uid://c2lcldtohungl" path="res://resources/cleric_effects.tres" id="4_4y5rd"]
 [ext_resource type="Texture2D" uid="uid://bciidvg8vgxfn" path="res://assets/heroes/knight/knight_idle_spritesheet.png" id="4_pah6c"]
@@ -13,6 +14,10 @@
 [sub_resource type="Resource" id="Resource_4y5rd"]
 script = ExtResource("3_2thvd")
 max_hp = 80
+hp_regen_rate = 2.0
+move_speed = 180
+acceleration = 60
+base_damage = 0
 metadata/_custom_type_script = "uid://bquvwls55eemd"
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_qlg0r"]
@@ -349,13 +354,27 @@ _data = {
 }
 
 [node name="cleric" groups=["playable_character"] instance=ExtResource("1_qrr8t")]
+position = Vector2(301, 201)
 collision_layer = 2
 collision_mask = 13
 script = ExtResource("2_qrr8t")
-heal_amount = 20
+heal_amount = 30
 cup_speed = 100.0
-cup_lifetime = 0.9
-cup_heal_radius = 200.0
+cup_lifetime = 1.0
+cup_heal_radius = 80.0
+aiming_config = ExtResource("3_uk3uo")
+enable_aiming_indicator = true
+buff_enabled = true
+buff_heals_required = 5
+buff_accumulate = false
+buff_count_only_effective = false
+buff_duration = 10.0
+buff_stack_mode = 0
+buff_value_archer_attack_speed = 0.33
+buff_value_knight_range = 1.5
+buff_indicator_type = 1
+buff_indicator_anchor = 0
+buff_indicator_offset = Vector2(0, -60)
 player_color = Color(1, 1, 1, 1)
 combat_stats = SubResource("Resource_4y5rd")
 hit_effects = ExtResource("4_4y5rd")
@@ -386,6 +405,9 @@ texture_filter = 1
 position = Vector2(-5, 7)
 scale = Vector2(0.6875, 0.6875)
 texture = ExtResource("7_phxlh")
+
+[node name="CPUParticles2D" type="CPUParticles2D" parent="staff/Sprite2D" index="0"]
+visible = false
 
 [node name="CupSpawnPoint" type="Marker2D" parent="staff" index="1"]
 position = Vector2(-2, 5)

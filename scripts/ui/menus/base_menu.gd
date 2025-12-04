@@ -74,8 +74,14 @@ func _recursive_find_buttons(node: Node) -> void:
 func _connect_button_signals() -> void:
 	for button in buttons:
 		# Sonido al hacer hover (opcional)
-		button.mouse_entered.connect(func(): _on_button_hovered(button))
-
+		button.mouse_entered.connect(func(): _on_button_hovered(button), )
+		button.mouse_entered.connect(func(): 
+			AudioManager.play_ui_hover()
+		)
+		button.pressed.connect(func(): 
+			AudioManager.play_ui_click()
+		)
+		
 func _on_button_hovered(_button: Button) -> void:
 	# Override para agregar efectos de hover
 	pass

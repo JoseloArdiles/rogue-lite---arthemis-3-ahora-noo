@@ -1,8 +1,9 @@
-[gd_scene load_steps=23 format=4 uid="uid://hdddwdxht4wt"]
+[gd_scene load_steps=34 format=4 uid="uid://hdddwdxht4wt"]
 
 [ext_resource type="Script" uid="uid://b5tpwl45fwj0p" path="res://scripts/main.gd" id="1_sugp2"]
 [ext_resource type="Texture2D" uid="uid://o1d80akds0ut" path="res://assets/full tilemap.png" id="2_0wfyh"]
 [ext_resource type="Script" uid="uid://crtul3ntlbjeo" path="res://scripts/multiplayer/multiplayer_manager.gd" id="2_eb6dy"]
+[ext_resource type="Resource" uid="uid://bnisjssevdnas" path="res://scenes/levels/my_first_level_data.tres" id="2_og1vs"]
 [ext_resource type="PackedScene" uid="uid://dqai0frdmmd3n" path="res://enemies/flying_creatura.tscn" id="4_jyhfs"]
 [ext_resource type="PackedScene" uid="uid://chlum0xm3iugv" path="res://scenes/HUDManager/health_bar.tscn" id="4_o6xl0"]
 [ext_resource type="PackedScene" uid="uid://dci51mvbtidet" path="res://scenes/HUDManager/round_ui.tscn" id="5_85g3d"]
@@ -10,13 +11,21 @@
 [ext_resource type="Script" uid="uid://d0pc2iye3dqm" path="res://scripts/managers/round_manager.gd" id="8_tipki"]
 [ext_resource type="Script" uid="uid://i3spo5e63rei" path="res://scripts/ui/communication_wheel.gd" id="9_trceg"]
 [ext_resource type="Script" uid="uid://cbm3jqjk08lde" path="res://scripts/ui/message_display.gd" id="10_a8y0u"]
+[ext_resource type="PackedScene" uid="uid://knxomqhyyf8o" path="res://enemies/flying_creatura2.tscn" id="10_dp3eg"]
+[ext_resource type="PackedScene" uid="uid://ch7nju5vd7p05" path="res://enemies/3.tscn" id="11_y6deb"]
 [ext_resource type="PackedScene" uid="uid://dh64lspekrpao" path="res://scenes/ui/menus/game_over_screen.tscn" id="12_eb6dy"]
 [ext_resource type="Script" uid="uid://bp84002ba7xd3" path="res://scripts/ui/hud/hud_manager.gd" id="12_trceg"]
 [ext_resource type="PackedScene" uid="uid://d1bcmmc1dsj15" path="res://scenes/HUDManager/communication_wheel.tscn" id="13_trceg"]
 [ext_resource type="PackedScene" uid="uid://c50colyjbv6i0" path="res://scenes/HUDManager/message_display.tscn" id="14_a8y0u"]
 [ext_resource type="PackedScene" uid="uid://bagsk7xpbqmpi" path="res://scenes/ui/health_bar_manager.tscn" id="15_jkv2x"]
+[ext_resource type="Script" uid="uid://bdbnrbfokkfhg" path="res://scripts/ui/cooldown/cooldown_display_manager.gd" id="16_0ld40"]
+[ext_resource type="Script" uid="uid://chlsvplnejueq" path="res://resources/communication_config.gd" id="16_2wyq8"]
 [ext_resource type="Script" uid="uid://c63y87rfeipc3" path="res://scripts/downed/downed_system.gd" id="16_jbj1t"]
+[ext_resource type="Script" uid="uid://cadbb07pcf45r" path="res://scripts/ui/cooldown/cooldown_indicator_config.gd" id="17_gqmmt"]
 [ext_resource type="Script" uid="uid://hugm5r1g7r5f" path="res://scripts/downed/downed_config.gd" id="17_muem4"]
+[ext_resource type="Resource" uid="uid://dcp370qu6s1s3" path="res://resources/cooldown_configs/knight_cooldown.tres" id="18_pm3ni"]
+[ext_resource type="Resource" uid="uid://bnuyc7v0u82g4" path="res://resources/cooldown_configs/archer_cooldown.tres" id="19_y6deb"]
+[ext_resource type="Resource" uid="uid://cxt7oh80bdkii" path="res://resources/cooldown_configs/cleric_cooldown.tres" id="20_og1vs"]
 
 [sub_resource type="NavigationPolygon" id="NavigationPolygon_jyhfs"]
 vertices = PackedVector2Array(9.921875, 650.8594, 138, 282, 550, 266, 602, 266, 1156.8438, 635.1328, 618, 250, 618, 118, 1147.1484, 13.921875, 182, 70, 90, 58, 90, 22, 218, 70, 5.0703125, 5.0703125, 38, 22, 38, 58, 234, 186, 502, 250, 138, 246, 198, 186, 486, 118, 486, 186, 234, 86, 218, 86, 182, 122, 198, 122, 502, 186, 538, 166, 522, 166, 522, 154, 582, 154, 582, 182, 566, 182, 566, 214, 550, 214, 122, 246, 122, 230, 54, 266, 86, 266, 86, 282, 602, 250, 538, 250, 54, 230)
@@ -212,7 +221,13 @@ func setup_communication() -> void:
 func _on_message_sent(message: String, character_type: String) -> void:
 	# Mostrar mensaje en el display LOCAL
 	if message_display and message_display.has_method(\"display_message\"):
-		var character_name = active_character.name if active_character else \"Unknown\"
+		# ✅ CORREGIDO: Evitar operador ternario con tipos incompatibles
+		var character_name: String
+		if active_character:
+			character_name = active_character.name
+		else:
+			character_name = \"Unknown\"
+		
 		message_display.display_message(message, character_name, character_type)
 	
 	# Sincronizar mensaje con otros jugadores
@@ -235,12 +250,22 @@ func get_active_character() -> Character:
 	return active_character
 "
 
+[sub_resource type="Resource" id="Resource_vxglm"]
+script = ExtResource("16_2wyq8")
+metadata/_custom_type_script = "uid://chlsvplnejueq"
+
+[sub_resource type="Resource" id="Resource_yc10j"]
+script = ExtResource("17_gqmmt")
+metadata/_custom_type_script = "uid://cadbb07pcf45r"
+
 [sub_resource type="Resource" id="Resource_dp3eg"]
 script = ExtResource("17_muem4")
 metadata/_custom_type_script = "uid://hugm5r1g7r5f"
 
 [node name="main" type="Node2D"]
 script = ExtResource("1_sugp2")
+use_custom_level = true
+custom_level_data = ExtResource("2_og1vs")
 
 [node name="MultiplayerManager" type="Node" parent="."]
 script = ExtResource("2_eb6dy")
@@ -319,7 +344,9 @@ offset_bottom = 40.0
 
 [node name="EnemySpawner" type="Node2D" parent="." groups=["enemy_spawner"]]
 script = ExtResource("7_o6xl0")
-enemy_scenes = Array[PackedScene]([ExtResource("4_jyhfs")])
+enemy_scenes = Array[PackedScene]([ExtResource("4_jyhfs"), ExtResource("10_dp3eg"), ExtResource("11_y6deb")])
+spawn_rate = 5.0
+max_enemies = 200
 
 [node name="SpawnTimer" type="Timer" parent="EnemySpawner"]
 
@@ -330,6 +357,7 @@ script = ExtResource("8_tipki")
 total_rounds = 1
 boss_round = 2
 base_max_enemies = 50
+enemy_unlock_rounds = Array[int]([1, 2, 3])
 boss_available = true
 break_duration = 5.0
 
@@ -341,12 +369,19 @@ break_duration = 5.0
 
 [node name="HUDManager" type="CanvasLayer" parent="."]
 script = ExtResource("12_trceg")
+comm_config = SubResource("Resource_vxglm")
 
 [node name="HealthBar" parent="HUDManager" instance=ExtResource("4_o6xl0")]
+offset_right = 86.0
+offset_bottom = 18.0
 
 [node name="RoundUI" parent="HUDManager" instance=ExtResource("5_85g3d")]
 
 [node name="CommunicationWheel" parent="HUDManager" instance=ExtResource("13_trceg")]
+offset_left = 8.0
+offset_top = -2.0
+offset_right = 8.0
+offset_bottom = -2.0
 
 [node name="MessageDisplay" parent="HUDManager" instance=ExtResource("14_a8y0u")]
 anchors_preset = 2
@@ -355,7 +390,15 @@ anchor_right = 0.0
 grow_horizontal = 1
 grow_vertical = 0
 
+[node name="CooldownDisplayManager" type="CanvasLayer" parent="HUDManager"]
+script = ExtResource("16_0ld40")
+basic_attack_config = SubResource("Resource_yc10j")
+knight_config = ExtResource("18_pm3ni")
+archer_config = ExtResource("19_y6deb")
+cleric_config = ExtResource("20_og1vs")
+
 [node name="HealthBarManager" parent="." instance=ExtResource("15_jkv2x")]
+position = Vector2(-1, 0)
 
 [node name="DownedSystem" type="Node" parent="." groups=["downed_system"]]
 script = ExtResource("16_jbj1t")

@@ -1,5 +1,7 @@
 extends Control
 
+## 🌐 MULTIPLAYER LOBBY - Compatible con WebSocket y ENet
+
 # Referencias UI
 @onready var server_list_container: VBoxContainer = $MainContainer/LeftPanel/ScrollContainer/ServerList
 @onready var create_server_button: Button = $MainContainer/LeftPanel/ButtonsContainer/CreateServerButton
@@ -27,26 +29,20 @@ extends Control
 @onready var status_label: Label = $MainContainer/RightPanel/StatusLabel
 
 # Networking
-var peer: ENetMultiplayerPeer = ENetMultiplayerPeer.new()
+var network_manager: NetworkManager = null
 var lan_discovery: LANDiscovery = null
 
 # Configuración
-## Ruta a la escena del juego principal
 @export var game_scene: String = "res://scenes/main.tscn"
-
-## Ruta a la escena de selección de personajes
 @export var character_selection_scene: String = "res://scenes/character_selection.tscn"
-
-## Puerto por defecto para el servidor
 @export var default_port: int = 3500
-
-## Número máximo de jugadores permitidos en el servidor
 @export var max_players: int = 4
 
 # Variables
 var player_name: String = "Player"
 var is_hosting: bool = false
-
+# ✅ Precargar script de constants para funciones estáticas
+const ConstantsScript = preload("res://scripts/utils/constants.gd")
 func _ready() -> void:
 	# CRÍTICO: Asegurarse de que GameState está en modo MULTIPLAYER
 	if has_node("/root/GameState"):
@@ -81,7 +77,31 @@ func _ready() -> void:
 	if player_name_input:
 		player_name_input.text = player_name
 	
-	# Inicializar sistema de LAN Discovery
+	# 🆕 Crear NetworkManager
+	network_manager = get_node("/root/NetworkManager")
+	
+	# Conectar señales de NetworkManager
+	network_manager.connection_established.connect(_on_connection_established)
+	network_manager.connection_failed.connect(_on_connection_failed_signal)
+	network_manager.peer_connected.connect(_on_peer_connected)
+	network_manager.peer_disconnected.connect(_on_peer_disconnected)
+	network_manager.server_disconnected.connect(_on_server_disconnected)
+	
+	# 🆕 Solo inicializar LAN Discovery si NO estamos en web
+	if not ConstantsScript.is_web():
+		_initialize_lan_discovery()
+	else:
+		print("📱 Web platform detected - LAN Discovery disabled")
+		update_status("Modo Web - Conexión manual disponible")
+		_show_manual_join_panel()
+	
+	print("╔═══════════════════════════════════════╗")
+	print("  Multiplayer Lobby Loaded")
+	print("  Platform: ", ConstantsScript.get_deployment_mode())
+	print("  WebSocket Mode: ", ConstantsScript.should_use_websocket())
+	print("╚═══════════════════════════════════════╝")
+
+func _initialize_lan_discovery() -> void:
 	lan_discovery = LANDiscovery.new()
 	add_child(lan_discovery)
 	
@@ -92,24 +112,18 @@ func _ready() -> void:
 	# Iniciar búsqueda automática de servidores
 	lan_discovery.start_listening()
 	
-	# Actualizar estado
 	update_status("Buscando servidores en la red local...")
-	
-	# Verificar personaje seleccionado
-	if has_node("/root/PlayerManager"):
-		var player_manager = get_node("/root/PlayerManager")
-		var selected_char = player_manager.get_character_name()
-		print("Personaje seleccionado para multiplayer: ", selected_char)
-	else:
-		push_warning("PlayerManager no encontrado - Se usará Knight por defecto")
-	
-	print("Multiplayer Lobby loaded with LAN Discovery")
 
 func _exit_tree() -> void:
 	# Limpiar al salir
 	if lan_discovery:
 		lan_discovery.stop_listening()
 		lan_discovery.stop_broadcasting()
+	
+	if network_manager:
+		network_manager.disconnect_from_network()
+
+# ==================== 🌐 CREAR SERVIDOR ====================
 
 func _on_create_server_pressed() -> void:
 	if create_panel:
@@ -135,31 +149,54 @@ func _on_cancel_create_pressed() -> void:
 func create_server(server_name: String, port: int, max_players_count: int) -> void:
 	update_status("Creando servidor...")
 	
-	var error = peer.create_server(port, max_players_count)
+	# 🆕 Usar NetworkManager
+	network_manager.max_players = max_players_count
+	var error = network_manager.create_server(port, ConstantsScript.should_use_websocket())
 	
 	if error != OK:
 		update_status("Error al crear servidor: " + str(error))
-		push_error("Failed to create server: " + str(error))
 		return
-	
-	multiplayer.multiplayer_peer = peer
-	multiplayer.peer_connected.connect(_on_peer_connected)
-	multiplayer.peer_disconnected.connect(_on_peer_disconnected)
 	
 	is_hosting = true
 	
-	# Iniciar broadcast del servidor
-	if lan_discovery:
+	# Iniciar broadcast del servidor (solo si no es WebSocket)
+	if lan_discovery and not ConstantsScript.should_use_websocket():
 		lan_discovery.start_broadcasting(server_name, port, max_players_count, 1)
 	
 	update_status("Servidor creado: " + server_name + " en puerto " + str(port))
-	print("Server created: ", server_name, " on port ", port)
+	print("✅ Server created successfully")
+
+func _on_connection_established() -> void:
+	print("✅ Connection established!")
 	
-	# CORREGIDO: Ir a selección de personajes
+	if is_hosting:
+		update_status("Servidor activo - Esperando jugadores...")
+	else:
+		update_status("¡Conectado al servidor!")
+		
+		# Detener la búsqueda de servidores
+		if lan_discovery:
+			lan_discovery.stop_listening()
+	
+	# Ir a selección de personajes tras conexión exitosa
 	await get_tree().create_timer(1.0).timeout
 	go_to_character_selection()
 
+func _on_connection_failed_signal(error_msg: String) -> void:
+	update_status("Error: " + error_msg)
+	
+	# Re-iniciar búsqueda si aplica
+	if lan_discovery:
+		lan_discovery.start_listening()
+
+# ==================== 🌐 CONECTAR COMO CLIENTE ====================
+
 func _on_refresh_pressed() -> void:
+	# En web, mostrar panel de conexión manual
+	if ConstantsScript.is_web():
+		_show_manual_join_panel()
+		return
+	
 	update_status("Buscando servidores...")
 	clear_server_list()
 	
@@ -177,16 +214,22 @@ func _on_refresh_pressed() -> void:
 	
 	if servers.is_empty():
 		update_status("No se encontraron servidores. Puedes conectarte manualmente.")
-		# Mostrar panel de conexión manual
-		if join_panel:
-			join_panel.visible = true
-			if join_ip_input:
-				join_ip_input.text = "localhost"
-				join_ip_input.grab_focus()
-			if join_port_input:
-				join_port_input.text = str(default_port)
+		_show_manual_join_panel()
 	else:
 		update_status("Encontrados " + str(servers.size()) + " servidor(es)")
+
+func _show_manual_join_panel() -> void:
+	if join_panel:
+		join_panel.visible = true
+		if join_ip_input:
+			# 🆕 En web, sugerir localhost o IP del servidor cloud
+			if ConstantsScript.is_web():
+				join_ip_input.text = "localhost"  # Cambiar por tu IP de Google Cloud
+			else:
+				join_ip_input.text = "localhost"
+			join_ip_input.grab_focus()
+		if join_port_input:
+			join_port_input.text = str(default_port)
 
 func _on_confirm_join_pressed() -> void:
 	var ip = join_ip_input.text if join_ip_input else "localhost"
@@ -204,82 +247,62 @@ func _on_cancel_join_pressed() -> void:
 func join_server(ip: String, port: int) -> void:
 	update_status("Conectando a " + ip + ":" + str(port) + "...")
 	
-	var error = peer.create_client(ip, port)
+	# 🆕 Usar NetworkManager
+	var error = network_manager.join_server(ip, port, ConstantsScript.should_use_websocket())
 	
 	if error != OK:
 		update_status("Error al conectar: " + str(error))
-		push_error("Failed to connect: " + str(error))
 		return
-	
-	multiplayer.multiplayer_peer = peer
-	multiplayer.connected_to_server.connect(_on_connected_to_server)
-	multiplayer.connection_failed.connect(_on_connection_failed)
 	
 	is_hosting = false
 	
-	print("Connecting to server: ", ip, ":", port)
+	print("⏳ Connecting to server...")
 
-func _on_connected_to_server() -> void:
-	update_status("¡Conectado al servidor!")
-	print("Connected to server")
-	
-	# Detener la búsqueda de servidores
-	if lan_discovery:
-		lan_discovery.stop_listening()
-	
-	# CORREGIDO: Ir a selección de personajes
-	await get_tree().create_timer(1.0).timeout
-	go_to_character_selection()
+# ==================== 📡 CALLBACKS DE RED ====================
 
-func _on_connection_failed() -> void:
-	update_status("Falló la conexión al servidor")
-	push_error("Connection failed")
+func _on_peer_connected(id: int) -> void:
+	print("📡 Peer connected: ", id)
+	update_player_count()
+	
+	# Actualizar broadcast con nuevo número de jugadores
+	if is_hosting and lan_discovery:
+		var current_players = network_manager.get_peer_count()
+		lan_discovery.server_info["current_players"] = current_players
+
+func _on_peer_disconnected(id: int) -> void:
+	print("📡 Peer disconnected: ", id)
+	update_player_count()
+	
+	# Actualizar broadcast con nuevo número de jugadores
+	if is_hosting and lan_discovery:
+		var current_players = network_manager.get_peer_count()
+		lan_discovery.server_info["current_players"] = current_players
+
+func _on_server_disconnected() -> void:
+	update_status("Servidor desconectado")
 	
 	# Re-iniciar búsqueda
 	if lan_discovery:
 		lan_discovery.start_listening()
 
-func _on_peer_connected(id: int) -> void:
-	print("Peer connected: ", id)
-	update_player_count()
-	
-	# Actualizar broadcast con nuevo número de jugadores
-	if is_hosting and lan_discovery:
-		var current_players = multiplayer.get_peers().size() + 1
-		lan_discovery.server_info["current_players"] = current_players
-
-func _on_peer_disconnected(id: int) -> void:
-	print("Peer disconnected: ", id)
-	update_player_count()
-	
-	# Actualizar broadcast con nuevo número de jugadores
-	if is_hosting and lan_discovery:
-		var current_players = multiplayer.get_peers().size() + 1
-		lan_discovery.server_info["current_players"] = current_players
+# ==================== 🎮 NAVEGACIÓN ====================
 
 func _on_back_pressed() -> void:
-	print("═══════════════════════════════════════")
+	print("╔═══════════════════════════════════════╗")
 	print("Going back from multiplayer lobby...")
 	print("  Cleaning up multiplayer state")
-	print("═══════════════════════════════════════")
+	print("╚═══════════════════════════════════════╝")
 	
 	# Detener descubrimiento y broadcasting
 	if lan_discovery:
 		lan_discovery.stop_listening()
 		lan_discovery.stop_broadcasting()
 	
-	#   Desconectar y limpiar multiplayer peer correctamente
-	if multiplayer.multiplayer_peer:
-		print("  → Closing multiplayer peer")
-		multiplayer.multiplayer_peer.close()
-		
-		# Esperar un frame para asegurar que se cierre
-		await get_tree().process_frame
-		
-		# Forzar limpieza
-		multiplayer.multiplayer_peer = null
+	# Desconectar red
+	if network_manager:
+		network_manager.disconnect_from_network()
 	
-	#  Resetear GameState a NONE
+	# Resetear GameState a NONE
 	if has_node("/root/GameState"):
 		GameState.reset()
 	
@@ -287,12 +310,13 @@ func _on_back_pressed() -> void:
 	print("  → Returning to game mode menu")
 	
 	# Volver a selección de modo de juego
-	get_tree().change_scene_to_file("res://scenes/game_mode_menu.tscn")
+	get_tree().change_scene_to_file("res://scenes/ui/menus/game_mode_menu.tscn")
 
 func _on_player_name_changed(new_name: String) -> void:
 	player_name = new_name
 
-# Callback cuando se descubre un servidor
+# ==================== 🔍 LAN DISCOVERY CALLBACKS ====================
+
 func _on_server_discovered(server_info: Dictionary) -> void:
 	print("Server discovered: ", server_info)
 	add_server_to_list(server_info)
@@ -300,20 +324,18 @@ func _on_server_discovered(server_info: Dictionary) -> void:
 	var servers_count = lan_discovery.get_discovered_servers().size()
 	update_status("Encontrados " + str(servers_count) + " servidor(es)")
 
-# Callback cuando se pierde un servidor
 func _on_server_lost(server_address: String) -> void:
 	print("Server lost: ", server_address)
-	# Refrescar la lista
 	refresh_server_list()
 
-# NUEVO: Función para ir a selección de personajes
+# ==================== 🎭 FLUJO DE JUEGO ====================
+
 func go_to_character_selection() -> void:
 	print("Going to character selection...")
 	
 	# Detener listening (pero mantener broadcasting si somos servidor)
 	if lan_discovery:
 		lan_discovery.stop_listening()
-		# Si somos cliente, también detenemos el broadcast (que no debería existir)
 		if not is_hosting:
 			lan_discovery.stop_broadcasting()
 	
@@ -327,10 +349,11 @@ func start_game() -> void:
 	if lan_discovery:
 		lan_discovery.stop_listening()
 		if is_hosting:
-			# El servidor sigue broadcasting mientras juega
-			pass
+			pass  # El servidor sigue broadcasting mientras juega
 	
 	get_tree().change_scene_to_file(game_scene)
+
+# ==================== 🎨 UI HELPERS ====================
 
 func update_status(message: String) -> void:
 	if status_label:
@@ -339,7 +362,7 @@ func update_status(message: String) -> void:
 
 func update_player_count() -> void:
 	if player_count_label:
-		var connected_peers = multiplayer.get_peers().size() + 1
+		var connected_peers = network_manager.get_peer_count() if network_manager else 0
 		player_count_label.text = "Jugadores: " + str(connected_peers)
 
 func clear_server_list() -> void:

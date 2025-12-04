@@ -24,6 +24,7 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 script = ExtResource("1_8ihvg")
+max_players = 8
 
 [node name="Fondo" type="ColorRect" parent="."]
 z_index = -1
@@ -43,11 +44,14 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 theme_override_constants/separation = 5
+alignment = 1
 
 [node name="LeftPanel" type="VBoxContainer" parent="MainContainer"]
 custom_minimum_size = Vector2(400, 0)
 layout_mode = 2
+size_flags_horizontal = 4
 theme_override_constants/separation = 15
+alignment = 1
 
 [node name="TitleLabel" type="Label" parent="MainContainer/LeftPanel"]
 layout_mode = 2
@@ -80,9 +84,12 @@ text = "Volver"
 
 [node name="RightPanel" type="VBoxContainer" parent="MainContainer"]
 layout_mode = 2
+theme_override_constants/separation = 4
+alignment = 1
 
 [node name="PlayerInfoContainer" type="VBoxContainer" parent="MainContainer/RightPanel"]
 layout_mode = 2
+alignment = 1
 
 [node name="PlayerInfoContainer" type="Label" parent="MainContainer/RightPanel/PlayerInfoContainer"]
 layout_mode = 2

@@ -2,7 +2,7 @@ extends Character
 class_name Enemy
 
 ## Clase base para todos los enemigos
-
+## 🆕 Ahora sincroniza con clientes correctamente
 
 # Referencias de navegación
 @onready var navigation_agent: NavigationAgent2D = $NavigationAgent2D
@@ -14,23 +14,31 @@ var target_character: Character = null
 var target_search_timer: float = 0.0
 var target_search_interval: float = 0.5
 
+# 🆕 Control de sincronización
+var last_synced_position: Vector2 = Vector2.ZERO
+var last_sync_time: float = 0.0
+const SYNC_INTERVAL: float = 0.1  # Sincronizar cada 100ms
 
 func _on_ready() -> void:
-	# Auto-configurar colisiones (llamada correcta a función estática)
-	Constants.setup_collision(self, "enemy")
+	# Llamar función estática usando el path del script
+	load("res://scripts/utils/constants.gd").setup_collision(self, "enemy")
 	
 	add_to_group("enemies")
 	
+	# 🆕 CRÍTICO: Solo el servidor controla enemigos
 	if multiplayer.has_multiplayer_peer() and not multiplayer.is_server():
-		print("⚠️ Enemy on client - This shouldn't happen!")
-		queue_free()
+		print("🔥 [CLIENT] Enemy created as visual proxy: ", name)
+		_setup_as_client_proxy()
 		return
+	
+	print("🔴 [SERVER] Enemy spawned: ", name)
 	
 	await get_tree().process_frame
 	
-	#  Configurar hitbox del enemigo
+	# Configurar hitbox del enemigo (solo servidor)
 	if hitbox:
-		Constants.setup_collision(hitbox, "enemy_hitbox")
+		#  Llamar función estática usando el path del script
+		load("res://scripts/utils/constants.gd").setup_collision(hitbox, "enemy_hitbox")
 		hitbox.damage = combat_stats.base_damage
 		hitbox.knockback_force = combat_stats.knockback_force
 		hitbox.target_players = true
@@ -47,16 +55,13 @@ func _on_ready() -> void:
 		
 		if collision_shape:
 			collision_shape.disabled = false
-			print(name, " collision shape enabled: ", not collision_shape.disabled)
 		else:
 			push_warning(name, " - No se encontró CollisionShape2D en el hitbox")
 		
 		hitbox.enable()
-		
-		print(name, " hitbox configured - Damage:", hitbox.damage, " | Monitoring:", hitbox.monitoring)
+		print(name, " hitbox configured - Damage:", hitbox.damage)
 	else:
 		push_warning(name, " - No tiene hitbox")
-
 	
 	# Buscar personaje objetivo
 	call_deferred("_find_target_character")
@@ -78,6 +83,24 @@ func _on_ready() -> void:
 	_on_enemy_ready()
 	downed_system = get_tree().get_first_node_in_group("downed_system")
 
+## 🆕 Configurar enemigo como proxy visual en cliente
+func _setup_as_client_proxy() -> void:
+	# Desactivar IA y navegación
+	if path_timer:
+		path_timer.stop()
+	if navigation_agent:
+		navigation_agent.set_process(false)
+	
+	# Desactivar hitbox (solo visual, no daña)
+	if hitbox:
+		hitbox.disable()
+		hitbox.monitoring = false
+	
+	# Mantener colisión física para que sea "sólido"
+	# pero sin detección de área
+	
+	print("  └─ Configured as visual proxy (no AI, no damage)")
+
 ## Método virtual para subclases
 func _on_enemy_ready() -> void:
 	pass
@@ -97,9 +120,6 @@ func find_closest_playable_character() -> Character:
 	var min_distance = INF
 	
 	for c in characters:
-		# Se declara la variable 'distance' una sola vez por iteración (en el alcance del bucle 'for')
-		# para evitar el warning 'CONFUSABLE_LOCAL_DECLARATION' causado por la doble declaración con 'var'
-		# en los bloques condicionales internos.
 		var distance: float = 0.0
 
 		if not c is Character or not is_instance_valid(c):
@@ -108,18 +128,14 @@ func find_closest_playable_character() -> Character:
 		if c.is_dead:
 			continue
 		
-		# ✨ NUEVO: Verificar si está derribado (usando método de la clase base)
 		var character_downed_status = false
 		if downed_system:
 			character_downed_status = downed_system.is_character_downed(c)
 		
-		# ✨ NUEVO: Decidir si atacar derribados según configuración
 		if character_downed_status:
 			if not downed_system or not downed_system.config.enemies_attack_downed:
-				continue  # Ignorar derribados
-			# Si está configurado para priorizar derribados
+				continue
 			if downed_system.config.enemies_prioritize_downed:
-				# Dar prioridad multiplicando la distancia por un factor menor
 				distance = c.global_position.distance_to(global_position) * 0.5
 				if distance < min_distance:
 					min_distance = distance
@@ -137,6 +153,11 @@ func find_closest_playable_character() -> Character:
 
 func _physics_update(delta: float) -> void:
 	if is_dead:
+		return
+	
+	# 🆕 Solo el servidor controla movimiento
+	if multiplayer.has_multiplayer_peer() and not multiplayer.is_server():
+		# Cliente: solo interpolar posición recibida
 		return
 	
 	# Buscar nuevo objetivo periódicamente
@@ -159,6 +180,44 @@ func _physics_update(delta: float) -> void:
 	
 	# Movimiento base
 	super._physics_update(delta)
+	
+	# 🆕 Sincronizar posición con clientes
+	if multiplayer.has_multiplayer_peer():
+		_sync_position(delta)
+
+# 🆕 Sincronizar posición con clientes
+func _sync_position(delta: float) -> void:
+	last_sync_time += delta
+	
+	if last_sync_time < SYNC_INTERVAL:
+		return
+	
+	# Solo sincronizar si hubo movimiento significativo
+	if global_position.distance_to(last_synced_position) > 5.0:
+		last_synced_position = global_position
+		last_sync_time = 0.0
+		
+		# Sincronizar posición y animación
+		_sync_enemy_state_to_clients(global_position, velocity, animated_sprite.flip_h if animated_sprite else false)
+
+# 🆕 HELPER: Enviar RPC solo a clientes
+func _sync_enemy_state_to_clients(pos: Vector2, vel: Vector2, flip: bool) -> void:
+	for connected_peer in multiplayer.get_peers():
+		sync_enemy_state.rpc_id(connected_peer, pos, vel, flip)
+
+# 🆕 RPC para sincronizar estado del enemigo (SIN call_local)
+@rpc("authority", "unreliable")
+func sync_enemy_state(pos: Vector2, vel: Vector2, flip: bool) -> void:
+	# Solo aplicar en clientes
+	if multiplayer.is_server():
+		return
+	
+	# Interpolar posición suavemente
+	global_position = global_position.lerp(pos, 0.3)
+	velocity = vel
+	
+	if animated_sprite:
+		animated_sprite.flip_h = flip
 
 func chase() -> void:
 	if not is_instance_valid(target_character) or target_character.is_dead:
@@ -194,11 +253,16 @@ func _get_path_to_target() -> void:
 		navigation_agent.target_position = target_character.global_position
 
 # ==================== MUERTE ====================
+
 func _on_death() -> void:
-	print("Enemy died!")
+	print("🔴 Enemy died: ", name)
 	
 	# Notificar al RoundManager
 	_notify_round_manager_kill()
+	AudioManager.play_sfx_random([
+		"enemies/enemy_death_1",
+		"enemies/enemy_death_2"
+	])	
 	
 	# Detener movimiento
 	is_taking_knockback = false
@@ -217,6 +281,10 @@ func _on_death() -> void:
 	set_deferred("collision_layer", 0)
 	set_deferred("collision_mask", 0)
 	
+	# 🆕 Sincronizar muerte con clientes (SIN call_local)
+	if multiplayer.has_multiplayer_peer() and multiplayer.is_server():
+		_sync_enemy_death_to_clients()
+	
 	# Animación de muerte
 	if state_machine and state_machine.states.has("dead"):
 		state_machine.set_state(state_machine.states.dead)
@@ -227,7 +295,26 @@ func _on_death() -> void:
 	# Eliminar
 	queue_free()
 
+# 🆕 HELPER: Enviar muerte solo a clientes
+func _sync_enemy_death_to_clients() -> void:
+	for connected_peer in multiplayer.get_peers():
+		sync_enemy_death.rpc_id(connected_peer)
+
+# 🆕 RPC para sincronizar muerte (SIN call_local)
+@rpc("authority", "reliable")
+func sync_enemy_death() -> void:
+	# Solo aplicar en clientes
+	if multiplayer.is_server():
+		return
+	
+	if not is_dead:
+		die()
+
 func _notify_round_manager_kill() -> void:
+	# Solo el servidor registra kills
+	if multiplayer.has_multiplayer_peer() and not multiplayer.is_server():
+		return
+	
 	var round_manager = get_tree().get_first_node_in_group("round_manager")
 	if not round_manager:
 		round_manager = get_node_or_null("/root/main/RoundManager")
