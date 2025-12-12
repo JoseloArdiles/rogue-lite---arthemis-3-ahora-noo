@@ -1,101 +1,372 @@
 [gd_scene load_steps=3 format=3 uid="uid://dh64lspekrpao"]
 
-[ext_resource type="Script" uid="uid://sqvc32vme084" path="res://scripts/ui/game_over_screen.gd" id="1_iwahs"]
-
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_61w2s"]
-bg_color = Color(0, 0, 0, 0.79607844)
-border_width_left = 3
-border_width_top = 3
-border_width_right = 3
-border_width_bottom = 3
-border_color = Color(0.88947797, 0.7517517, 0.24738106, 1)
-corner_radius_top_left = 10
-corner_radius_top_right = 10
-corner_radius_bottom_right = 10
-corner_radius_bottom_left = 10
+[ext_resource type="Script" uid="uid://sqvc32vme084" path="res://scripts/ui/game_over_screen.gd" id="1_improved"]
+[ext_resource type="Theme" uid="uid://burcualre8q8" path="res://themes/corporate_theme.tres" id="2_theme"]
 
 [node name="GameOverScreen" type="CanvasLayer"]
 layer = 100
-script = ExtResource("1_iwahs")
+script = ExtResource("1_improved")
 
-[node name="Panel" type="Panel" parent="."]
-custom_minimum_size = Vector2(600, 400)
+[node name="Background" type="ColorRect" parent="."]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.962, 0.941, 0.898, 1)
+
+[node name="MainCard" type="PanelContainer" parent="."]
+custom_minimum_size = Vector2(900, 700)
 anchors_preset = 8
 anchor_left = 0.5
 anchor_top = 0.5
 anchor_right = 0.5
 anchor_bottom = 0.5
-offset_left = -20.0
-offset_top = -20.0
-offset_right = 20.0
-offset_bottom = 20.0
+offset_left = -450.0
+offset_top = -350.0
+offset_right = 450.0
+offset_bottom = 350.0
 grow_horizontal = 2
 grow_vertical = 2
-theme_override_styles/panel = SubResource("StyleBoxFlat_61w2s")
+theme = ExtResource("2_theme")
 
-[node name="VBoxContainer" type="VBoxContainer" parent="Panel"]
+[node name="CardBG" type="ColorRect" parent="MainCard"]
+layout_mode = 2
+
+[node name="StampOverlay" type="Label" parent="MainCard"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.914, 0.345, 0.031, 0.8)
+theme_override_colors/font_outline_color = Color(0.914, 0.345, 0.031, 1)
+theme_override_constants/outline_size = 3
+theme_override_font_sizes/font_size = 28
+text = "DESPEDIDO"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="MarginContainer" type="MarginContainer" parent="MainCard"]
+layout_mode = 2
+theme_override_constants/margin_left = 0
+theme_override_constants/margin_top = 0
+theme_override_constants/margin_right = 0
+theme_override_constants/margin_bottom = 0
+
+[node name="CardContent" type="VBoxContainer" parent="MainCard/MarginContainer"]
+layout_mode = 2
+theme_override_constants/separation = 0
+
+[node name="Header" type="PanelContainer" parent="MainCard/MarginContainer/CardContent"]
+custom_minimum_size = Vector2(0, 100)
+layout_mode = 2
+
+[node name="BG" type="ColorRect" parent="MainCard/MarginContainer/CardContent/Header"]
+layout_mode = 2
+color = Color(0.647, 0.027, 0, 1)
+
+[node name="MarginContainer" type="MarginContainer" parent="MainCard/MarginContainer/CardContent/Header"]
+layout_mode = 2
+theme_override_constants/margin_left = 24
+theme_override_constants/margin_top = 20
+theme_override_constants/margin_right = 24
+theme_override_constants/margin_bottom = 20
+
+[node name="HBoxContainer" type="HBoxContainer" parent="MainCard/MarginContainer/CardContent/Header/MarginContainer"]
+layout_mode = 2
+theme_override_constants/separation = 16
+
+[node name="IconPanel" type="Panel" parent="MainCard/MarginContainer/CardContent/Header/MarginContainer/HBoxContainer"]
+custom_minimum_size = Vector2(60, 60)
+layout_mode = 2
+
+[node name="IconBG" type="ColorRect" parent="MainCard/MarginContainer/CardContent/Header/MarginContainer/HBoxContainer/IconPanel"]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
-theme_override_constants/separation = 20
+color = Color(1, 1, 1, 0.1)
 
-[node name="TitleLabel" type="Label" parent="Panel/VBoxContainer"]
-layout_mode = 2
-theme_override_colors/font_color = Color(0.64784193, 0.026810007, 2.4065375e-07, 1)
-theme_override_constants/outline_size = 2
-theme_override_font_sizes/font_size = 48
-text = "GAME OVER"
+[node name="Icon" type="Label" parent="MainCard/MarginContainer/CardContent/Header/MarginContainer/HBoxContainer/IconPanel"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_font_sizes/font_size = 40
+text = "💀"
 horizontal_alignment = 1
 vertical_alignment = 1
 
-[node name="SubtitleLabel" type="Label" parent="Panel/VBoxContainer"]
+[node name="TextContainer" type="VBoxContainer" parent="MainCard/MarginContainer/CardContent/Header/MarginContainer/HBoxContainer"]
 layout_mode = 2
-theme_override_colors/font_color = Color(0.74138474, 0.7413847, 0.74138457, 1)
-theme_override_font_sizes/font_size = 20
-text = "You have fallen.."
+size_flags_horizontal = 3
+theme_override_constants/separation = 4
+
+[node name="Title" type="Label" parent="MainCard/MarginContainer/CardContent/Header/MarginContainer/HBoxContainer/TextContainer"]
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_font_sizes/font_size = 26
+text = "COFFEEBRAKERS"
+
+[node name="Subtitle" type="Label" parent="MainCard/MarginContainer/CardContent/Header/MarginContainer/HBoxContainer/TextContainer"]
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 1, 1, 0.7)
+theme_override_font_sizes/font_size = 12
+text = "Departamento de Recursos Humanos"
+
+[node name="ContentMargin" type="MarginContainer" parent="MainCard/MarginContainer/CardContent"]
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_constants/margin_left = 32
+theme_override_constants/margin_top = 24
+theme_override_constants/margin_right = 32
+theme_override_constants/margin_bottom = 24
+
+[node name="ContentVBox" type="VBoxContainer" parent="MainCard/MarginContainer/CardContent/ContentMargin"]
+layout_mode = 2
+theme_override_constants/separation = 16
+
+[node name="DocumentInfo" type="HBoxContainer" parent="MainCard/MarginContainer/CardContent"]
+layout_mode = 2
+
+[node name="LeftInfo" type="VBoxContainer" parent="MainCard/MarginContainer/CardContent/DocumentInfo"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 2
+
+[node name="DocNumber" type="Label" parent="MainCard/MarginContainer/CardContent/DocumentInfo/LeftInfo"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.4, 0.4, 0.4, 1)
+theme_override_font_sizes/font_size = 11
+text = "EXPEDIENTE Nº DCR-2233"
+
+[node name="DocDate" type="Label" parent="MainCard/MarginContainer/CardContent/DocumentInfo/LeftInfo"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.4, 0.4, 0.4, 1)
+theme_override_font_sizes/font_size = 11
+text = "FECHA: 5 de diciembre de 2025"
+
+[node name="RightInfo" type="VBoxContainer" parent="MainCard/MarginContainer/CardContent/DocumentInfo"]
+layout_mode = 2
+theme_override_constants/separation = 2
+alignment = 2
+
+[node name="DocType" type="Label" parent="MainCard/MarginContainer/CardContent/DocumentInfo/RightInfo"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.118, 0.227, 0.373, 1)
+theme_override_font_sizes/font_size = 12
+text = "CARTA DE DESPIDO"
+horizontal_alignment = 2
+
+[node name="DocCopy" type="Label" parent="MainCard/MarginContainer/CardContent/DocumentInfo/RightInfo"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.4, 0.4, 0.4, 1)
+theme_override_font_sizes/font_size = 10
+text = "Copia para el Empleado (Difunto)"
+horizontal_alignment = 2
+
+[node name="Separator1" type="HSeparator" parent="MainCard/MarginContainer/CardContent"]
+custom_minimum_size = Vector2(0, 8)
+layout_mode = 2
+
+[node name="EmployeeInfo" type="VBoxContainer" parent="MainCard/MarginContainer/CardContent"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="ForLabel" type="Label" parent="MainCard/MarginContainer/CardContent/EmployeeInfo"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.4, 0.4, 0.4, 1)
+theme_override_font_sizes/font_size = 12
+text = "PARA:"
+
+[node name="InfoPanel" type="PanelContainer" parent="MainCard/MarginContainer/CardContent/EmployeeInfo"]
+layout_mode = 2
+
+[node name="BG" type="ColorRect" parent="MainCard/MarginContainer/CardContent/EmployeeInfo/InfoPanel"]
+layout_mode = 2
+color = Color(0.95, 0.93, 0.9, 0.5)
+
+[node name="MarginContainer" type="MarginContainer" parent="MainCard/MarginContainer/CardContent/EmployeeInfo/InfoPanel"]
+layout_mode = 2
+theme_override_constants/margin_left = 16
+theme_override_constants/margin_top = 12
+theme_override_constants/margin_right = 16
+theme_override_constants/margin_bottom = 12
+
+[node name="VBoxContainer" type="VBoxContainer" parent="MainCard/MarginContainer/CardContent/EmployeeInfo/InfoPanel/MarginContainer"]
+layout_mode = 2
+theme_override_constants/separation = 4
+
+[node name="NameLabel" type="Label" parent="MainCard/MarginContainer/CardContent/EmployeeInfo/InfoPanel/MarginContainer/VBoxContainer"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.1, 0.1, 0.1, 1)
+theme_override_font_sizes/font_size = 16
+text = "Empleado #4521"
+
+[node name="ClassLabel" type="Label" parent="MainCard/MarginContainer/CardContent/EmployeeInfo/InfoPanel/MarginContainer/VBoxContainer"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.4, 0.4, 0.4, 1)
+theme_override_font_sizes/font_size = 12
+text = "Cargo: Caballero Corporativo"
+
+[node name="FloorLabel" type="Label" parent="MainCard/MarginContainer/CardContent/EmployeeInfo/InfoPanel/MarginContainer/VBoxContainer"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.4, 0.4, 0.4, 1)
+theme_override_font_sizes/font_size = 12
+text = "Último Piso Asignado: Nivel 7"
+
+[node name="TerminationReason" type="VBoxContainer" parent="MainCard/MarginContainer/CardContent"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="ReasonTitle" type="Label" parent="MainCard/MarginContainer/CardContent/TerminationReason"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.4, 0.4, 0.4, 1)
+theme_override_font_sizes/font_size = 12
+text = "💀 MOTIVO DE BAJA:"
+
+[node name="ReasonPanel" type="PanelContainer" parent="MainCard/MarginContainer/CardContent/TerminationReason"]
+layout_mode = 2
+
+[node name="BG" type="ColorRect" parent="MainCard/MarginContainer/CardContent/TerminationReason/ReasonPanel"]
+layout_mode = 2
+color = Color(1, 0.196, 0.196, 0.2)
+
+[node name="MarginContainer" type="MarginContainer" parent="MainCard/MarginContainer/CardContent/TerminationReason/ReasonPanel"]
+layout_mode = 2
+theme_override_constants/margin_left = 16
+theme_override_constants/margin_top = 12
+theme_override_constants/margin_right = 16
+theme_override_constants/margin_bottom = 12
+
+[node name="ReasonText" type="Label" parent="MainCard/MarginContainer/CardContent/TerminationReason/ReasonPanel/MarginContainer"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.647, 0, 0, 1)
+theme_override_font_sizes/font_size = 14
+text = "\"Muerte por exceso de reuniones innecesarias\""
+autowrap_mode = 2
+
+[node name="PerformanceMetrics" type="VBoxContainer" parent="MainCard/MarginContainer/CardContent"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="MetricsTitle" type="Label" parent="MainCard/MarginContainer/CardContent/PerformanceMetrics"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.4, 0.4, 0.4, 1)
+theme_override_font_sizes/font_size = 12
+text = "EVALUACIÓN FINAL DE DESEMPEÑO:"
+
+[node name="MetricsGrid" type="GridContainer" parent="MainCard/MarginContainer/CardContent/PerformanceMetrics"]
+layout_mode = 2
+theme_override_constants/h_separation = 12
+theme_override_constants/v_separation = 12
+columns = 3
+
+[node name="SupervisorNote" type="VBoxContainer" parent="MainCard/MarginContainer/CardContent"]
+layout_mode = 2
+
+[node name="NotePanel" type="PanelContainer" parent="MainCard/MarginContainer/CardContent/SupervisorNote"]
+layout_mode = 2
+
+[node name="BG" type="ColorRect" parent="MainCard/MarginContainer/CardContent/SupervisorNote/NotePanel"]
+layout_mode = 2
+color = Color(1, 0.95, 0.4, 0.3)
+
+[node name="MarginContainer" type="MarginContainer" parent="MainCard/MarginContainer/CardContent/SupervisorNote/NotePanel"]
+layout_mode = 2
+theme_override_constants/margin_left = 16
+theme_override_constants/margin_top = 12
+theme_override_constants/margin_right = 16
+theme_override_constants/margin_bottom = 12
+
+[node name="NoteText" type="Label" parent="MainCard/MarginContainer/CardContent/SupervisorNote/NotePanel/MarginContainer"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.1, 0.1, 0.1, 1)
+theme_override_font_sizes/font_size = 12
+text = "Nota del Supervisor: El empleado recolectó 15 objetos corporativos antes de su... desafortunada desvinculación."
+autowrap_mode = 2
+
+[node name="Separator2" type="HSeparator" parent="MainCard/MarginContainer/CardContent"]
+custom_minimum_size = Vector2(0, 8)
+layout_mode = 2
+
+[node name="Signature" type="HBoxContainer" parent="MainCard/MarginContainer/CardContent"]
+layout_mode = 2
+
+[node name="SignatureText" type="VBoxContainer" parent="MainCard/MarginContainer/CardContent/Signature"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 8
+
+[node name="Greeting" type="Label" parent="MainCard/MarginContainer/CardContent/Signature/SignatureText"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.4, 0.4, 0.4, 1)
+theme_override_font_sizes/font_size = 11
+text = "Atentamente,"
+
+[node name="SignatureName" type="Label" parent="MainCard/MarginContainer/CardContent/Signature/SignatureText"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.118, 0.227, 0.373, 1)
+theme_override_font_sizes/font_size = 18
+text = "La Gerencia"
+
+[node name="Department" type="Label" parent="MainCard/MarginContainer/CardContent/Signature/SignatureText"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.4, 0.4, 0.4, 1)
+theme_override_font_sizes/font_size = 10
+text = "Departamento de Bajas Permanentes"
+
+[node name="Seal" type="Panel" parent="MainCard/MarginContainer/CardContent/Signature"]
+custom_minimum_size = Vector2(80, 80)
+layout_mode = 2
+
+[node name="SealBG" type="ColorRect" parent="MainCard/MarginContainer/CardContent/Signature/Seal"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.118, 0.227, 0.373, 0.1)
+
+[node name="SealText" type="Label" parent="MainCard/MarginContainer/CardContent/Signature/Seal"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -1.0
+offset_right = -1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_colors/font_color = Color(0.118, 0.227, 0.373, 0.4)
+theme_override_font_sizes/font_size = 10
+text = "SELLO
+OFICIAL"
 horizontal_alignment = 1
+vertical_alignment = 1
 
-[node name="StatsContainer" type="VBoxContainer" parent="Panel/VBoxContainer"]
+[node name="ActionButtons" type="HBoxContainer" parent="MainCard/MarginContainer/CardContent"]
 layout_mode = 2
-theme_override_constants/separation = 10
-
-[node name="RoundsLabel" type="Label" parent="Panel/VBoxContainer/StatsContainer"]
-layout_mode = 2
-text = "Rounds: 0"
-horizontal_alignment = 1
-
-[node name="TimeLabel" type="Label" parent="Panel/VBoxContainer/StatsContainer"]
-layout_mode = 2
-text = "Time: 00:00"
-horizontal_alignment = 1
-
-[node name="EnemiesLabel" type="Label" parent="Panel/VBoxContainer/StatsContainer"]
-layout_mode = 2
-text = "Enemies: 0"
-horizontal_alignment = 1
-
-[node name="ButtonsContainer" type="HBoxContainer" parent="Panel/VBoxContainer"]
-layout_mode = 2
-theme_override_constants/separation = 20
+theme_override_constants/separation = 16
 alignment = 1
 
-[node name="RetryButton" type="Button" parent="Panel/VBoxContainer/ButtonsContainer"]
-custom_minimum_size = Vector2(150, 50)
+[node name="RetryButton" type="Button" parent="MainCard/MarginContainer/CardContent/ActionButtons"]
+custom_minimum_size = Vector2(300, 55)
 layout_mode = 2
-theme_override_font_sizes/font_size = 20
-text = "🔄 Retry"
+theme_override_font_sizes/font_size = 16
+text = "🔄 Solicitar Recontratación"
 
-[node name="MenuButton" type="Button" parent="Panel/VBoxContainer/ButtonsContainer"]
-custom_minimum_size = Vector2(150, 50)
+[node name="MenuButton" type="Button" parent="MainCard/MarginContainer/CardContent/ActionButtons"]
+custom_minimum_size = Vector2(300, 55)
 layout_mode = 2
-theme_override_font_sizes/font_size = 20
-text = "Menu"
+theme_override_font_sizes/font_size = 16
+text = "🏠 Volver a Recepción"
 
-[node name="QuitButton" type="Button" parent="Panel/VBoxContainer/ButtonsContainer"]
-custom_minimum_size = Vector2(150, 50)
+[node name="FinePrint" type="Label" parent="MainCard/MarginContainer/CardContent"]
 layout_mode = 2
-theme_override_font_sizes/font_size = 20
-text = "salir"
+theme_override_colors/font_color = Color(0.4, 0.4, 0.4, 1)
+theme_override_font_sizes/font_size = 9
+text = "*Esta carta no constituye una recomendación laboral. RogueCorp™ no se hace responsable de muertes, desmembramientos, maldiciones, o transformaciones ocurridas durante el horario laboral."
+horizontal_alignment = 1
+autowrap_mode = 2

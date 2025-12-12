@@ -1,9 +1,61 @@
-[gd_resource type="Resource" script_class="LevelGeneratorConfig" load_steps=2 format=3 uid="uid://g5i58q7cou0e"]
+[gd_resource type="Resource" script_class="LevelGeneratorConfig" load_steps=15 format=3 uid="uid://g5i58q7cou0e"]
 
 [ext_resource type="Script" uid="uid://d21sg2epehj6k" path="res://scripts/level_generation/level_generator_config.gd" id="1_abcde"]
+[ext_resource type="Texture2D" uid="uid://csj0upvh8m3ch" path="res://assets/tiles/floor/floor_2.png" id="2_netfk"]
+[ext_resource type="Texture2D" uid="uid://dqy4xovkbatlp" path="res://assets/tiles/wall/door_anim_opening_f0.png" id="3_v6rst"]
+[ext_resource type="Texture2D" uid="uid://ccubx3w1086ar" path="res://assets/tiles/wall/door_anim_opening_f9.png" id="4_itxup"]
+[ext_resource type="Texture2D" uid="uid://cneyer70l3ikd" path="res://assets/props_itens/table.png" id="5_eqmfy"]
+[ext_resource type="Texture2D" uid="uid://onie6b6b0udf" path="res://assets/props_itens/bookshelf.png" id="6_8jk43"]
+[ext_resource type="Texture2D" uid="uid://b1m3y8fpi2uvh" path="res://assets/tiles/wall/wall_1.png" id="7_b7i5d"]
+
+[sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_wl6dl"]
+texture = ExtResource("2_netfk")
+0:0/0 = 0
+
+[sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_32a6r"]
+texture = ExtResource("3_v6rst")
+0:0/0 = 0
+1:0/0 = 0
+0:1/0 = 0
+1:1/0 = 0
+
+[sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_4vyyk"]
+texture = ExtResource("4_itxup")
+0:0/0 = 0
+1:0/0 = 0
+0:1/0 = 0
+1:1/0 = 0
+
+[sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_xeetk"]
+texture = ExtResource("5_eqmfy")
+0:0/0 = 0
+
+[sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_4lrv3"]
+texture = ExtResource("6_8jk43")
+0:0/0 = 0
+
+[sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_euffh"]
+texture = ExtResource("7_b7i5d")
+0:0/0 = 0
+
+[sub_resource type="TileSet" id="TileSet_7wvhk"]
+sources/2 = SubResource("TileSetAtlasSource_wl6dl")
+sources/3 = SubResource("TileSetAtlasSource_32a6r")
+sources/4 = SubResource("TileSetAtlasSource_4vyyk")
+sources/5 = SubResource("TileSetAtlasSource_xeetk")
+sources/6 = SubResource("TileSetAtlasSource_4lrv3")
+sources/7 = SubResource("TileSetAtlasSource_euffh")
 
 [resource]
 script = ExtResource("1_abcde")
-use_seeding = false
+generation_method = 0
 destructible_object_scene = "\"res://scenes/level_objects/mesa.tscn\""
+secondary_color = Color(0.5782342, 0.55745775, 0.53665584, 1)
+tileset = SubResource("TileSet_7wvhk")
+use_tileset = false
+floor_tile_id = 2
+wall_tile_id = 7
+obstacle_tile_id = 5
+placeholder_wall_color = Color(0.10747974, 0.10747973, 0.107479684, 1)
+placeholder_obstacle_color = Color(0, 0.59548676, 0.399108, 1)
 metadata/_custom_type_script = "uid://d21sg2epehj6k"

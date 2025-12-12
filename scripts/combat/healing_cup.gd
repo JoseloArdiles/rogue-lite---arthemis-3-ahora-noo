@@ -2,38 +2,30 @@ extends ProjectileBase
 class_name HealingCup
 
 ## Taza de curación del Cleric
-## Cura en área al impactar
+const ConstantsScript = preload("res://scripts/utils/constants.gd")
 
 # ==================== CONFIGURACIÓN DE CURACIÓN ====================
 
 @export_group("Healing")
-## Cantidad de HP que restaura la copa a cada aliado
 @export var heal_amount: int = 2
-
-## Radio de efecto de curación en área (en píxeles)
 @export var heal_radius: float = 80.0
 
 # Estado
 var is_exploding: bool = false
-var thrower: Node2D = null  # Alias para shooter
-
-# ==================== SETUP ====================================
+var thrower: Node2D = null  
+# ==================== SETUP ====================
 
 func _on_projectile_ready() -> void:
-	# Auto-configurar colisiones
-	Constants.setup_collision(self, "healing_projectile")
+	ConstantsScript.setup_collision(self, "healing_projectile")
 	
-	# Las tazas NO golpean enemigos, sí el entorno
 	can_hit_enemies = false
 	can_hit_characters = true
 	can_hit_environment = true
 	destroy_on_impact = true
 	
-	# Sincronizar thrower con shooter
 	thrower = shooter
 
 func _physics_update(delta: float) -> void:
-	# Efecto de rotación visual
 	if sprite:
 		sprite.rotation += 10.0 * delta
 
@@ -69,6 +61,8 @@ func explode_and_heal() -> void:
 	is_exploding = true
 	is_active = false
 	
+	AudioManager.play_sfx("combat/cleric/heal_splash")
+	
 	print("Healing explosion at: ", global_position)
 	
 	# Desactivar colisión
@@ -98,13 +92,52 @@ func _heal_nearby_allies() -> void:
 	
 	var results = space_state.intersect_shape(query)
 	
+	# ⚡ Obtener referencia al Cleric
+	var cleric = get_meta("buff_cleric", null) if has_meta("buff_cleric") else thrower
+	var should_apply_buff = has_meta("apply_buff") and get_meta("apply_buff")
+	
+	# ⚡ NUEVO: Contador de curaciones (para sistema de cargas)
+	var total_heals = 0
+	
 	for result in results:
 		var body = result.collider
-		if body is PlayerCharacter and body != thrower:
+		if body is PlayerCharacter:  # ← Removido: and body != thrower
 			if body.has_method("heal"):
+				# Guardar HP antes de curar
+				var old_hp = body.current_hp
+				
 				body.heal(heal_amount)
-				print("Area heal to: ", body.name, " +", heal_amount, " HP")
+				
+				# Calcular cuánto curó realmente
+				var healed_amount = body.current_hp - old_hp
+				
+				print("Area heal to: ", body.name, " +", heal_amount, " HP (effective: ", healed_amount, ")")
+				
+				# ⚡ CORREGIDO: Lógica de contador de cargas arreglada
+				if cleric and is_instance_valid(cleric):
+					if cleric is Cleric and cleric.buff_enabled and cleric.buff_charge_system:
+						# Verificar si solo contar curaciones efectivas
+						if cleric.buff_count_only_effective:
+							if healed_amount > 0:
+								total_heals += 1
+								print("  → Effective heal counted")
+						else:
+							total_heals += 1
+							print("  → Heal counted (any)")
+				
+				if should_apply_buff and cleric and is_instance_valid(cleric):
+					if cleric is Cleric:
+						cleric.apply_buff_to_target(body)
+				
 				_create_heal_particle_on(body)
+	
+	if cleric and is_instance_valid(cleric):
+		if cleric is Cleric and cleric.buff_enabled and cleric.buff_charge_system:
+			for i in total_heals:
+				cleric.buff_charge_system.add_charge()
+			
+			if total_heals > 0:
+				print("  → Total Cleric charges added: ", total_heals)
 
 func _create_heal_effect() -> void:
 	if not sprite:

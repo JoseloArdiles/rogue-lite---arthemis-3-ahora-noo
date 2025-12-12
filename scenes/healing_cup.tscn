@@ -1,10 +1,10 @@
 [gd_scene load_steps=4 format=3 uid="uid://gp8gebswwr1o"]
 
 [ext_resource type="Script" uid="uid://x737le2mtwan" path="res://scripts/combat/healing_cup.gd" id="1_7lkjs"]
-[ext_resource type="Texture2D" uid="uid://dfkxajh254rhh" path="res://assets/heroes/cup.png" id="2_136dl"]
+[ext_resource type="Texture2D" uid="uid://bvxfe3acdmem7" path="res://assets/CAFETERO/ARMA/CAFÉ.png" id="2_7lkjs"]
 
-[sub_resource type="RectangleShape2D" id="RectangleShape2D_0htdj"]
-size = Vector2(7, 9)
+[sub_resource type="CircleShape2D" id="CircleShape2D_7lkjs"]
+radius = 16.763056
 
 [node name="HealingCup" type="Area2D"]
 collision_layer = 64
@@ -13,12 +13,21 @@ script = ExtResource("1_7lkjs")
 heal_radius = 40.0
 
 [node name="Sprite2D" type="Sprite2D" parent="."]
-texture_filter = 1
-texture = ExtResource("2_136dl")
+texture_filter = 2
+position = Vector2(1, -2)
+scale = Vector2(0.06, 0.075)
+texture = ExtResource("2_7lkjs")
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="."]
-position = Vector2(0.5, -1.5)
-shape = SubResource("RectangleShape2D_0htdj")
+visible = false
+position = Vector2(1, -2)
+rotation = 1.716944
+shape = SubResource("CircleShape2D_7lkjs")
 
 [node name="CPUParticles2D" type="CPUParticles2D" parent="."]
-emitting = false
+rotation = 2.2218783
+amount = 3
+lifetime = 0.5
+scale_amount_min = 5.0
+scale_amount_max = 6.0
+color = Color(0.3997783, 0.24048647, 0, 1)

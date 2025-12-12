@@ -1,0 +1,23 @@
+[gd_resource type="Resource" script_class="GameModeConfig" load_steps=2 format=3 uid="uid://bbnwu42vlw3vu"]
+
+[ext_resource type="Script" uid="uid://bmkeldbxlbrni" path="res://scripts/game_modes/game_mode_config.gd" id="1_6nuts"]
+
+[resource]
+script = ExtResource("1_6nuts")
+mode_id = "multiplayer"
+mode_name = "Equipo Multijugador"
+mode_subtitle = "Co-op Online"
+mode_icon = "🌐"
+mode_description = "Únete con otros jugadores reales en una aventura cooperativa corporativa."
+mode_details = Array[String](["2-4 jugadores", "Cooperación real", "Comunicación por chat"])
+mode_color = Color(0.44883138, 0.5604559, 1, 1)
+game_state_mode = 1
+allows_ai_companions = true
+max_ai_companions = 2
+is_multiplayer = true
+requires_network = true
+scene_flow = Array[String](["multiplayer_lobby ", "character_selection", "party_composition", "game"])
+skip_party_composition = false
+victory_text = "¡Equipo Victorioso!"
+defeat_text = "Equipo Eliminado"
+metadata/_custom_type_script = "uid://bmkeldbxlbrni"

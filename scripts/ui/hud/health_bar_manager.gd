@@ -19,7 +19,7 @@ var canvas_layer: CanvasLayer = null
 # Configuración
 @export var show_ai_health_bars: bool = true
 @export var show_other_players_health_bars: bool = true
-@export var show_boss_world_bar: bool = true  # Barra sobre cabeza del boss (además de la grande)
+@export var show_boss_world_bar: bool = false  # Barra sobre cabeza del boss (además de la grande)
 
 # Timers para búsqueda
 var character_search_timer: float = 0.0
@@ -27,15 +27,13 @@ var character_search_interval: float = 1.0
 
 func _ready() -> void:
 	add_to_group("health_bar_manager")
-	
-	# Crear CanvasLayer para las barras UI
 	canvas_layer = CanvasLayer.new()
 	canvas_layer.name = "HealthBarsLayer"
-	canvas_layer.layer = 100  # Por encima de todo
+	canvas_layer.layer = 100 
+	canvas_layer.follow_viewport_enabled = false 
 	add_child(canvas_layer)
-	
 	# Esperar a que la escena esté lista
-	await get_tree().process_frame
+	await get_tree().create_timer(0.1).timeout
 	
 	# Buscar jugador local
 	_find_local_player()
@@ -73,7 +71,25 @@ func _setup_initial_health_bars() -> void:
 	
 	# Conectar señales de spawn
 	get_tree().node_added.connect(_on_node_added)
-
+	
+	# 🆕 Buscar jefe específicamente después de un breve retraso
+	call_deferred("_find_boss_delayed")
+func _find_boss_delayed() -> void:
+	await get_tree().create_timer(1.0).timeout  # Esperar más tiempo para que el jefe cargue
+	
+	# Buscar el jefe de manera más específica
+	var bosses = get_tree().get_nodes_in_group("boss")  # Grupo específico para jefes
+	if bosses.size() > 0:
+		print("HealthBarManager: Boss found via 'boss' group")
+		_create_boss_health_bars(bosses[0] as Character)
+	else:
+		# Fallback: buscar cualquier DeadlineBoss en la escena
+		var all_nodes = get_tree().get_nodes_in_group(".")
+		for node in all_nodes:
+			if node is DeadlineBoss:
+				print("HealthBarManager: DeadlineBoss found via type check")
+				_create_boss_health_bars(node)
+				break
 func _process(delta: float) -> void:
 	# Buscar nuevo jugador local si se perdió
 	if not local_player or not is_instance_valid(local_player):
@@ -93,30 +109,52 @@ func _on_node_added(node: Node) -> void:
 		return
 	
 	# Verificar si es un personaje que necesita barra
-	if node is Character:
-		_check_and_create_health_bar(node)
+	if node is PlayerCharacter:
+		var pc = node as PlayerCharacter
+		
+		# Crear barra para IA
+		if pc.is_ai_controlled and show_ai_health_bars:
+			print("HealthBarManager: AI character added: ", pc.name)
+			_check_and_create_health_bar(pc)
+		
+		# Crear barra para otros jugadores en multiplayer
+		elif not pc.is_local_player and show_other_players_health_bars and multiplayer.has_multiplayer_peer():
+			_check_and_create_health_bar(pc)
+	
+	# Verificar explícitamente si es el jefe
+	if node is DeadlineBoss or (node.has_method("get_class") and node.get_class() == "DeadlineBoss"):
+		print("HealthBarManager: DeadlineBoss added to scene!")
+		_create_boss_health_bars(node as Character)
 
 func _scan_for_characters() -> void:
-	# Buscar personajes IA
-	if show_ai_health_bars:
-		var ai_characters = get_tree().get_nodes_in_group("ai_character")
-		for c in ai_characters:
-			if c is Character:
-				_check_and_create_health_bar(c)
+	# Buscar todos los personajes jugables y filtrar por IA
+	var all_characters = get_tree().get_nodes_in_group("playable_character")
 	
-	# Buscar otros jugadores en multiplayer
-	if show_other_players_health_bars and multiplayer.has_multiplayer_peer():
-		var players = get_tree().get_nodes_in_group("playable_character")
-		for player in players:
-			if player is PlayerCharacter and not player.is_local_player:
-				_check_and_create_health_bar(player)
+	for character in all_characters:
+		if character is PlayerCharacter:
+			var pc = character as PlayerCharacter
+			
+			# Crear barra para IA
+			if pc.is_ai_controlled and show_ai_health_bars:
+				_check_and_create_health_bar(pc)
+			
+			# Crear barra para otros jugadores en multiplayer
+			elif not pc.is_local_player and show_other_players_health_bars and multiplayer.has_multiplayer_peer():
+				_check_and_create_health_bar(pc)
 	
 	# Buscar bosses
-	var bosses = get_tree().get_nodes_in_group("enemies")
-	for boss in bosses:
-		if boss is DeadlineBoss:
-			_create_boss_health_bars(boss)
-			break  # Solo un boss a la vez
+	var bosses = get_tree().get_nodes_in_group("boss")
+	if bosses.size() > 0:
+		print("HealthBarManager: Boss found via 'boss' group")
+		_create_boss_health_bars(bosses[0] as Character)
+	else:
+		# Fallback: buscar cualquier DeadlineBoss
+		var all_nodes = get_tree().get_nodes_in_group(".")
+		for node in all_nodes:
+			if node is DeadlineBoss or (node.has_method("get_class") and node.get_class() == "DeadlineBoss"):
+				print("HealthBarManager: DeadlineBoss found via type check")
+				_create_boss_health_bars(node as Character)
+				break
 
 func _check_and_create_health_bar(character: Character) -> void:
 	# No crear barra si ya existe
@@ -156,7 +194,13 @@ func _create_world_health_bar(character: Character) -> void:
 	
 	# Crear barra mundial
 	var health_bar = WORLD_HEALTH_BAR_SCENE.instantiate()
+	
+	# ✅ AÑADIR AL CANVASLAYER, NO AL PERSONAJE
 	canvas_layer.add_child(health_bar)
+	
+	# ✅ CONFIGURAR como nodo Control normal (sin top_level)
+	health_bar.top_level = false
+	health_bar.z_index = 100
 	
 	# Determinar nombre a mostrar
 	var display_name = _get_display_name(character)
@@ -167,7 +211,7 @@ func _create_world_health_bar(character: Character) -> void:
 	# Guardar referencia
 	world_health_bars[character] = health_bar
 	
-	print("HealthBarManager: Created health bar for ", character.name)
+	print("HealthBarManager: Created health bar for ", character.name, " in CanvasLayer")
 
 func _create_boss_health_bars(boss: Character) -> void:
 	print("HealthBarManager._create_boss_health_bars() called for: ", boss.name)
@@ -176,7 +220,19 @@ func _create_boss_health_bars(boss: Character) -> void:
 		print("  ❌ Boss is invalid!")
 		return
 	
-	# Crear barra grande superior
+	# Buscar HUDManager
+	var hud_manager = get_tree().get_first_node_in_group("hud_manager")
+	if not hud_manager:
+		push_error("HealthBarManager: No HUDManager found")
+		return
+	
+	# Buscar contenedor de barra de jefe en el HUD
+	var boss_container = hud_manager.get_node_or_null("BossHealthBarContainer")
+	if not boss_container:
+		# Fallback: usar el HUDManager directamente
+		boss_container = hud_manager
+	
+	# Crear barra grande del jefe
 	if not boss_health_bar:
 		print("  Creating BOSS health bar UI...")
 		boss_health_bar = BOSS_HEALTH_BAR_SCENE.instantiate()
@@ -185,20 +241,26 @@ func _create_boss_health_bars(boss: Character) -> void:
 			push_error("  ❌ Failed to instantiate BOSS_HEALTH_BAR_SCENE!")
 			return
 		
-		canvas_layer.add_child(boss_health_bar)
-		print("  Boss health bar added to canvas_layer")
+		# Agregar al contenedor del HUD
+		boss_container.add_child(boss_health_bar)
+		print("  Boss health bar added to HUD")
+		
+		# Configurar para que ocupe todo el contenedor
+		boss_health_bar.anchor_left = 0.0
+		boss_health_bar.anchor_right = 1.0
+		boss_health_bar.anchor_top = 0.0
+		boss_health_bar.anchor_bottom = 1.0
+		boss_health_bar.offset_left = 50.0
+		boss_health_bar.offset_right = -50.0
+		boss_health_bar.offset_top = 0.0
+		boss_health_bar.offset_bottom = 0.0
 		
 		var boss_name = "DEADLINE - THE FINAL CRUNCH"
 		boss_health_bar.initialize(boss, boss_name)
 		
-		print("   BOSS health bar initialized!")
+		print("   BOSS health bar initialized in HUD!")
 	else:
 		print("  Boss health bar already exists")
-	
-	# Crear barra sobre cabeza también (opcional)
-	if show_boss_world_bar and not world_health_bars.has(boss):
-		print("  Creating boss world health bar (above head)")
-		_create_world_health_bar(boss)
 
 func _get_display_name(character: Character) -> String:
 	# Determinar nombre a mostrar
@@ -266,14 +328,14 @@ func remove_health_bar_for(character: Character) -> void:
 			bar.queue_free()
 		world_health_bars.erase(character)
 
-## Método para ocultar/mostrar todas las barras
-func set_health_bars_visible(visible: bool) -> void:
+func set_health_bars_visible(visible_flag: bool) -> void:
 	for bar in world_health_bars.values():
 		if is_instance_valid(bar):
-			bar.visible = visible
+			bar.visible = visible_flag
 	
 	if boss_health_bar and is_instance_valid(boss_health_bar):
-		boss_health_bar.visible = visible
+		boss_health_bar.visible = visible_flag
+
 
 ## Obtener todas las barras activas
 func get_active_health_bars() -> Array:
@@ -287,12 +349,3 @@ func get_active_health_bars() -> Array:
 		bars.append(boss_health_bar)
 	
 	return bars
-
-## Debug
-func print_status() -> void:
-	print("═══════════════════════════════════════")
-	print("  HealthBarManager Status")
-	print("  World bars active: ", world_health_bars.size())
-	print("  Boss bar active: ", boss_health_bar != null)
-	print("  Local player: ", local_player.name if local_player else "None")
-	print("═══════════════════════════════════════")

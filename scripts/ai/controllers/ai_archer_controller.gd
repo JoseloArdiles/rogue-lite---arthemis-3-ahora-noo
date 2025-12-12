@@ -7,16 +7,16 @@ class_name AIArcherController
 
 # Configuración específica del Archer
 ## Distancia óptima del enemigo para atacar en píxeles
-@export var optimal_distance: float = 300.0
+@export var optimal_distance: float = 600.0
 
 ## Distancia mínima segura antes de retroceder en píxeles
-@export var min_safe_distance: float = 150.0
+@export var min_safe_distance: float = 450.0
 
 ## Rango máximo de ataque con el arco en píxeles
-@export var max_attack_range: float = 400.0
+@export var max_attack_range: float = 800.0
 
 ## Distancia a la que se activa el comportamiento de kiting en píxeles
-@export var kiting_distance: float = 200.0
+@export var kiting_distance: float = 300.0
 
 # Estado interno
 enum ArcherState {

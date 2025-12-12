@@ -1,0 +1,25 @@
+[gd_resource type="Resource" script_class="GameModeConfig" load_steps=2 format=3 uid="uid://bcn2i6hlho26g"]
+
+[ext_resource type="Script" uid="uid://bmkeldbxlbrni" path="res://scripts/game_modes/game_mode_config.gd" id="1_xo4n4"]
+
+[resource]
+script = ExtResource("1_xo4n4")
+mode_id = "pvp-ai"
+mode_name = "Competencia Interna"
+mode_subtitle = "PvP contra IA"
+mode_icon = "⚔️"
+mode_description = "Compite contra equipos controlados por IA en un enfrentamiento corporativo."
+mode_details = Array[String](["Batallas 1v1 contra IA", "Ranking competitivo", "Recompensas exclusivas"])
+mode_color = Color(0.9118847, 0.0036754808, 6.738305e-07, 1)
+allows_ai_companions = true
+max_ai_companions = 1
+scene_flow = Array[String](["character_selection", "party_composition", "game"])
+skip_party_composition = false
+has_boss_round = false
+custom_round_count = 3
+difficulty_multiplier = 1.2
+victory_on_boss_defeated = false
+victory_text = "¡Victoria en PvP!"
+defeat_text = "Derrota en PvP"
+shows_leaderboards = true
+metadata/_custom_type_script = "uid://bmkeldbxlbrni"

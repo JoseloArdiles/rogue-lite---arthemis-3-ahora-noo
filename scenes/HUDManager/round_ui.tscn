@@ -22,29 +22,32 @@ script = ExtResource("1_rphe8")
 
 [node name="RoundLabel" type="Label" parent="."]
 layout_mode = 0
-offset_left = -70.0
-offset_top = -284.0
-offset_right = 18.0
-offset_bottom = -261.0
+offset_left = -85.0
+offset_top = -388.0
+offset_right = 3.0
+offset_bottom = -365.0
+scale = Vector2(1, 0.96)
 theme_override_constants/outline_size = 2
 text = "ROUND 1/3"
 
 [node name="TimerLabel" type="Label" parent="."]
 layout_mode = 0
-offset_left = -59.0
-offset_top = -266.0
-offset_right = 2.0
-offset_bottom = -232.0
+offset_left = -74.0
+offset_top = -370.0
+offset_right = -13.0
+offset_bottom = -336.0
+scale = Vector2(1, 0.96)
 theme_override_constants/outline_size = 3
 theme_override_font_sizes/font_size = 24
 text = "01:00"
 
 [node name="StatusLabel" type="Label" parent="."]
 layout_mode = 0
-offset_left = -61.0
-offset_top = -233.0
-offset_right = 4.0
-offset_bottom = -210.0
+offset_left = -76.0
+offset_top = -337.0
+offset_right = -11.0
+offset_bottom = -314.0
+scale = Vector2(1, 0.96)
 theme_override_colors/font_color = Color(9.62615e-07, 0.7322607, 0.18369606, 1)
 text = "SURVIVE"
 

@@ -18,7 +18,7 @@ var particle_emitter: Node2D
 var revive_progress: float = 0.0  # 0.0 a 1.0
 var bleedout_progress: float = 0.0  # 0.0 a 1.0
 var is_being_revived: bool = false
-
+var is_processing_enabled: bool = true
 # Animación
 var pulse_timer: float = 0.0
 var breathing_timer: float = 0.0
@@ -31,7 +31,15 @@ func _ready() -> void:
 	
 	_create_visual_elements()
 	position = Vector2(0, -60)  # Sobre la cabeza del personaje
+func stop_processing() -> void:
+	"""Detener animaciones y procesamiento"""
+	is_processing_enabled = false
+	set_process(false)
 
+func resume_processing() -> void:
+	"""Reanudar procesamiento"""
+	is_processing_enabled = true
+	set_process(true)
 func _create_visual_elements() -> void:
 	# 1. Ícono de ayuda pulsante (💀 o ⚠️)
 	if config.show_help_indicator:
@@ -84,6 +92,9 @@ func _create_visual_elements() -> void:
 		add_child(particle_emitter)
 
 func _process(delta: float) -> void:
+	if not is_processing_enabled:
+		return
+	
 	# Actualizar animaciones
 	_update_pulse_animation(delta)
 	_update_breathing_animation(delta)

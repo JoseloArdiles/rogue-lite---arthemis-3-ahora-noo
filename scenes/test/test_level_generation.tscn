@@ -1,0 +1,63 @@
+[gd_scene load_steps=4 format=3 uid="uid://bsgp2qgtiw4fn"]
+
+[ext_resource type="Script" uid="uid://cegvbqbxrhgv6" path="res://scripts/level_generation/test_level_generation.gd" id="1_test"]
+[ext_resource type="Resource" uid="uid://g5i58q7cou0e" path="res://resources/level_generator_config.tres" id="3_878xu"]
+[ext_resource type="Script" uid="uid://cuga2xheiayi2" path="res://scripts/level_generation/level_generator.gd" id="3_generator"]
+
+[node name="TestLevelGeneration" type="Node2D"]
+script = ExtResource("1_test")
+
+[node name="Camera2D" type="Camera2D" parent="."]
+position = Vector2(960, 540)
+position_smoothing_enabled = true
+position_smoothing_speed = 10.0
+
+[node name="NavigationRegion2D" type="NavigationRegion2D" parent="."]
+
+[node name="LevelGenerator" type="Node2D" parent="."]
+script = ExtResource("3_generator")
+config = ExtResource("3_878xu")
+
+[node name="CanvasLayer" type="CanvasLayer" parent="."]
+
+[node name="DebugLabel" type="Label" parent="CanvasLayer"]
+offset_left = 10.0
+offset_top = 10.0
+offset_right = 400.0
+offset_bottom = 400.0
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_colors/font_shadow_color = Color(0, 0, 0, 0.8)
+theme_override_constants/shadow_offset_x = 1
+theme_override_constants/shadow_offset_y = 1
+theme_override_font_sizes/font_size = 14
+text = "🧪 TEST LEVEL GENERATION
+Loading..."
+
+[node name="HelpLabel" type="Label" parent="CanvasLayer"]
+anchors_preset = 3
+anchor_left = 1.0
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -310.0
+offset_top = -150.0
+offset_right = -10.0
+offset_bottom = -10.0
+grow_horizontal = 0
+grow_vertical = 0
+theme_override_colors/font_color = Color(1, 1, 1, 0.8)
+theme_override_colors/font_shadow_color = Color(0, 0, 0, 0.8)
+theme_override_constants/shadow_offset_x = 1
+theme_override_constants/shadow_offset_y = 1
+theme_override_font_sizes/font_size = 12
+text = "🎮 CONTROLS
+━━━━━━━━━━━━━━━━━━━━
+F5     - Regenerate level
+WASD   - Move camera
+Q/E    - Zoom in/out
+F1     - Toggle debug info
+F2     - Toggle spawn points
+F3     - Toggle light points
+ESC    - Quit"
+horizontal_alignment = 2
+vertical_alignment = 2

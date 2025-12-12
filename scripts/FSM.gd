@@ -4,6 +4,7 @@ class_name FiniteStateMachine
 var states: Dictionary = {}
 var previous_state: int = -1
 var state: int = -1
+var paused: bool = false  
 
 @onready var parent: Character = get_parent()
 @onready var animation_player: AnimationPlayer = parent.get_node("AnimationPlayer")
@@ -12,6 +13,10 @@ func _ready() -> void:
 	state = -1
 
 func _physics_process(delta: float) -> void:
+	# ✨ NUEVO: No procesar si está pausada
+	if paused:
+		return
+		
 	if state != -1:
 		_state_logic(delta)
 		var transition: int = _get_transition()
@@ -38,3 +43,10 @@ func _enter_state(_previous_state: int, _new_state: int) -> void:
 
 func _exit_state(_state_exited: int) -> void:
 	pass
+
+# ✨ NUEVO: Métodos para pausar/reanudar
+func pause() -> void:
+	paused = true
+
+func resume() -> void:
+	paused = false

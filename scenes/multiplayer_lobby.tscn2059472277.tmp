@@ -1,0 +1,734 @@
+[gd_scene load_steps=3 format=3 uid="uid://o4ykdb4uvctr"]
+
+[ext_resource type="Script" uid="uid://b2d1hv5nf1x6h" path="res://scripts/multiplayer/lobby/multiplayer_lobby.gd" id="1"]
+[ext_resource type="Theme" uid="uid://c8j5nan2pqr4t" path="res://themes/lobby_corporate_theme.tres" id="1_0t1s1"]
+
+[node name="MultiplayerLobby" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme = ExtResource("1_0t1s1")
+script = ExtResource("1")
+
+[node name="Background" type="ColorRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.94, 0.92, 0.88, 1)
+
+[node name="TextureRect" type="TextureRect" parent="Background"]
+modulate = Color(1, 1, 1, 0.05)
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+stretch_mode = 1
+
+[node name="Header" type="PanelContainer" parent="."]
+layout_mode = 1
+anchors_preset = 10
+anchor_right = 1.0
+offset_bottom = 80.0
+grow_horizontal = 2
+
+[node name="MarginContainer" type="MarginContainer" parent="Header"]
+layout_mode = 2
+theme_override_constants/margin_left = 24
+theme_override_constants/margin_top = 16
+theme_override_constants/margin_right = 24
+theme_override_constants/margin_bottom = 16
+
+[node name="HBoxContainer" type="HBoxContainer" parent="Header/MarginContainer"]
+layout_mode = 2
+
+[node name="BackButton" type="Button" parent="Header/MarginContainer/HBoxContainer"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(120, 48)
+layout_mode = 2
+text = "← Volver"
+
+[node name="VSeparator" type="Control" parent="Header/MarginContainer/HBoxContainer"]
+custom_minimum_size = Vector2(16, 0)
+layout_mode = 2
+
+[node name="TitleContainer" type="VBoxContainer" parent="Header/MarginContainer/HBoxContainer"]
+layout_mode = 2
+size_flags_horizontal = 3
+alignment = 1
+
+[node name="Title" type="Label" parent="Header/MarginContainer/HBoxContainer/TitleContainer"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.118, 0.227, 0.373, 1)
+theme_override_font_sizes/font_size = 28
+text = "DIRECTORIO DE OFICINAS"
+horizontal_alignment = 1
+
+[node name="Subtitle" type="Label" parent="Header/MarginContainer/HBoxContainer/TitleContainer"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.4, 0.4, 0.4, 1)
+theme_override_font_sizes/font_size = 12
+text = "Tablero de Anuncios Multijugador"
+horizontal_alignment = 1
+
+[node name="VSeparator2" type="Control" parent="Header/MarginContainer/HBoxContainer"]
+custom_minimum_size = Vector2(16, 0)
+layout_mode = 2
+
+[node name="CreateButton" type="Button" parent="Header/MarginContainer/HBoxContainer"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(140, 48)
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_colors/font_hover_color = Color(1, 1, 1, 1)
+text = "+ Crear Sala"
+
+[node name="MainContainer" type="MarginContainer" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_top = 80.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/margin_left = 24
+theme_override_constants/margin_top = 16
+theme_override_constants/margin_right = 24
+theme_override_constants/margin_bottom = 24
+
+[node name="HBoxContainer" type="HBoxContainer" parent="MainContainer"]
+layout_mode = 2
+theme_override_constants/separation = 24
+
+[node name="LeftPanel" type="VBoxContainer" parent="MainContainer/HBoxContainer"]
+custom_minimum_size = Vector2(800, 0)
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 16
+
+[node name="SearchBar" type="PanelContainer" parent="MainContainer/HBoxContainer/LeftPanel"]
+layout_mode = 2
+
+[node name="MarginContainer" type="MarginContainer" parent="MainContainer/HBoxContainer/LeftPanel/SearchBar"]
+layout_mode = 2
+theme_override_constants/margin_left = 12
+theme_override_constants/margin_top = 12
+theme_override_constants/margin_right = 12
+theme_override_constants/margin_bottom = 12
+
+[node name="HBoxContainer" type="HBoxContainer" parent="MainContainer/HBoxContainer/LeftPanel/SearchBar/MarginContainer"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="SearchInput" type="LineEdit" parent="MainContainer/HBoxContainer/LeftPanel/SearchBar/MarginContainer/HBoxContainer"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+placeholder_text = "🔍 Buscar por nombre o anfitrión..."
+
+[node name="RefreshButton" type="Button" parent="MainContainer/HBoxContainer/LeftPanel/SearchBar/MarginContainer/HBoxContainer"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(48, 48)
+layout_mode = 2
+text = "🔄"
+
+[node name="ServerListPanel" type="PanelContainer" parent="MainContainer/HBoxContainer/LeftPanel"]
+layout_mode = 2
+size_flags_vertical = 3
+
+[node name="MarginContainer" type="MarginContainer" parent="MainContainer/HBoxContainer/LeftPanel/ServerListPanel"]
+layout_mode = 2
+theme_override_constants/margin_left = 16
+theme_override_constants/margin_top = 16
+theme_override_constants/margin_right = 16
+theme_override_constants/margin_bottom = 16
+
+[node name="VBoxContainer" type="VBoxContainer" parent="MainContainer/HBoxContainer/LeftPanel/ServerListPanel/MarginContainer"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="Header" type="HBoxContainer" parent="MainContainer/HBoxContainer/LeftPanel/ServerListPanel/MarginContainer/VBoxContainer"]
+layout_mode = 2
+
+[node name="Label" type="Label" parent="MainContainer/HBoxContainer/LeftPanel/ServerListPanel/MarginContainer/VBoxContainer/Header"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(0.118, 0.227, 0.373, 1)
+theme_override_font_sizes/font_size = 18
+text = "Salas Disponibles"
+
+[node name="Count" type="Label" parent="MainContainer/HBoxContainer/LeftPanel/ServerListPanel/MarginContainer/VBoxContainer/Header"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.4, 0.4, 0.4, 1)
+theme_override_font_sizes/font_size = 14
+text = "0 encontradas"
+
+[node name="HSeparator" type="HSeparator" parent="MainContainer/HBoxContainer/LeftPanel/ServerListPanel/MarginContainer/VBoxContainer"]
+layout_mode = 2
+
+[node name="ScrollContainer" type="ScrollContainer" parent="MainContainer/HBoxContainer/LeftPanel/ServerListPanel/MarginContainer/VBoxContainer"]
+layout_mode = 2
+size_flags_vertical = 3
+
+[node name="ServerList" type="VBoxContainer" parent="MainContainer/HBoxContainer/LeftPanel/ServerListPanel/MarginContainer/VBoxContainer/ScrollContainer"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 8
+
+[node name="RightPanel" type="VBoxContainer" parent="MainContainer/HBoxContainer"]
+custom_minimum_size = Vector2(350, 0)
+layout_mode = 2
+theme_override_constants/separation = 16
+
+[node name="PlayerBadgePanel" type="PanelContainer" parent="MainContainer/HBoxContainer/RightPanel"]
+layout_mode = 2
+
+[node name="MarginContainer" type="MarginContainer" parent="MainContainer/HBoxContainer/RightPanel/PlayerBadgePanel"]
+layout_mode = 2
+theme_override_constants/margin_left = 16
+theme_override_constants/margin_top = 16
+theme_override_constants/margin_right = 16
+theme_override_constants/margin_bottom = 16
+
+[node name="VBoxContainer" type="VBoxContainer" parent="MainContainer/HBoxContainer/RightPanel/PlayerBadgePanel/MarginContainer"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="Title" type="Label" parent="MainContainer/HBoxContainer/RightPanel/PlayerBadgePanel/MarginContainer/VBoxContainer"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.118, 0.227, 0.373, 1)
+theme_override_font_sizes/font_size = 16
+text = "Tu Gafete"
+
+[node name="BadgeContainer" type="HBoxContainer" parent="MainContainer/HBoxContainer/RightPanel/PlayerBadgePanel/MarginContainer/VBoxContainer"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="Avatar" type="PanelContainer" parent="MainContainer/HBoxContainer/RightPanel/PlayerBadgePanel/MarginContainer/VBoxContainer/BadgeContainer"]
+custom_minimum_size = Vector2(48, 48)
+layout_mode = 2
+
+[node name="Label" type="Label" parent="MainContainer/HBoxContainer/RightPanel/PlayerBadgePanel/MarginContainer/VBoxContainer/BadgeContainer/Avatar"]
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_font_sizes/font_size = 24
+text = "J"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Info" type="VBoxContainer" parent="MainContainer/HBoxContainer/RightPanel/PlayerBadgePanel/MarginContainer/VBoxContainer/BadgeContainer"]
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="PlayerBadgeName" type="Label" parent="MainContainer/HBoxContainer/RightPanel/PlayerBadgePanel/MarginContainer/VBoxContainer/BadgeContainer/Info"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_font_sizes/font_size = 14
+text = "Jugador1"
+
+[node name="Role" type="Label" parent="MainContainer/HBoxContainer/RightPanel/PlayerBadgePanel/MarginContainer/VBoxContainer/BadgeContainer/Info"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.89, 0.75, 0.25, 1)
+theme_override_font_sizes/font_size = 10
+text = "JUGADOR"
+
+[node name="HSeparator" type="HSeparator" parent="MainContainer/HBoxContainer/RightPanel/PlayerBadgePanel/MarginContainer/VBoxContainer"]
+layout_mode = 2
+
+[node name="PlayerStats" type="Label" parent="MainContainer/HBoxContainer/RightPanel/PlayerBadgePanel/MarginContainer/VBoxContainer"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.4, 0.4, 0.4, 1)
+theme_override_font_sizes/font_size = 11
+text = "NIVEL: 23 • PARTIDAS: 156"
+
+[node name="ServerDetailsPanel" type="PanelContainer" parent="MainContainer/HBoxContainer/RightPanel"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+
+[node name="MarginContainer" type="MarginContainer" parent="MainContainer/HBoxContainer/RightPanel/ServerDetailsPanel"]
+layout_mode = 2
+theme_override_constants/margin_left = 16
+theme_override_constants/margin_top = 16
+theme_override_constants/margin_right = 16
+theme_override_constants/margin_bottom = 16
+
+[node name="VBoxContainer" type="VBoxContainer" parent="MainContainer/HBoxContainer/RightPanel/ServerDetailsPanel/MarginContainer"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="Title" type="Label" parent="MainContainer/HBoxContainer/RightPanel/ServerDetailsPanel/MarginContainer/VBoxContainer"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.118, 0.227, 0.373, 1)
+theme_override_font_sizes/font_size = 16
+text = "Detalles de Sala"
+
+[node name="HSeparator" type="HSeparator" parent="MainContainer/HBoxContainer/RightPanel/ServerDetailsPanel/MarginContainer/VBoxContainer"]
+layout_mode = 2
+
+[node name="NameSection" type="VBoxContainer" parent="MainContainer/HBoxContainer/RightPanel/ServerDetailsPanel/MarginContainer/VBoxContainer"]
+layout_mode = 2
+theme_override_constants/separation = 4
+
+[node name="Label" type="Label" parent="MainContainer/HBoxContainer/RightPanel/ServerDetailsPanel/MarginContainer/VBoxContainer/NameSection"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.4, 0.4, 0.4, 1)
+theme_override_font_sizes/font_size = 11
+text = "Nombre:"
+
+[node name="ServerNameLabel" type="Label" parent="MainContainer/HBoxContainer/RightPanel/ServerDetailsPanel/MarginContainer/VBoxContainer/NameSection"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_font_sizes/font_size = 14
+text = "Oficina Central"
+
+[node name="HostSection" type="VBoxContainer" parent="MainContainer/HBoxContainer/RightPanel/ServerDetailsPanel/MarginContainer/VBoxContainer"]
+layout_mode = 2
+theme_override_constants/separation = 4
+
+[node name="Label" type="Label" parent="MainContainer/HBoxContainer/RightPanel/ServerDetailsPanel/MarginContainer/VBoxContainer/HostSection"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.4, 0.4, 0.4, 1)
+theme_override_font_sizes/font_size = 11
+text = "Anfitrión:"
+
+[node name="ServerHostLabel" type="Label" parent="MainContainer/HBoxContainer/RightPanel/ServerDetailsPanel/MarginContainer/VBoxContainer/HostSection"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_font_sizes/font_size = 14
+text = "AdminCarlos"
+
+[node name="FloorSection" type="VBoxContainer" parent="MainContainer/HBoxContainer/RightPanel/ServerDetailsPanel/MarginContainer/VBoxContainer"]
+layout_mode = 2
+theme_override_constants/separation = 4
+
+[node name="Label" type="Label" parent="MainContainer/HBoxContainer/RightPanel/ServerDetailsPanel/MarginContainer/VBoxContainer/FloorSection"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.4, 0.4, 0.4, 1)
+theme_override_font_sizes/font_size = 11
+text = "Piso:"
+
+[node name="ServerFloorLabel" type="Label" parent="MainContainer/HBoxContainer/RightPanel/ServerDetailsPanel/MarginContainer/VBoxContainer/FloorSection"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_font_sizes/font_size = 14
+text = "Piso 12"
+
+[node name="PlayersSection" type="VBoxContainer" parent="MainContainer/HBoxContainer/RightPanel/ServerDetailsPanel/MarginContainer/VBoxContainer"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="Label" type="Label" parent="MainContainer/HBoxContainer/RightPanel/ServerDetailsPanel/MarginContainer/VBoxContainer/PlayersSection"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.4, 0.4, 0.4, 1)
+theme_override_font_sizes/font_size = 11
+text = "Jugadores:"
+
+[node name="ServerPlayersContainer" type="HBoxContainer" parent="MainContainer/HBoxContainer/RightPanel/ServerDetailsPanel/MarginContainer/VBoxContainer/PlayersSection"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="ServerBotsLabel" type="Label" parent="MainContainer/HBoxContainer/RightPanel/ServerDetailsPanel/MarginContainer/VBoxContainer"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+theme_override_colors/font_color = Color(0.89, 0.75, 0.25, 1)
+theme_override_font_sizes/font_size = 12
+text = "🤖 2 bot(s) activo(s)"
+
+[node name="JoinButton" type="Button" parent="MainContainer/HBoxContainer/RightPanel/ServerDetailsPanel/MarginContainer/VBoxContainer"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 48)
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+text = "UNIRSE A SALA"
+
+[node name="StartGameButton" type="Button" parent="MainContainer/HBoxContainer/RightPanel/ServerDetailsPanel/MarginContainer/VBoxContainer"]
+unique_name_in_owner = true
+visible = false
+custom_minimum_size = Vector2(0, 48)
+layout_mode = 2
+text = "INICIAR PARTIDA"
+
+[node name="TipPanel" type="PanelContainer" parent="MainContainer/HBoxContainer/RightPanel"]
+layout_mode = 2
+
+[node name="MarginContainer" type="MarginContainer" parent="MainContainer/HBoxContainer/RightPanel/TipPanel"]
+layout_mode = 2
+theme_override_constants/margin_left = 12
+theme_override_constants/margin_top = 12
+theme_override_constants/margin_right = 12
+theme_override_constants/margin_bottom = 12
+
+[node name="VBoxContainer" type="VBoxContainer" parent="MainContainer/HBoxContainer/RightPanel/TipPanel/MarginContainer"]
+layout_mode = 2
+theme_override_constants/separation = 4
+
+[node name="TipTitle" type="Label" parent="MainContainer/HBoxContainer/RightPanel/TipPanel/MarginContainer/VBoxContainer"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 12
+text = "💡 CONSEJO:"
+
+[node name="TipText" type="Label" parent="MainContainer/HBoxContainer/RightPanel/TipPanel/MarginContainer/VBoxContainer"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.3, 0.3, 0.3, 1)
+theme_override_font_sizes/font_size = 11
+text = "Elige servidores con ping bajo para mejor experiencia de combate."
+autowrap_mode = 3
+
+[node name="Spacer" type="Control" parent="MainContainer/HBoxContainer/RightPanel"]
+layout_mode = 2
+size_flags_vertical = 3
+
+[node name="StatusLabel" type="Label" parent="MainContainer/HBoxContainer/RightPanel"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.4, 0.4, 0.4, 1)
+theme_override_font_sizes/font_size = 11
+text = "Estado: Listo"
+horizontal_alignment = 1
+
+[node name="ModalOverlay" type="ColorRect" parent="."]
+unique_name_in_owner = true
+visible = false
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0, 0, 0, 0.6)
+
+[node name="CreateModal" type="PanelContainer" parent="."]
+unique_name_in_owner = true
+visible = false
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -300.0
+offset_top = -350.0
+offset_right = 300.0
+offset_bottom = 350.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="MarginContainer" type="MarginContainer" parent="CreateModal"]
+layout_mode = 2
+theme_override_constants/margin_left = 24
+theme_override_constants/margin_top = 24
+theme_override_constants/margin_right = 24
+theme_override_constants/margin_bottom = 24
+
+[node name="VBoxContainer" type="VBoxContainer" parent="CreateModal/MarginContainer"]
+layout_mode = 2
+theme_override_constants/separation = 16
+
+[node name="Header" type="HBoxContainer" parent="CreateModal/MarginContainer/VBoxContainer"]
+layout_mode = 2
+
+[node name="IconContainer" type="PanelContainer" parent="CreateModal/MarginContainer/VBoxContainer/Header"]
+custom_minimum_size = Vector2(48, 48)
+layout_mode = 2
+
+[node name="Icon" type="Label" parent="CreateModal/MarginContainer/VBoxContainer/Header/IconContainer"]
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_font_sizes/font_size = 24
+text = "🏢"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="TitleContainer" type="VBoxContainer" parent="CreateModal/MarginContainer/VBoxContainer/Header"]
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="Title" type="Label" parent="CreateModal/MarginContainer/VBoxContainer/Header/TitleContainer"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.118, 0.227, 0.373, 1)
+theme_override_font_sizes/font_size = 20
+text = "CREAR SALA"
+
+[node name="Subtitle" type="Label" parent="CreateModal/MarginContainer/VBoxContainer/Header/TitleContainer"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.4, 0.4, 0.4, 1)
+theme_override_font_sizes/font_size = 10
+text = "Formulario de requisición"
+
+[node name="HSeparator" type="HSeparator" parent="CreateModal/MarginContainer/VBoxContainer"]
+layout_mode = 2
+
+[node name="RoomNameSection" type="VBoxContainer" parent="CreateModal/MarginContainer/VBoxContainer"]
+layout_mode = 2
+theme_override_constants/separation = 4
+
+[node name="Label" type="Label" parent="CreateModal/MarginContainer/VBoxContainer/RoomNameSection"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.4, 0.4, 0.4, 1)
+theme_override_font_sizes/font_size = 10
+text = "NOMBRE DE LA SALA *"
+
+[node name="RoomNameInput" type="LineEdit" parent="CreateModal/MarginContainer/VBoxContainer/RoomNameSection"]
+unique_name_in_owner = true
+layout_mode = 2
+placeholder_text = "Ej: Expedición Piso 13"
+max_length = 30
+
+[node name="FloorSection" type="VBoxContainer" parent="CreateModal/MarginContainer/VBoxContainer"]
+layout_mode = 2
+theme_override_constants/separation = 4
+
+[node name="Label" type="Label" parent="CreateModal/MarginContainer/VBoxContainer/FloorSection"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.4, 0.4, 0.4, 1)
+theme_override_font_sizes/font_size = 10
+text = "PISO DE INICIO"
+
+[node name="FloorSelector" type="OptionButton" parent="CreateModal/MarginContainer/VBoxContainer/FloorSection"]
+unique_name_in_owner = true
+layout_mode = 2
+
+[node name="MaxPlayersSection" type="VBoxContainer" parent="CreateModal/MarginContainer/VBoxContainer"]
+layout_mode = 2
+theme_override_constants/separation = 4
+
+[node name="Label" type="Label" parent="CreateModal/MarginContainer/VBoxContainer/MaxPlayersSection"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.4, 0.4, 0.4, 1)
+theme_override_font_sizes/font_size = 10
+text = "MÁXIMO DE JUGADORES"
+
+[node name="MaxPlayersContainer" type="HBoxContainer" parent="CreateModal/MarginContainer/VBoxContainer/MaxPlayersSection"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="PrivacySection" type="VBoxContainer" parent="CreateModal/MarginContainer/VBoxContainer"]
+layout_mode = 2
+theme_override_constants/separation = 4
+
+[node name="Label" type="Label" parent="CreateModal/MarginContainer/VBoxContainer/PrivacySection"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.4, 0.4, 0.4, 1)
+theme_override_font_sizes/font_size = 10
+text = "PRIVACIDAD"
+
+[node name="HBoxContainer" type="HBoxContainer" parent="CreateModal/MarginContainer/VBoxContainer/PrivacySection"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="PublicButton" type="Button" parent="CreateModal/MarginContainer/VBoxContainer/PrivacySection/HBoxContainer"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 40)
+layout_mode = 2
+size_flags_horizontal = 3
+text = "🌐 Pública"
+
+[node name="PrivateButton" type="Button" parent="CreateModal/MarginContainer/VBoxContainer/PrivacySection/HBoxContainer"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 40)
+layout_mode = 2
+size_flags_horizontal = 3
+text = "🔒 Privada"
+
+[node name="PasswordContainer" type="VBoxContainer" parent="CreateModal/MarginContainer/VBoxContainer"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+theme_override_constants/separation = 4
+
+[node name="Label" type="Label" parent="CreateModal/MarginContainer/VBoxContainer/PasswordContainer"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.4, 0.4, 0.4, 1)
+theme_override_font_sizes/font_size = 10
+text = "CONTRASEÑA *"
+
+[node name="PasswordInput" type="LineEdit" parent="CreateModal/MarginContainer/VBoxContainer/PasswordContainer"]
+unique_name_in_owner = true
+layout_mode = 2
+placeholder_text = "Contraseña de acceso"
+secret = true
+
+[node name="BotsSection" type="VBoxContainer" parent="CreateModal/MarginContainer/VBoxContainer"]
+layout_mode = 2
+theme_override_constants/separation = 4
+
+[node name="Label" type="Label" parent="CreateModal/MarginContainer/VBoxContainer/BotsSection"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.4, 0.4, 0.4, 1)
+theme_override_font_sizes/font_size = 10
+text = "BOTS / COMPAÑEROS IA"
+
+[node name="BotsContainer" type="HBoxContainer" parent="CreateModal/MarginContainer/VBoxContainer/BotsSection"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="BotsTip" type="Label" parent="CreateModal/MarginContainer/VBoxContainer/BotsSection"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.5, 0.5, 0.5, 1)
+theme_override_font_sizes/font_size = 9
+text = "Los bots ocupan espacios de jugador"
+
+[node name="HSeparator2" type="HSeparator" parent="CreateModal/MarginContainer/VBoxContainer"]
+layout_mode = 2
+
+[node name="ButtonsContainer" type="HBoxContainer" parent="CreateModal/MarginContainer/VBoxContainer"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="CancelCreateButton" type="Button" parent="CreateModal/MarginContainer/VBoxContainer/ButtonsContainer"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 48)
+layout_mode = 2
+size_flags_horizontal = 3
+text = "Cancelar"
+
+[node name="ConfirmCreateButton" type="Button" parent="CreateModal/MarginContainer/VBoxContainer/ButtonsContainer"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 48)
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+text = "+ Crear Sala"
+
+[node name="PasswordModalOverlay" type="ColorRect" parent="."]
+unique_name_in_owner = true
+visible = false
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0, 0, 0, 0.6)
+
+[node name="PasswordModal" type="PanelContainer" parent="."]
+unique_name_in_owner = true
+visible = false
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -250.0
+offset_top = -150.0
+offset_right = 250.0
+offset_bottom = 150.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="MarginContainer" type="MarginContainer" parent="PasswordModal"]
+layout_mode = 2
+theme_override_constants/margin_left = 24
+theme_override_constants/margin_top = 24
+theme_override_constants/margin_right = 24
+theme_override_constants/margin_bottom = 24
+
+[node name="VBoxContainer" type="VBoxContainer" parent="PasswordModal/MarginContainer"]
+layout_mode = 2
+theme_override_constants/separation = 16
+
+[node name="Header" type="HBoxContainer" parent="PasswordModal/MarginContainer/VBoxContainer"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="IconContainer" type="PanelContainer" parent="PasswordModal/MarginContainer/VBoxContainer/Header"]
+custom_minimum_size = Vector2(48, 48)
+layout_mode = 2
+
+[node name="Icon" type="Label" parent="PasswordModal/MarginContainer/VBoxContainer/Header/IconContainer"]
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_font_sizes/font_size = 24
+text = "🔐"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="TitleContainer" type="VBoxContainer" parent="PasswordModal/MarginContainer/VBoxContainer/Header"]
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="Title" type="Label" parent="PasswordModal/MarginContainer/VBoxContainer/Header/TitleContainer"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.118, 0.227, 0.373, 1)
+theme_override_font_sizes/font_size = 18
+text = "SALA PRIVADA"
+
+[node name="PasswordServerName" type="Label" parent="PasswordModal/MarginContainer/VBoxContainer/Header/TitleContainer"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.4, 0.4, 0.4, 1)
+theme_override_font_sizes/font_size = 11
+text = "Expedición Nocturna"
+
+[node name="HSeparator" type="HSeparator" parent="PasswordModal/MarginContainer/VBoxContainer"]
+layout_mode = 2
+
+[node name="InfoPanel" type="PanelContainer" parent="PasswordModal/MarginContainer/VBoxContainer"]
+layout_mode = 2
+
+[node name="MarginContainer" type="MarginContainer" parent="PasswordModal/MarginContainer/VBoxContainer/InfoPanel"]
+layout_mode = 2
+theme_override_constants/margin_left = 12
+theme_override_constants/margin_top = 12
+theme_override_constants/margin_right = 12
+theme_override_constants/margin_bottom = 12
+
+[node name="Label" type="Label" parent="PasswordModal/MarginContainer/VBoxContainer/InfoPanel/MarginContainer"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.4, 0.4, 0.4, 1)
+theme_override_font_sizes/font_size = 12
+text = "Esta sala requiere contraseña para ingresar."
+autowrap_mode = 3
+
+[node name="PasswordSection" type="VBoxContainer" parent="PasswordModal/MarginContainer/VBoxContainer"]
+layout_mode = 2
+theme_override_constants/separation = 4
+
+[node name="Label" type="Label" parent="PasswordModal/MarginContainer/VBoxContainer/PasswordSection"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.4, 0.4, 0.4, 1)
+theme_override_font_sizes/font_size = 10
+text = "CONTRASEÑA"
+
+[node name="PasswordJoinInput" type="LineEdit" parent="PasswordModal/MarginContainer/VBoxContainer/PasswordSection"]
+unique_name_in_owner = true
+layout_mode = 2
+placeholder_text = "Ingresa la contraseña"
+secret = true
+
+[node name="HSeparator2" type="HSeparator" parent="PasswordModal/MarginContainer/VBoxContainer"]
+layout_mode = 2
+
+[node name="ButtonsContainer" type="HBoxContainer" parent="PasswordModal/MarginContainer/VBoxContainer"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="CancelPasswordButton" type="Button" parent="PasswordModal/MarginContainer/VBoxContainer/ButtonsContainer"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 48)
+layout_mode = 2
+size_flags_horizontal = 3
+text = "Cancelar"
+
+[node name="ConfirmPasswordButton" type="Button" parent="PasswordModal/MarginContainer/VBoxContainer/ButtonsContainer"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 48)
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+text = "🔒 Unirse"

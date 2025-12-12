@@ -1,0 +1,25 @@
+[gd_resource type="Resource" script_class="GameModeConfig" load_steps=2 format=3 uid="uid://cxjlea66iwyow"]
+
+[ext_resource type="Script" uid="uid://bmkeldbxlbrni" path="res://scripts/game_modes/game_mode_config.gd" id="1_p1dyf"]
+
+[resource]
+script = ExtResource("1_p1dyf")
+mode_id = "infinite"
+mode_name = "Overtime Infinito"
+mode_subtitle = "Modo Sin Fin"
+mode_icon = "♾️"
+mode_description = "¿Cuántas horas extra puedes sobrevivir? El trabajo nunca termina."
+mode_details = Array[String](["Oleadas infinitas", "Dificultad creciente", "Leaderboards globales"])
+mode_color = Color(0.48981255, 0.002314704, 0.7652231, 1)
+allows_ai_companions = true
+max_ai_companions = 2
+scene_flow = Array[String](["character_selection", "party_composition", "game"])
+uses_round_system = false
+has_boss_round = false
+is_endless_mode = true
+victory_on_rounds_complete = false
+victory_on_boss_defeated = false
+victory_text = ""
+defeat_text = "Overtime Terminado"
+shows_leaderboards = true
+metadata/_custom_type_script = "uid://bmkeldbxlbrni"

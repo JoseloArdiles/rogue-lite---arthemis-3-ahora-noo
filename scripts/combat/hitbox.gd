@@ -2,38 +2,23 @@ extends Area2D
 class_name Hitbox
 
 ## Hitbox mejorada para ataques cuerpo a cuerpo
-## CORREGIDA para detectar correctamente a los jugadores
+## ✅ CORREGIDA: Añade cargas correctamente en hits normales
 
 # ==================== CONFIGURACIÓN ====================
 
 @export_group("Damage")
-## Daño que inflige esta hitbox al impactar
 @export var damage: int = 1
-
-## Fuerza del empuje (knockback) aplicado al objetivo
 @export var knockback_force: int = 300
-
-## Dirección del knockback (si es Vector2.ZERO, usa dirección al objetivo)
 @export var knockback_direction: Vector2 = Vector2.ZERO
 
 @export_group("Targeting")
-## Si puede dañar enemigos (para ataques de jugador)
-@export var target_enemies: bool = false
-
-## Si puede dañar jugadores (para ataques de enemigos)
-@export var target_players: bool = true
-
-## Si aplica daño continuo mientras el objetivo está dentro
-@export var continuous_damage: bool = false
-
-## Intervalo entre aplicaciones de daño continuo (en segundos)
+@export var target_enemies: bool = true
+@export var target_players: bool = false
+@export var continuous_damage: bool = true
 @export var damage_interval: float = 0.5
 
 @export_group("Activation")
-## Si la hitbox inicia desactivada (debe activarse manualmente)
 @export var start_disabled: bool = true
-
-## Tiempo en segundos antes de desactivarse automáticamente (0 = no auto-desactivar)
 @export var auto_disable_after: float = 0.0
 
 # ==================== ESTADO ====================
@@ -51,7 +36,6 @@ func _ready() -> void:
 	if not collision_shape:
 		push_error("Hitbox needs a CollisionShape2D as first child")
 		return
-	
 	
 	if start_disabled:
 		disable()
@@ -79,19 +63,10 @@ func _on_body_entered(body: Node2D) -> void:
 	if not is_enabled:
 		return
 	
-	print(">>> HITBOX COLLISION DETECTED <<<")
-	# Convertir explícitamente a String para que ambos lados del operador ternario sean del mismo tipo
-	print("    Hitbox owner: ", get_parent().name if get_parent() else "NO PARENT")
-	print("    Is enabled: ", is_enabled)
-	print("    Monitoring: ", monitoring)
-	print("    Body: ", body.name)
-	print("    Body groups: ", body.get_groups())
-	print("    Target players: ", target_players)
-	print("    Target enemies: ", target_enemies)
 	
 	var is_valid_target = false
 	
-	#  MEJORADA: Detección más robusta
+	# ✅ Detección mejorada
 	if target_enemies and _is_enemy(body):
 		is_valid_target = true
 		print("    ✓ Valid target: Enemy")
@@ -105,13 +80,19 @@ func _on_body_entered(body: Node2D) -> void:
 			bodies_inside[body] = Time.get_ticks_msec() / 1000.0
 			print("    → Adding to bodies_inside")
 		
-		#  SIEMPRE hacer daño al entrar, sin importar continuous_damage
+		# ✅ SIEMPRE hacer daño al entrar
 		_deal_damage_to(body)
+		
+		# 🎯 SISTEMA DUAL DE CARGAS:
+		# 1. Si es primera vez que toca este enemigo en este swing → +1 carga
+		# 2. Cada enemigo cuenta como carga separada
+		_try_add_charge_on_hit(body)
 
 func _on_body_exited(body: Node2D) -> void:
 	if body in bodies_inside:
 		bodies_inside.erase(body)
 		print("<<< Body exited hitbox: ", body.name)
+
 
 # ==================== DAÑO ====================
 
@@ -126,14 +107,50 @@ func _deal_damage_to(body: Node2D) -> void:
 	var kb_direction = knockback_direction
 	if kb_direction == Vector2.ZERO:
 		kb_direction = (body.global_position - global_position).normalized()
-	
-	print("=== DEALING DAMAGE ===")
-	print("    Target: ", body.name)
-	print("    Damage: ", damage)
-	print("    Knockback: ", knockback_force)
-	print("    Direction: ", kb_direction)
-	
+		
+	# ✅ Aplicar daño
 	body.take_damage(damage, kb_direction, knockback_force)
+
+# ⚡ NUEVO: Sistema de cargas separado y genérico
+func _try_add_charge_on_hit(target: Node2D) -> void:
+	if not _is_enemy(target):
+		return
+	
+	var owner_node = _find_character_owner()
+	
+	if not is_instance_valid(owner_node):
+		return
+	
+	#  KNIGHT
+	if owner_node is Knight:
+		var knight = owner_node as Knight
+		#  Verificar si está ejecutando el ataque especial
+		if knight.power_enabled and knight.power_attack_system:
+			# Solo cargar si NO es el ataque especial
+			if not knight.get("is_performing_power_attack"): 
+				knight.power_attack_system.add_charge()
+				print("  → Knight charge added!")
+	
+	elif owner_node is Archer:
+		var archer = owner_node as Archer
+		if archer.triple_enabled and archer.triple_arrow_system:
+			archer.triple_arrow_system.add_charge()
+			print("  → Archer charge added! (", archer.triple_arrow_system.get_current_charges(), "/", archer.triple_arrow_system.get_max_charges(), ")")
+# ✅ NUEVO: Helper para encontrar el Character dueño del hitbox
+func _find_character_owner() -> Character:
+	"""Sube por el árbol de nodos hasta encontrar un Character"""
+	var current_node = get_parent()
+	var max_depth = 10
+	var depth = 0
+	
+	while current_node and depth < max_depth:
+		if current_node is Character:
+			return current_node
+		
+		current_node = current_node.get_parent()
+		depth += 1
+	
+	return null
 
 func _apply_continuous_damage() -> void:
 	if not is_enabled:
@@ -183,15 +200,12 @@ func toggle() -> void:
 # ==================== HELPERS MEJORADOS ====================
 
 func _is_enemy(body: Node2D) -> bool:
-	# Verificar si es un enemigo de múltiples formas
 	if body.is_in_group("enemies"):
 		return true
 	
-	# Verificar por clase
 	if body.get_class() == "Enemy" or "Enemy" in body.get_class():
 		return true
 	
-	# Verificar por nombre de script
 	var script = body.get_script()
 	if script:
 		var script_path = script.get_path()
@@ -201,19 +215,16 @@ func _is_enemy(body: Node2D) -> bool:
 	return false
 
 func _is_playable_character(body: Node2D) -> bool:
-	# Verificar si es un personaje jugable
 	if body.is_in_group("playable_character"):
 		return true
 	
 	if body.is_in_group("Player"):
 		return true
 	
-	# Verificar por clase
 	var body_class = body.get_class()
 	if "PlayerCharacter" in body_class or "Knight" in body_class or "Archer" in body_class or "Cleric" in body_class:
 		return true
 	
-	# Verificar por script
 	var script = body.get_script()
 	if script:
 		var script_path = script.get_path()

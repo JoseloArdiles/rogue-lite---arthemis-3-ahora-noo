@@ -25,10 +25,11 @@ func generate_arena(config: LevelGeneratorConfig, player_count: int = 1) -> Dict
 	
 	return {
 		"terrain": terrain,
-		# Se utiliza 'div' (división entera) en lugar de '/' para calcular el número de baldosas
-		# para Vector2i. Esto resuelve el warning de 'INTEGER_DIVISION' al especificar que
-		# la parte decimal de la división debe ser descartada explícitamente.
-		"dimensions": Vector2i(arena_width / config.tile_size, arena_height / config.tile_size),
+		# ✅ CORREGIDO: Usar división flotante para mayor precisión
+		"dimensions": Vector2i(
+			int(arena_width / float(config.tile_size)),
+			int(arena_height / float(config.tile_size))
+		),
 		"cover_positions": cover_positions,
 		"center": Vector2(arena_width / 2.0, arena_height / 2.0),
 		"player_spawn_positions": _calculate_spawn_positions(Vector2(arena_width, arena_height), player_count)
@@ -40,9 +41,9 @@ func _create_arena_terrain(width: int, height: int, config: LevelGeneratorConfig
 	var terrain: Array = []
 	var tile_size = config.tile_size
 	
-	# Usar 'int()' para hacer la división entera explícita y suprimir el warning/error.
-	var cols: int = int(width / tile_size)
-	var rows: int = int(height / tile_size)
+	# ✅ CORREGIDO: Usar división flotante explícita
+	var cols: int = int(width / float(tile_size))
+	var rows: int = int(height / float(tile_size))
 	
 	# Mantenemos 2.0 para obtener un centro de Vector2 preciso (flotante)
 	var center = Vector2(cols / 2.0, rows / 2.0)
@@ -52,8 +53,6 @@ func _create_arena_terrain(width: int, height: int, config: LevelGeneratorConfig
 	print("  Arena size: ", cols, "x", rows, " tiles")
 	print("  Center: ", center)
 	print("  Radius: ", radius)
-	
-
 	
 	# Generate circular arena
 	for y in range(rows):
@@ -85,10 +84,10 @@ func _calculate_cover_positions(arena_size: Vector2, config: LevelGeneratorConfi
 	# Place cover (mesas) in a circle around boss
 	var cover_count = randi_range(4, 8)
 	
-	print("  Placing ", cover_count, " cover pieces")
+	print("  Placing ", cover_count, " cover pieces")
 	
 	for i in range(cover_count):
-		var angle = (TAU / cover_count) * i + randf_range(-0.2, 0.2)
+		var angle = (TAU / float(cover_count)) * i + randf_range(-0.2, 0.2)
 		var distance = radius + randf_range(-50, 50)
 		
 		var pos = Vector2(
@@ -138,8 +137,8 @@ func _calculate_spawn_positions(arena_size: Vector2, player_count: int) -> Array
 func create_hard_variant(config: LevelGeneratorConfig) -> LevelGeneratorConfig:
 	var variant = config.duplicate_config()
 	
-	variant.boss_arena_radius *= 0.8# Smaller
-	variant.boss_arena_cover_density *= 1.5# More cover
+	variant.boss_arena_radius *= 0.8  # Smaller
+	variant.boss_arena_cover_density *= 1.5  # More cover
 	variant.boss_arena_width = int(config.boss_arena_width * 0.8)
 	variant.boss_arena_height = int(config.boss_arena_height * 0.8)
 	
@@ -149,8 +148,8 @@ func create_hard_variant(config: LevelGeneratorConfig) -> LevelGeneratorConfig:
 func create_easy_variant(config: LevelGeneratorConfig) -> LevelGeneratorConfig:
 	var variant = config.duplicate_config()
 	
-	variant.boss_arena_radius *= 1.2# Larger
-	variant.boss_arena_cover_density *= 0.7# Less cover
+	variant.boss_arena_radius *= 1.2  # Larger
+	variant.boss_arena_cover_density *= 0.7  # Less cover
 	variant.boss_arena_width = int(config.boss_arena_width * 1.2)
 	variant.boss_arena_height = int(config.boss_arena_height * 1.2)
 	
@@ -175,18 +174,18 @@ func create_siege_arena(config: LevelGeneratorConfig, player_count: int = 1) -> 
 	return arena
 
 func _add_siege_structures(terrain: Array, cols: int, rows: int) -> void:
-	var center_x = cols / 2
-	var center_y = rows / 2
+	var center_x = int(cols / 2.0)
+	var center_y = int(rows / 2.0)
 	
 	# Create cross-shaped walls
 	for i in range(-5, 6):
 		# Horizontal
 		if 0 <= center_x + i < cols:
-			terrain[(center_x + i) + center_y * cols] = 2# Obstacle
+			terrain[(center_x + i) + center_y * cols] = 2  # Obstacle
 		
 		# Vertical
 		if 0 <= center_y + i < rows:
-			terrain[center_x + (center_y + i) * cols] = 2# Obstacle
+			terrain[center_x + (center_y + i) * cols] = 2  # Obstacle
 
 # ==================== UTILITIES ====================
 
@@ -221,11 +220,11 @@ func generate_arena_preview(config: LevelGeneratorConfig) -> Image:
 			var color = Color.BLACK
 			
 			match tile_type:
-				0:# Floor
+				0:  # Floor
 					color = Color(0.7, 0.7, 0.7)
-				1:# Wall
+				1:  # Wall
 					color = Color(0.3, 0.3, 0.3)
-				2:# Obstacle
+				2:  # Obstacle
 					color = Color(0.5, 0.5, 0.5)
 			
 			image.set_pixel(x, y, color)
@@ -237,7 +236,7 @@ func generate_arena_preview(config: LevelGeneratorConfig) -> Image:
 func print_arena_info(arena: Dictionary) -> void:
 	print("═══════════════════════════════════════")
 	print("👹 Boss Arena Info")
-	print("  Dimensions: ", arena["dimensions"], " tiles")
-	print("  Cover positions: ", arena["cover_positions"].size())
-	print("  Spawn points: ", arena["player_spawn_positions"].size())
+	print("  Dimensions: ", arena["dimensions"], " tiles")
+	print("  Cover positions: ", arena["cover_positions"].size())
+	print("  Spawn points: ", arena["player_spawn_positions"].size())
 	print("═══════════════════════════════════════")

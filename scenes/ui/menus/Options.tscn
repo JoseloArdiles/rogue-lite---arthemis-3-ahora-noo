@@ -1,0 +1,458 @@
+[gd_scene load_steps=5 format=3 uid="uid://d0c4gkhc05teb"]
+
+[ext_resource type="Script" uid="uid://by6wvn83jc4av" path="res://scripts/ui/menus/options_menu.gd" id="1_2qj60"]
+[ext_resource type="Theme" uid="uid://burcualre8q8" path="res://themes/corporate_theme.tres" id="1_5jr6h"]
+[ext_resource type="Script" uid="uid://dpvaud2eq344u" path="res://scripts/ui/menus/tab_system.gd" id="2_nx4ci"]
+[ext_resource type="Script" uid="uid://c2r0yer3m27nb" path="res://scripts/ui/menus/volume_slider.gd" id="4_1fek7"]
+
+[node name="Panel" type="Panel"]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme = ExtResource("1_5jr6h")
+script = ExtResource("1_2qj60")
+
+[node name="VBoxContainer" type="VBoxContainer" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 40.0
+offset_top = 40.0
+offset_right = -40.0
+offset_bottom = -40.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/separation = 20
+
+[node name="HeaderContainer" type="VBoxContainer" parent="VBoxContainer"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="TitleLabel" type="Label" parent="VBoxContainer/HeaderContainer"]
+layout_mode = 2
+theme_type_variation = &"TitleLabel"
+theme_override_font_sizes/font_size = 36
+text = "CONFIGURACIÓN"
+horizontal_alignment = 1
+
+[node name="SubtitleLabel" type="Label" parent="VBoxContainer/HeaderContainer"]
+layout_mode = 2
+theme_type_variation = &"SubtitleLabel"
+theme_override_font_sizes/font_size = 14
+text = "Formulario de Preferencias del Sistema"
+horizontal_alignment = 1
+
+[node name="TabsContainer" type="HBoxContainer" parent="VBoxContainer"]
+layout_mode = 2
+theme_override_constants/separation = 4
+alignment = 1
+script = ExtResource("2_nx4ci")
+
+[node name="ContentContainer" type="Control" parent="VBoxContainer"]
+layout_mode = 2
+size_flags_vertical = 3
+
+[node name="AudioContent" type="VBoxContainer" parent="VBoxContainer/ContentContainer"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/separation = 16
+
+[node name="SectionPanel" type="Panel" parent="VBoxContainer/ContentContainer/AudioContent"]
+layout_mode = 2
+size_flags_vertical = 3
+theme_type_variation = &"SectionPanel"
+
+[node name="MarginContainer" type="MarginContainer" parent="VBoxContainer/ContentContainer/AudioContent/SectionPanel"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/margin_left = 24
+theme_override_constants/margin_top = 24
+theme_override_constants/margin_right = 24
+theme_override_constants/margin_bottom = 24
+
+[node name="SectionContainer" type="VBoxContainer" parent="VBoxContainer/ContentContainer/AudioContent/SectionPanel/MarginContainer"]
+layout_mode = 2
+theme_override_constants/separation = 20
+
+[node name="SectionTitle" type="Label" parent="VBoxContainer/ContentContainer/AudioContent/SectionPanel/MarginContainer/SectionContainer"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 20
+text = "Control de Audio"
+
+[node name="MasterVolumeSlider" type="VBoxContainer" parent="VBoxContainer/ContentContainer/AudioContent/SectionPanel/MarginContainer/SectionContainer"]
+layout_mode = 2
+script = ExtResource("4_1fek7")
+label_text = "Volumen Maestro"
+metadata/_custom_type_script = "uid://c2r0yer3m27nb"
+
+[node name="MusicVolumeSlider" type="VBoxContainer" parent="VBoxContainer/ContentContainer/AudioContent/SectionPanel/MarginContainer/SectionContainer"]
+layout_mode = 2
+script = ExtResource("4_1fek7")
+label_text = "Música"
+bus_name = "Music"
+initial_value = 70.0
+metadata/_custom_type_script = "uid://c2r0yer3m27nb"
+
+[node name="SFXVolumeSlider" type="VBoxContainer" parent="VBoxContainer/ContentContainer/AudioContent/SectionPanel/MarginContainer/SectionContainer"]
+layout_mode = 2
+script = ExtResource("4_1fek7")
+label_text = "Efectos de Sonido"
+bus_name = "SFX"
+initial_value = 90.0
+metadata/_custom_type_script = "uid://c2r0yer3m27nb"
+
+[node name="VideoContent" type="VBoxContainer" parent="VBoxContainer/ContentContainer"]
+visible = false
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/separation = 16
+
+[node name="SectionPanel" type="Panel" parent="VBoxContainer/ContentContainer/VideoContent"]
+layout_mode = 2
+size_flags_vertical = 3
+theme_type_variation = &"SectionPanel"
+
+[node name="MarginContainer" type="MarginContainer" parent="VBoxContainer/ContentContainer/VideoContent/SectionPanel"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/margin_left = 24
+theme_override_constants/margin_top = 24
+theme_override_constants/margin_right = 24
+theme_override_constants/margin_bottom = 24
+
+[node name="VBoxContainer" type="VBoxContainer" parent="VBoxContainer/ContentContainer/VideoContent/SectionPanel/MarginContainer"]
+layout_mode = 2
+theme_override_constants/separation = 20
+
+[node name="SectionTitle" type="Label" parent="VBoxContainer/ContentContainer/VideoContent/SectionPanel/MarginContainer/VBoxContainer"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 20
+text = "Configuración de Video"
+
+[node name="ResolutionRow" type="HBoxContainer" parent="VBoxContainer/ContentContainer/VideoContent/SectionPanel/MarginContainer/VBoxContainer"]
+layout_mode = 2
+theme_override_constants/separation = 16
+
+[node name="ResolutionLabel" type="Label" parent="VBoxContainer/ContentContainer/VideoContent/SectionPanel/MarginContainer/VBoxContainer/ResolutionRow"]
+custom_minimum_size = Vector2(200, 0)
+layout_mode = 2
+text = "Resolución"
+
+[node name="ResolutionOption" type="OptionButton" parent="VBoxContainer/ContentContainer/VideoContent/SectionPanel/MarginContainer/VBoxContainer/ResolutionRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+selected = 1
+item_count = 4
+popup/item_0/text = "1280x720 (HD)"
+popup/item_0/id = 0
+popup/item_1/text = "1920x1080 (Full HD)"
+popup/item_1/id = 1
+popup/item_2/text = "2560x1440 (2K)"
+popup/item_2/id = 2
+popup/item_3/text = "3840x2160 (4K)"
+popup/item_3/id = 3
+
+[node name="QualityRow" type="HBoxContainer" parent="VBoxContainer/ContentContainer/VideoContent/SectionPanel/MarginContainer/VBoxContainer"]
+layout_mode = 2
+theme_override_constants/separation = 16
+
+[node name="QualityLabel" type="Label" parent="VBoxContainer/ContentContainer/VideoContent/SectionPanel/MarginContainer/VBoxContainer/QualityRow"]
+custom_minimum_size = Vector2(200, 0)
+layout_mode = 2
+text = "Calidad Gráfica"
+
+[node name="QualityOption" type="OptionButton" parent="VBoxContainer/ContentContainer/VideoContent/SectionPanel/MarginContainer/VBoxContainer/QualityRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+selected = 2
+item_count = 4
+popup/item_0/text = "Bajo (Mejor rendimiento)"
+popup/item_0/id = 0
+popup/item_1/text = "Medio"
+popup/item_1/id = 1
+popup/item_2/text = "Alto"
+popup/item_2/id = 2
+popup/item_3/text = "Ultra (Mejor calidad)"
+popup/item_3/id = 3
+
+[node name="Separator1" type="HSeparator" parent="VBoxContainer/ContentContainer/VideoContent/SectionPanel/MarginContainer/VBoxContainer"]
+layout_mode = 2
+
+[node name="FullscreenRow" type="HBoxContainer" parent="VBoxContainer/ContentContainer/VideoContent/SectionPanel/MarginContainer/VBoxContainer"]
+layout_mode = 2
+theme_override_constants/separation = 16
+
+[node name="VBoxContainer" type="VBoxContainer" parent="VBoxContainer/ContentContainer/VideoContent/SectionPanel/MarginContainer/VBoxContainer/FullscreenRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="FullscreenLabel" type="Label" parent="VBoxContainer/ContentContainer/VideoContent/SectionPanel/MarginContainer/VBoxContainer/FullscreenRow/VBoxContainer"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 16
+text = "Pantalla Completa"
+
+[node name="FullscreenDesc" type="Label" parent="VBoxContainer/ContentContainer/VideoContent/SectionPanel/MarginContainer/VBoxContainer/FullscreenRow/VBoxContainer"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.4, 0.4, 0.4, 1)
+theme_override_font_sizes/font_size = 12
+text = "Ejecutar el juego en modo pantalla completa"
+
+[node name="FullscreenCheck" type="CheckBox" parent="VBoxContainer/ContentContainer/VideoContent/SectionPanel/MarginContainer/VBoxContainer/FullscreenRow"]
+layout_mode = 2
+
+[node name="VsyncRow" type="HBoxContainer" parent="VBoxContainer/ContentContainer/VideoContent/SectionPanel/MarginContainer/VBoxContainer"]
+layout_mode = 2
+theme_override_constants/separation = 16
+
+[node name="VBoxContainer" type="VBoxContainer" parent="VBoxContainer/ContentContainer/VideoContent/SectionPanel/MarginContainer/VBoxContainer/VsyncRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="VsyncLabel" type="Label" parent="VBoxContainer/ContentContainer/VideoContent/SectionPanel/MarginContainer/VBoxContainer/VsyncRow/VBoxContainer"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 16
+text = "V-Sync"
+
+[node name="VsyncDesc" type="Label" parent="VBoxContainer/ContentContainer/VideoContent/SectionPanel/MarginContainer/VBoxContainer/VsyncRow/VBoxContainer"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.4, 0.4, 0.4, 1)
+theme_override_font_sizes/font_size = 12
+text = "Sincronización vertical para evitar tearing"
+
+[node name="VsyncCheck" type="CheckBox" parent="VBoxContainer/ContentContainer/VideoContent/SectionPanel/MarginContainer/VBoxContainer/VsyncRow"]
+layout_mode = 2
+button_pressed = true
+
+[node name="GameplayContent" type="VBoxContainer" parent="VBoxContainer/ContentContainer"]
+visible = false
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/separation = 16
+
+[node name="SectionPanel" type="Panel" parent="VBoxContainer/ContentContainer/GameplayContent"]
+layout_mode = 2
+size_flags_vertical = 3
+theme_type_variation = &"SectionPanel"
+
+[node name="MarginContainer" type="MarginContainer" parent="VBoxContainer/ContentContainer/GameplayContent/SectionPanel"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/margin_left = 24
+theme_override_constants/margin_top = 24
+theme_override_constants/margin_right = 24
+theme_override_constants/margin_bottom = 24
+
+[node name="VBoxContainer" type="VBoxContainer" parent="VBoxContainer/ContentContainer/GameplayContent/SectionPanel/MarginContainer"]
+layout_mode = 2
+theme_override_constants/separation = 20
+
+[node name="SectionTitle" type="Label" parent="VBoxContainer/ContentContainer/GameplayContent/SectionPanel/MarginContainer/VBoxContainer"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 20
+text = "Configuración de Juego"
+
+[node name="VibrationRow" type="HBoxContainer" parent="VBoxContainer/ContentContainer/GameplayContent/SectionPanel/MarginContainer/VBoxContainer"]
+layout_mode = 2
+theme_override_constants/separation = 16
+
+[node name="VBoxContainer" type="VBoxContainer" parent="VBoxContainer/ContentContainer/GameplayContent/SectionPanel/MarginContainer/VBoxContainer/VibrationRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="VibrationLabel" type="Label" parent="VBoxContainer/ContentContainer/GameplayContent/SectionPanel/MarginContainer/VBoxContainer/VibrationRow/VBoxContainer"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 16
+text = "Vibración del Control"
+
+[node name="VibrationDesc" type="Label" parent="VBoxContainer/ContentContainer/GameplayContent/SectionPanel/MarginContainer/VBoxContainer/VibrationRow/VBoxContainer"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.4, 0.4, 0.4, 1)
+theme_override_font_sizes/font_size = 12
+text = "Habilitar retroalimentación háptica"
+
+[node name="VibrationCheck" type="CheckBox" parent="VBoxContainer/ContentContainer/GameplayContent/SectionPanel/MarginContainer/VBoxContainer/VibrationRow"]
+layout_mode = 2
+button_pressed = true
+
+[node name="AutoAimRow" type="HBoxContainer" parent="VBoxContainer/ContentContainer/GameplayContent/SectionPanel/MarginContainer/VBoxContainer"]
+layout_mode = 2
+theme_override_constants/separation = 16
+
+[node name="VBoxContainer" type="VBoxContainer" parent="VBoxContainer/ContentContainer/GameplayContent/SectionPanel/MarginContainer/VBoxContainer/AutoAimRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="AutoAimLabel" type="Label" parent="VBoxContainer/ContentContainer/GameplayContent/SectionPanel/MarginContainer/VBoxContainer/AutoAimRow/VBoxContainer"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 16
+text = "Asistencia de Puntería"
+
+[node name="AutoAimDesc" type="Label" parent="VBoxContainer/ContentContainer/GameplayContent/SectionPanel/MarginContainer/VBoxContainer/AutoAimRow/VBoxContainer"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.4, 0.4, 0.4, 1)
+theme_override_font_sizes/font_size = 12
+text = "Ayuda ligera al apuntar a enemigos"
+
+[node name="AutoAimCheck" type="CheckBox" parent="VBoxContainer/ContentContainer/GameplayContent/SectionPanel/MarginContainer/VBoxContainer/AutoAimRow"]
+layout_mode = 2
+
+[node name="Separator1" type="HSeparator" parent="VBoxContainer/ContentContainer/GameplayContent/SectionPanel/MarginContainer/VBoxContainer"]
+layout_mode = 2
+
+[node name="SensitivityContainer" type="VBoxContainer" parent="VBoxContainer/ContentContainer/GameplayContent/SectionPanel/MarginContainer/VBoxContainer"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="SensitivityHeader" type="HBoxContainer" parent="VBoxContainer/ContentContainer/GameplayContent/SectionPanel/MarginContainer/VBoxContainer/SensitivityContainer"]
+layout_mode = 2
+
+[node name="Label" type="Label" parent="VBoxContainer/ContentContainer/GameplayContent/SectionPanel/MarginContainer/VBoxContainer/SensitivityContainer/SensitivityHeader"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 16
+text = "Sensibilidad"
+
+[node name="ValueLabel" type="Label" parent="VBoxContainer/ContentContainer/GameplayContent/SectionPanel/MarginContainer/VBoxContainer/SensitivityContainer/SensitivityHeader"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 14
+text = "50"
+horizontal_alignment = 2
+
+[node name="SensitivitySlider" type="HSlider" parent="VBoxContainer/ContentContainer/GameplayContent/SectionPanel/MarginContainer/VBoxContainer/SensitivityContainer"]
+layout_mode = 2
+value = 50.0
+tick_count = 5
+ticks_on_borders = true
+
+[node name="AccessibilityContent" type="VBoxContainer" parent="VBoxContainer/ContentContainer"]
+visible = false
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/separation = 16
+
+[node name="SectionPanel" type="Panel" parent="VBoxContainer/ContentContainer/AccessibilityContent"]
+layout_mode = 2
+size_flags_vertical = 3
+theme_type_variation = &"SectionPanel"
+
+[node name="MarginContainer" type="MarginContainer" parent="VBoxContainer/ContentContainer/AccessibilityContent/SectionPanel"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/margin_left = 24
+theme_override_constants/margin_top = 24
+theme_override_constants/margin_right = 24
+theme_override_constants/margin_bottom = 24
+
+[node name="VBoxContainer" type="VBoxContainer" parent="VBoxContainer/ContentContainer/AccessibilityContent/SectionPanel/MarginContainer"]
+layout_mode = 2
+theme_override_constants/separation = 20
+
+[node name="SectionTitle" type="Label" parent="VBoxContainer/ContentContainer/AccessibilityContent/SectionPanel/MarginContainer/VBoxContainer"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 20
+text = "Accesibilidad"
+
+[node name="LanguageRow" type="HBoxContainer" parent="VBoxContainer/ContentContainer/AccessibilityContent/SectionPanel/MarginContainer/VBoxContainer"]
+layout_mode = 2
+theme_override_constants/separation = 16
+
+[node name="LanguageLabel" type="Label" parent="VBoxContainer/ContentContainer/AccessibilityContent/SectionPanel/MarginContainer/VBoxContainer/LanguageRow"]
+custom_minimum_size = Vector2(200, 0)
+layout_mode = 2
+text = "Idioma"
+
+[node name="LanguageOption" type="OptionButton" parent="VBoxContainer/ContentContainer/AccessibilityContent/SectionPanel/MarginContainer/VBoxContainer/LanguageRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+selected = 0
+item_count = 4
+popup/item_0/text = "Español"
+popup/item_0/id = 0
+popup/item_1/text = "English"
+popup/item_1/id = 1
+popup/item_2/text = "Português"
+popup/item_2/id = 2
+popup/item_3/text = "Français"
+popup/item_3/id = 3
+
+[node name="Separator1" type="HSeparator" parent="VBoxContainer/ContentContainer/AccessibilityContent/SectionPanel/MarginContainer/VBoxContainer"]
+layout_mode = 2
+
+[node name="SubtitlesRow" type="HBoxContainer" parent="VBoxContainer/ContentContainer/AccessibilityContent/SectionPanel/MarginContainer/VBoxContainer"]
+layout_mode = 2
+theme_override_constants/separation = 16
+
+[node name="VBoxContainer" type="VBoxContainer" parent="VBoxContainer/ContentContainer/AccessibilityContent/SectionPanel/MarginContainer/VBoxContainer/SubtitlesRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="SubtitlesLabel" type="Label" parent="VBoxContainer/ContentContainer/AccessibilityContent/SectionPanel/MarginContainer/VBoxContainer/SubtitlesRow/VBoxContainer"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 16
+text = "Subtítulos"
+
+[node name="SubtitlesDesc" type="Label" parent="VBoxContainer/ContentContainer/AccessibilityContent/SectionPanel/MarginContainer/VBoxContainer/SubtitlesRow/VBoxContainer"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.4, 0.4, 0.4, 1)
+theme_override_font_sizes/font_size = 12
+text = "Mostrar subtítulos para diálogos y efectos"
+
+[node name="SubtitlesCheck" type="CheckBox" parent="VBoxContainer/ContentContainer/AccessibilityContent/SectionPanel/MarginContainer/VBoxContainer/SubtitlesRow"]
+layout_mode = 2
+button_pressed = true
+
+[node name="FooterContainer" type="HBoxContainer" parent="VBoxContainer"]
+layout_mode = 2
+theme_override_constants/separation = 12
+alignment = 2
+
+[node name="ResetButton" type="Button" parent="VBoxContainer/FooterContainer"]
+custom_minimum_size = Vector2(150, 50)
+layout_mode = 2
+text = "Restablecer"
+
+[node name="SaveButton" type="Button" parent="VBoxContainer/FooterContainer"]
+custom_minimum_size = Vector2(180, 50)
+layout_mode = 2
+theme_type_variation = &"AccentButton"
+text = "Guardar Cambios"
+
+[node name="BackButton" type="Button" parent="VBoxContainer/FooterContainer"]
+custom_minimum_size = Vector2(120, 50)
+layout_mode = 2
+text = "Volver"

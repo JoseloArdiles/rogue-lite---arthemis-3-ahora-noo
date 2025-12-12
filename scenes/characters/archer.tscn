@@ -1,48 +1,39 @@
-[gd_scene load_steps=36 format=3 uid="uid://byg7g2gff1155"]
+[gd_scene load_steps=35 format=3 uid="uid://byg7g2gff1155"]
 
 [ext_resource type="PackedScene" uid="uid://d30s0lr2nflaa" path="res://scenes/character.tscn" id="1_mak8i"]
 [ext_resource type="Script" uid="uid://bd5v7be24tvve" path="res://scripts/characters/archer.gd" id="2_c85qa"]
 [ext_resource type="Script" uid="uid://cmn31ejnjnbjx" path="res://scripts/finite_state_machine.gd" id="3_88c65"]
 [ext_resource type="Script" uid="uid://bquvwls55eemd" path="res://scripts/core/combat_stats.gd" id="3_agr2k"]
-[ext_resource type="Texture2D" uid="uid://bciidvg8vgxfn" path="res://assets/heroes/knight/knight_idle_spritesheet.png" id="4_6mylm"]
 [ext_resource type="Script" uid="uid://dtrxddolo1x41" path="res://scripts/effects/hit_effects_config.gd" id="4_8p4ry"]
 [ext_resource type="Texture2D" uid="uid://dltbh5llvpxpt" path="res://assets/effects (new)/enemy_afterdead_explosion_anim_spritesheet.png" id="5_vbhtm"]
-[ext_resource type="Texture2D" uid="uid://bfcymxdt0dkqt" path="res://assets/heroes/knight/knight_run_spritesheet.png" id="6_74jyu"]
+[ext_resource type="Texture2D" uid="uid://dcj3erhqjnsuq" path="res://assets/RANGO (LAPICERA)/IDLE/0.png" id="6_drwwx"]
+[ext_resource type="Texture2D" uid="uid://bpgnssk3xr073" path="res://assets/RANGO (LAPICERA)/IDLE/1.png" id="7_lanom"]
 [ext_resource type="Texture2D" uid="uid://3eayltim0vj4" path="res://assets/heroes/bown.png" id="7_vlvv2"]
+[ext_resource type="Texture2D" uid="uid://c0omdn1uwdv1p" path="res://assets/RANGO (LAPICERA)/IDLE/2.png" id="8_npdh0"]
+[ext_resource type="Texture2D" uid="uid://tg6qed83bjyn" path="res://assets/RANGO (LAPICERA)/IDLE/3.png" id="9_vudpm"]
+[ext_resource type="Texture2D" uid="uid://calam3kysbgf2" path="res://assets/RANGO (LAPICERA)/IDLE/4.png" id="10_wqp08"]
+[ext_resource type="Texture2D" uid="uid://bacxh3cm0enos" path="res://assets/RANGO (LAPICERA)/IDLE/5.png" id="11_4kp7v"]
+[ext_resource type="Texture2D" uid="uid://veqaw5ivdwfx" path="res://assets/RANGO (LAPICERA)/HIT.png" id="13_yjafc"]
+[ext_resource type="Texture2D" uid="uid://cbi3qwtycdo8b" path="res://assets/RANGO (LAPICERA)/walk/1.png" id="14_48ymm"]
+[ext_resource type="Texture2D" uid="uid://dsgnf0vdh031y" path="res://assets/RANGO (LAPICERA)/walk/2.png" id="15_dtkfi"]
+[ext_resource type="Texture2D" uid="uid://rs432230me7f" path="res://assets/RANGO (LAPICERA)/walk/3.png" id="16_iy8r6"]
+[ext_resource type="Texture2D" uid="uid://bo8mhjf8giwwm" path="res://assets/RANGO (LAPICERA)/walk/4.png" id="17_ywn7s"]
+[ext_resource type="Texture2D" uid="uid://byj1jnii6n5q7" path="res://assets/RANGO (LAPICERA)/walk/5.png" id="18_wes5j"]
+[ext_resource type="Texture2D" uid="uid://c3a78wjg6xvos" path="res://assets/RANGO (LAPICERA)/walk/6.png" id="19_ra5d6"]
 
 [sub_resource type="Resource" id="Resource_vmqvw"]
 script = ExtResource("3_agr2k")
-max_hp = 100
+max_hp = 140
+move_speed = 180
+acceleration = 50
 base_damage = 10
+knockback_force = 100
+attack_cooldown = 0.4
 metadata/_custom_type_script = "uid://bquvwls55eemd"
 
 [sub_resource type="Resource" id="Resource_x7hqs"]
 script = ExtResource("4_8p4ry")
 metadata/_custom_type_script = "uid://dtrxddolo1x41"
-
-[sub_resource type="AtlasTexture" id="AtlasTexture_qlg0r"]
-atlas = ExtResource("4_6mylm")
-region = Rect2(0, 0, 16, 16)
-
-[sub_resource type="AtlasTexture" id="AtlasTexture_tuyoq"]
-atlas = ExtResource("4_6mylm")
-region = Rect2(16, 0, 16, 16)
-
-[sub_resource type="AtlasTexture" id="AtlasTexture_fjrip"]
-atlas = ExtResource("4_6mylm")
-region = Rect2(32, 0, 16, 16)
-
-[sub_resource type="AtlasTexture" id="AtlasTexture_smehm"]
-atlas = ExtResource("4_6mylm")
-region = Rect2(48, 0, 16, 16)
-
-[sub_resource type="AtlasTexture" id="AtlasTexture_ur7pv"]
-atlas = ExtResource("4_6mylm")
-region = Rect2(64, 0, 16, 16)
-
-[sub_resource type="AtlasTexture" id="AtlasTexture_y4r1p"]
-atlas = ExtResource("4_6mylm")
-region = Rect2(80, 0, 16, 16)
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_qfm1y"]
 atlas = ExtResource("5_vbhtm")
@@ -60,50 +51,26 @@ region = Rect2(32, 0, 16, 16)
 atlas = ExtResource("5_vbhtm")
 region = Rect2(48, 0, 16, 16)
 
-[sub_resource type="AtlasTexture" id="AtlasTexture_d2wvv"]
-atlas = ExtResource("6_74jyu")
-region = Rect2(0, 0, 16, 16)
-
-[sub_resource type="AtlasTexture" id="AtlasTexture_3v2ag"]
-atlas = ExtResource("6_74jyu")
-region = Rect2(16, 0, 16, 16)
-
-[sub_resource type="AtlasTexture" id="AtlasTexture_jej6c"]
-atlas = ExtResource("6_74jyu")
-region = Rect2(32, 0, 16, 16)
-
-[sub_resource type="AtlasTexture" id="AtlasTexture_f1ej7"]
-atlas = ExtResource("6_74jyu")
-region = Rect2(48, 0, 16, 16)
-
-[sub_resource type="AtlasTexture" id="AtlasTexture_oprun"]
-atlas = ExtResource("6_74jyu")
-region = Rect2(64, 0, 16, 16)
-
-[sub_resource type="AtlasTexture" id="AtlasTexture_a8ls1"]
-atlas = ExtResource("6_74jyu")
-region = Rect2(80, 0, 16, 16)
-
 [sub_resource type="SpriteFrames" id="SpriteFrames_qfm1y"]
 animations = [{
 "frames": [{
 "duration": 1.0,
-"texture": SubResource("AtlasTexture_qlg0r")
+"texture": ExtResource("6_drwwx")
 }, {
 "duration": 1.0,
-"texture": SubResource("AtlasTexture_tuyoq")
+"texture": ExtResource("7_lanom")
 }, {
 "duration": 1.0,
-"texture": SubResource("AtlasTexture_fjrip")
+"texture": ExtResource("8_npdh0")
 }, {
 "duration": 1.0,
-"texture": SubResource("AtlasTexture_smehm")
+"texture": ExtResource("9_vudpm")
 }, {
 "duration": 1.0,
-"texture": SubResource("AtlasTexture_ur7pv")
+"texture": ExtResource("10_wqp08")
 }, {
 "duration": 1.0,
-"texture": SubResource("AtlasTexture_y4r1p")
+"texture": ExtResource("11_4kp7v")
 }],
 "loop": true,
 "name": &"Idle",
@@ -128,22 +95,30 @@ animations = [{
 }, {
 "frames": [{
 "duration": 1.0,
-"texture": SubResource("AtlasTexture_d2wvv")
+"texture": ExtResource("13_yjafc")
+}],
+"loop": true,
+"name": &"hurt",
+"speed": 5.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("14_48ymm")
 }, {
 "duration": 1.0,
-"texture": SubResource("AtlasTexture_3v2ag")
+"texture": ExtResource("15_dtkfi")
 }, {
 "duration": 1.0,
-"texture": SubResource("AtlasTexture_jej6c")
+"texture": ExtResource("16_iy8r6")
 }, {
 "duration": 1.0,
-"texture": SubResource("AtlasTexture_f1ej7")
+"texture": ExtResource("17_ywn7s")
 }, {
 "duration": 1.0,
-"texture": SubResource("AtlasTexture_oprun")
+"texture": ExtResource("18_wes5j")
 }, {
 "duration": 1.0,
-"texture": SubResource("AtlasTexture_a8ls1")
+"texture": ExtResource("19_ra5d6")
 }],
 "loop": true,
 "name": &"move",
@@ -151,8 +126,8 @@ animations = [{
 }]
 
 [sub_resource type="CapsuleShape2D" id="CapsuleShape2D_qlg0r"]
-radius = 5.0
-height = 16.0
+radius = 33.0
+height = 112.0
 
 [sub_resource type="Animation" id="Animation_fulsm"]
 resource_name = "Idle"
@@ -288,31 +263,31 @@ tracks/0/keys = {
 "times": PackedFloat32Array(0),
 "transitions": PackedFloat32Array(1),
 "update": 1,
-"values": [&"Idle"]
+"values": [&"hurt"]
 }
 tracks/1/type = "value"
 tracks/1/imported = false
 tracks/1/enabled = true
-tracks/1/path = NodePath("AnimatedSprite2D:frame")
+tracks/1/path = NodePath("AnimatedSprite2D:visible")
 tracks/1/interp = 1
 tracks/1/loop_wrap = true
 tracks/1/keys = {
-"times": PackedFloat32Array(0),
-"transitions": PackedFloat32Array(1),
-"update": 1,
-"values": [5]
-}
-tracks/2/type = "value"
-tracks/2/imported = false
-tracks/2/enabled = true
-tracks/2/path = NodePath("AnimatedSprite2D:visible")
-tracks/2/interp = 1
-tracks/2/loop_wrap = true
-tracks/2/keys = {
 "times": PackedFloat32Array(0, 0.049927693, 0.15042317, 0.25283894, 0.35397452, 0.473673, 0.6),
 "transitions": PackedFloat32Array(1, 1, 1, 1, 1, 1, 1),
 "update": 1,
 "values": [true, false, true, false, true, false, true]
+}
+tracks/2/type = "value"
+tracks/2/imported = false
+tracks/2/enabled = true
+tracks/2/path = NodePath("AnimatedSprite2D:frame")
+tracks/2/interp = 1
+tracks/2/loop_wrap = true
+tracks/2/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 1,
+"values": [0]
 }
 
 [sub_resource type="Animation" id="Animation_60mlk"]
@@ -354,6 +329,7 @@ _data = {
 }
 
 [node name="archer" groups=["playable_character"] instance=ExtResource("1_mak8i")]
+position = Vector2(240, 159)
 collision_layer = 2
 collision_mask = 13
 script = ExtResource("2_c85qa")
@@ -362,6 +338,14 @@ arrow_lifetime = 3.0
 auto_attack_enabled = true
 auto_attack_range = 350.0
 force_auto_attack = false
+triple_enabled = true
+triple_hits_required = 3
+triple_accumulate = false
+triple_arrow_count = 3
+triple_spread_angle = 15.0
+triple_indicator_type = 2
+triple_indicator_anchor = 0
+triple_indicator_offset = Vector2(40, -60)
 player_color = Color(1, 1, 1, 1)
 combat_stats = SubResource("Resource_vmqvw")
 hit_effects = SubResource("Resource_x7hqs")
@@ -373,11 +357,12 @@ script = ExtResource("3_88c65")
 texture_filter = 1
 texture_repeat = 1
 position = Vector2(-7, 7)
+scale = Vector2(0.06, 0.06)
 sprite_frames = SubResource("SpriteFrames_qfm1y")
 animation = &"Idle"
 
 [node name="CollisionShape2D" parent="." index="2"]
-visible = false
+position = Vector2(-6, 7)
 shape = SubResource("CapsuleShape2D_qlg0r")
 
 [node name="AnimationPlayer" parent="." index="3"]
@@ -386,6 +371,7 @@ libraries = {
 }
 
 [node name="bow" type="Node2D" parent="." index="4"]
+visible = false
 
 [node name="Sprite2D" type="Sprite2D" parent="bow" index="0" groups=["playable_character"]]
 texture_filter = 1
@@ -396,4 +382,3 @@ texture = ExtResource("7_vlvv2")
 position = Vector2(-2, 5)
 
 [node name="Camera2D" type="Camera2D" parent="." index="5"]
-zoom = Vector2(2, 2)

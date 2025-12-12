@@ -1,50 +1,48 @@
-[gd_scene load_steps=42 format=3 uid="uid://001q4k2nr0hn"]
+[gd_scene load_steps=48 format=3 uid="uid://001q4k2nr0hn"]
 
 [ext_resource type="PackedScene" uid="uid://d30s0lr2nflaa" path="res://scenes/character.tscn" id="1_14u3r"]
 [ext_resource type="Script" uid="uid://d3vtggrkgcgea" path="res://scripts/characters/knight.gd" id="2_3cm67"]
-[ext_resource type="Script" uid="uid://bquvwls55eemd" path="res://scripts/core/combat_stats.gd" id="3_jg4sg"]
+[ext_resource type="Script" uid="uid://bquvwls55eemd" path="res://scripts/core/combat_stats.gd" id="3_t4aln"]
 [ext_resource type="Script" uid="uid://cmn31ejnjnbjx" path="res://scripts/finite_state_machine.gd" id="3_w8y5l"]
-[ext_resource type="Texture2D" uid="uid://bciidvg8vgxfn" path="res://assets/heroes/knight/knight_idle_spritesheet.png" id="4_nw3uw"]
-[ext_resource type="Script" uid="uid://dtrxddolo1x41" path="res://scripts/effects/hit_effects_config.gd" id="4_t4aln"]
+[ext_resource type="Script" uid="uid://dtrxddolo1x41" path="res://scripts/effects/hit_effects_config.gd" id="4_ysy3t"]
 [ext_resource type="Texture2D" uid="uid://dltbh5llvpxpt" path="res://assets/effects (new)/enemy_afterdead_explosion_anim_spritesheet.png" id="5_4ok4f"]
-[ext_resource type="Texture2D" uid="uid://bfcymxdt0dkqt" path="res://assets/heroes/knight/knight_run_spritesheet.png" id="6_c7bgd"]
-[ext_resource type="Texture2D" uid="uid://dvdq2sksk87un" path="res://assets/heroes/knight/weapon_sword_1.png" id="7_oi1vv"]
+[ext_resource type="Texture2D" uid="uid://df20ylfbvwe14" path="res://assets/DPS MELEE (SELLADOR)/IDLE/0.png" id="6_owq3y"]
+[ext_resource type="Texture2D" uid="uid://casy6gcb7lncl" path="res://assets/DPS MELEE (SELLADOR)/IDLE/1.png" id="7_xnwjt"]
 [ext_resource type="Script" uid="uid://0a2e3tfuwx8w" path="res://scripts/combat/hitbox.gd" id="8_06ia3"]
+[ext_resource type="Texture2D" uid="uid://bxqdrl0hcxvpy" path="res://assets/DPS MELEE (SELLADOR)/IDLE/2.png" id="8_ipd14"]
 [ext_resource type="Texture2D" uid="uid://3cbauqiak0sq" path="res://assets/effects (new)/slash_effect_anim_spritesheet.png" id="9_8a0iq"]
+[ext_resource type="Texture2D" uid="uid://bdqjfv1bbp2fv" path="res://assets/DPS MELEE (SELLADOR)/IDLE/3.png" id="9_hvgq3"]
+[ext_resource type="Texture2D" uid="uid://d4mwtrmhrrbg0" path="res://assets/DPS MELEE (SELLADOR)/IDLE/4.png" id="10_dos2u"]
+[ext_resource type="Texture2D" uid="uid://diemys3cpswx2" path="res://assets/DPS MELEE (SELLADOR)/IDLE/5.png" id="11_xrrkj"]
+[ext_resource type="Texture2D" uid="uid://xkkv0bthyg87" path="res://assets/DPS MELEE (SELLADOR)/HIT.png" id="13_efbjb"]
+[ext_resource type="Texture2D" uid="uid://bq2dkv2qomg4l" path="res://assets/DPS MELEE (SELLADOR)/Walk/1.png" id="14_ee0wj"]
+[ext_resource type="Texture2D" uid="uid://bm8yj61qx5dgv" path="res://assets/DPS MELEE (SELLADOR)/Walk/2.png" id="15_egq6g"]
+[ext_resource type="Texture2D" uid="uid://q13xvlh225ae" path="res://assets/DPS MELEE (SELLADOR)/Walk/3.png" id="16_8mj0b"]
+[ext_resource type="Texture2D" uid="uid://d280ixpx3xto2" path="res://assets/DPS MELEE (SELLADOR)/Walk/4.png" id="17_cwcln"]
+[ext_resource type="Texture2D" uid="uid://bibyb5wcbql0o" path="res://assets/DPS MELEE (SELLADOR)/Walk/5.png" id="18_8nav7"]
+[ext_resource type="Texture2D" uid="uid://cg8wyy4tjxwt5" path="res://assets/DPS MELEE (SELLADOR)/Walk/6.png" id="19_28url"]
+[ext_resource type="Texture2D" uid="uid://bobo82n2i5p15" path="res://assets/DPS MELEE (SELLADOR)/ATTACK/0.png" id="20_8y5yt"]
+[ext_resource type="Texture2D" uid="uid://blb1li6n3ypfu" path="res://assets/DPS MELEE (SELLADOR)/ATTACK/1.png" id="21_54tyt"]
+[ext_resource type="Texture2D" uid="uid://civiwttwqkryg" path="res://assets/DPS MELEE (SELLADOR)/ATTACK/2.png" id="22_gfg55"]
+[ext_resource type="Texture2D" uid="uid://dkxseqf2yxy26" path="res://assets/DPS MELEE (SELLADOR)/ATTACK/3.png" id="23_ds524"]
+[ext_resource type="Texture2D" uid="uid://y7lb7yntluwu" path="res://assets/DPS MELEE (SELLADOR)/ATTACK/4.png" id="24_85dsd"]
+[ext_resource type="Texture2D" uid="uid://b1y8fo5m7jf3a" path="res://assets/DPS MELEE (SELLADOR)/ATTACK/5.png" id="25_re752"]
+[ext_resource type="Texture2D" uid="uid://b1xictu07311i" path="res://assets/DPS MELEE (SELLADOR)/SELLO.png" id="26_efbjb"]
 
-[sub_resource type="Resource" id="Resource_ysy3t"]
-script = ExtResource("3_jg4sg")
-max_hp = 20
+[sub_resource type="Resource" id="Resource_6rmq0"]
+script = ExtResource("3_t4aln")
+max_hp = 150
+move_speed = 300
+acceleration = 50
 base_damage = 10
 metadata/_custom_type_script = "uid://bquvwls55eemd"
 
-[sub_resource type="Resource" id="Resource_6rmq0"]
-script = ExtResource("4_t4aln")
+[sub_resource type="Resource" id="Resource_vms05"]
+script = ExtResource("4_ysy3t")
+filter_show_other_attacks = false
+filter_show_other_damage = false
+filter_shake_my_attacks = true
 metadata/_custom_type_script = "uid://dtrxddolo1x41"
-
-[sub_resource type="AtlasTexture" id="AtlasTexture_qlg0r"]
-atlas = ExtResource("4_nw3uw")
-region = Rect2(0, 0, 16, 16)
-
-[sub_resource type="AtlasTexture" id="AtlasTexture_tuyoq"]
-atlas = ExtResource("4_nw3uw")
-region = Rect2(16, 0, 16, 16)
-
-[sub_resource type="AtlasTexture" id="AtlasTexture_fjrip"]
-atlas = ExtResource("4_nw3uw")
-region = Rect2(32, 0, 16, 16)
-
-[sub_resource type="AtlasTexture" id="AtlasTexture_smehm"]
-atlas = ExtResource("4_nw3uw")
-region = Rect2(48, 0, 16, 16)
-
-[sub_resource type="AtlasTexture" id="AtlasTexture_ur7pv"]
-atlas = ExtResource("4_nw3uw")
-region = Rect2(64, 0, 16, 16)
-
-[sub_resource type="AtlasTexture" id="AtlasTexture_y4r1p"]
-atlas = ExtResource("4_nw3uw")
-region = Rect2(80, 0, 16, 16)
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_qfm1y"]
 atlas = ExtResource("5_4ok4f")
@@ -62,53 +60,52 @@ region = Rect2(32, 0, 16, 16)
 atlas = ExtResource("5_4ok4f")
 region = Rect2(48, 0, 16, 16)
 
-[sub_resource type="AtlasTexture" id="AtlasTexture_d2wvv"]
-atlas = ExtResource("6_c7bgd")
-region = Rect2(0, 0, 16, 16)
-
-[sub_resource type="AtlasTexture" id="AtlasTexture_3v2ag"]
-atlas = ExtResource("6_c7bgd")
-region = Rect2(16, 0, 16, 16)
-
-[sub_resource type="AtlasTexture" id="AtlasTexture_jej6c"]
-atlas = ExtResource("6_c7bgd")
-region = Rect2(32, 0, 16, 16)
-
-[sub_resource type="AtlasTexture" id="AtlasTexture_f1ej7"]
-atlas = ExtResource("6_c7bgd")
-region = Rect2(48, 0, 16, 16)
-
-[sub_resource type="AtlasTexture" id="AtlasTexture_oprun"]
-atlas = ExtResource("6_c7bgd")
-region = Rect2(64, 0, 16, 16)
-
-[sub_resource type="AtlasTexture" id="AtlasTexture_a8ls1"]
-atlas = ExtResource("6_c7bgd")
-region = Rect2(80, 0, 16, 16)
-
 [sub_resource type="SpriteFrames" id="SpriteFrames_qfm1y"]
 animations = [{
 "frames": [{
 "duration": 1.0,
-"texture": SubResource("AtlasTexture_qlg0r")
+"texture": ExtResource("6_owq3y")
 }, {
 "duration": 1.0,
-"texture": SubResource("AtlasTexture_tuyoq")
+"texture": ExtResource("7_xnwjt")
 }, {
 "duration": 1.0,
-"texture": SubResource("AtlasTexture_fjrip")
+"texture": ExtResource("8_ipd14")
 }, {
 "duration": 1.0,
-"texture": SubResource("AtlasTexture_smehm")
+"texture": ExtResource("9_hvgq3")
 }, {
 "duration": 1.0,
-"texture": SubResource("AtlasTexture_ur7pv")
+"texture": ExtResource("10_dos2u")
 }, {
 "duration": 1.0,
-"texture": SubResource("AtlasTexture_y4r1p")
+"texture": ExtResource("11_xrrkj")
 }],
 "loop": true,
 "name": &"Idle",
+"speed": 5.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("20_8y5yt")
+}, {
+"duration": 1.0,
+"texture": ExtResource("21_54tyt")
+}, {
+"duration": 1.0,
+"texture": ExtResource("22_gfg55")
+}, {
+"duration": 1.0,
+"texture": ExtResource("23_ds524")
+}, {
+"duration": 1.0,
+"texture": ExtResource("24_85dsd")
+}, {
+"duration": 1.0,
+"texture": ExtResource("25_re752")
+}],
+"loop": false,
+"name": &"attack",
 "speed": 5.0
 }, {
 "frames": [{
@@ -130,22 +127,30 @@ animations = [{
 }, {
 "frames": [{
 "duration": 1.0,
-"texture": SubResource("AtlasTexture_d2wvv")
+"texture": ExtResource("13_efbjb")
+}],
+"loop": true,
+"name": &"hurt",
+"speed": 5.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("14_ee0wj")
 }, {
 "duration": 1.0,
-"texture": SubResource("AtlasTexture_3v2ag")
+"texture": ExtResource("15_egq6g")
 }, {
 "duration": 1.0,
-"texture": SubResource("AtlasTexture_jej6c")
+"texture": ExtResource("16_8mj0b")
 }, {
 "duration": 1.0,
-"texture": SubResource("AtlasTexture_f1ej7")
+"texture": ExtResource("17_cwcln")
 }, {
 "duration": 1.0,
-"texture": SubResource("AtlasTexture_oprun")
+"texture": ExtResource("18_8nav7")
 }, {
 "duration": 1.0,
-"texture": SubResource("AtlasTexture_a8ls1")
+"texture": ExtResource("19_28url")
 }],
 "loop": true,
 "name": &"move",
@@ -153,11 +158,11 @@ animations = [{
 }]
 
 [sub_resource type="CapsuleShape2D" id="CapsuleShape2D_qlg0r"]
-radius = 5.0
-height = 16.0
+radius = 57.0
+height = 114.0
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_ur7pv"]
-size = Vector2(15, 4)
+size = Vector2(1224.0286, 897.87354)
 
 [sub_resource type="Animation" id="Animation_fjrip"]
 length = 0.001
@@ -239,7 +244,7 @@ tracks/0/keys = {
 }
 tracks/1/type = "value"
 tracks/1/imported = false
-tracks/1/enabled = true
+tracks/1/enabled = false
 tracks/1/path = NodePath("Sprite2D:rotation")
 tracks/1/interp = 1
 tracks/1/loop_wrap = true
@@ -360,6 +365,34 @@ tracks/2/keys = {
 "values": [true]
 }
 
+[sub_resource type="Animation" id="Animation_efbjb"]
+resource_name = "attack"
+length = 0.6
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath("AnimatedSprite2D:animation")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 1,
+"values": [&"attack"]
+}
+tracks/1/type = "value"
+tracks/1/imported = false
+tracks/1/enabled = true
+tracks/1/path = NodePath("AnimatedSprite2D:frame")
+tracks/1/interp = 1
+tracks/1/loop_wrap = true
+tracks/1/keys = {
+"times": PackedFloat32Array(0, 0.06666666, 0.16666667),
+"transitions": PackedFloat32Array(1, 1, 1),
+"update": 1,
+"values": [2, 3, 4]
+}
+
 [sub_resource type="Animation" id="Animation_a38lo"]
 resource_name = "dead"
 tracks/0/type = "value"
@@ -426,31 +459,31 @@ tracks/0/keys = {
 "times": PackedFloat32Array(0),
 "transitions": PackedFloat32Array(1),
 "update": 1,
-"values": [&"Idle"]
+"values": [&"hurt"]
 }
 tracks/1/type = "value"
 tracks/1/imported = false
 tracks/1/enabled = true
-tracks/1/path = NodePath("AnimatedSprite2D:frame")
+tracks/1/path = NodePath("AnimatedSprite2D:visible")
 tracks/1/interp = 1
 tracks/1/loop_wrap = true
 tracks/1/keys = {
-"times": PackedFloat32Array(0),
-"transitions": PackedFloat32Array(1),
-"update": 1,
-"values": [5]
-}
-tracks/2/type = "value"
-tracks/2/imported = false
-tracks/2/enabled = true
-tracks/2/path = NodePath("AnimatedSprite2D:visible")
-tracks/2/interp = 1
-tracks/2/loop_wrap = true
-tracks/2/keys = {
 "times": PackedFloat32Array(0, 0.049927693, 0.15042317, 0.25283894, 0.35397452, 0.473673, 0.6),
 "transitions": PackedFloat32Array(1, 1, 1, 1, 1, 1, 1),
 "update": 1,
 "values": [true, false, true, false, true, false, true]
+}
+tracks/2/type = "value"
+tracks/2/imported = false
+tracks/2/enabled = true
+tracks/2/path = NodePath("AnimatedSprite2D:frame")
+tracks/2/interp = 1
+tracks/2/loop_wrap = true
+tracks/2/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 1,
+"values": [0]
 }
 
 [sub_resource type="Animation" id="Animation_60mlk"]
@@ -486,21 +519,33 @@ tracks/1/keys = {
 _data = {
 &"Idle": SubResource("Animation_fulsm"),
 &"RESET": SubResource("Animation_4r5pv"),
+&"attack": SubResource("Animation_efbjb"),
 &"dead": SubResource("Animation_a38lo"),
 &"hurt": SubResource("Animation_i4ail"),
 &"move": SubResource("Animation_60mlk")
 }
 
 [node name="knight" groups=["Player", "playable_character"] instance=ExtResource("1_14u3r")]
+position = Vector2(299, 201)
 collision_layer = 2
 collision_mask = 13
 script = ExtResource("2_3cm67")
 auto_attack_enabled = true
 auto_attack_range = 150.0
 force_auto_attack = false
+power_enabled = true
+power_hits_required = 3
+power_accumulate = false
+power_damage_multiplier = 2.0
+power_area_multiplier = 4.0
+power_show_preview = true
+power_preview_color = Color(0.30175605, 0.3605698, 0.9605219, 1)
+power_indicator_type = 2
+power_indicator_anchor = 0
+power_indicator_offset = Vector2(70, -90)
 player_color = Color(1, 1, 1, 1)
-combat_stats = SubResource("Resource_ysy3t")
-hit_effects = SubResource("Resource_6rmq0")
+combat_stats = SubResource("Resource_6rmq0")
+hit_effects = SubResource("Resource_vms05")
 
 [node name="FiniteStateMachine" parent="." index="0"]
 script = ExtResource("3_w8y5l")
@@ -508,11 +553,13 @@ script = ExtResource("3_w8y5l")
 [node name="AnimatedSprite2D" parent="." index="1"]
 texture_filter = 1
 texture_repeat = 1
+scale = Vector2(0.06, 0.06)
 sprite_frames = SubResource("SpriteFrames_qfm1y")
 animation = &"Idle"
 
 [node name="CollisionShape2D" parent="." index="2"]
 visible = false
+position = Vector2(1, 1)
 shape = SubResource("CapsuleShape2D_qlg0r")
 
 [node name="sword" type="Node2D" parent="." index="3"]
@@ -522,28 +569,32 @@ rotation = -1.5707964
 
 [node name="Sprite2D" type="Sprite2D" parent="sword/Node2D" index="0"]
 texture_filter = 1
-position = Vector2(7, 3)
+position = Vector2(18, -31.000008)
 rotation = -0.7853982
-texture = ExtResource("7_oi1vv")
+scale = Vector2(0.068136156, 0.056)
+texture = ExtResource("26_efbjb")
 offset = Vector2(5, -4)
 
 [node name="Hitbox" type="Area2D" parent="sword/Node2D/Sprite2D" index="0"]
 position = Vector2(-2.8284268, -7.071068)
 rotation = 2.3561945
+scale = Vector2(0.99999994, 0.99999994)
 collision_layer = 2
 collision_mask = 4
 script = ExtResource("8_06ia3")
 metadata/_custom_type_script = "uid://0a2e3tfuwx8w"
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="sword/Node2D/Sprite2D/Hitbox" index="0"]
-visible = false
-position = Vector2(-3.5, -8)
+position = Vector2(29.970215, -29.174316)
+rotation = 0.59215
+scale = Vector2(0.9999998, 0.99999976)
 shape = SubResource("RectangleShape2D_ur7pv")
 disabled = true
 
 [node name="SlashSprite2D" type="Sprite2D" parent="sword" index="1"]
 texture_filter = 1
-position = Vector2(18, 0)
+position = Vector2(74.375, 0.5)
+scale = Vector2(4.953124, 6.3125014)
 texture = ExtResource("9_8a0iq")
 hframes = 3
 
@@ -559,4 +610,3 @@ libraries = {
 }
 
 [node name="Camera2D" type="Camera2D" parent="." index="5"]
-zoom = Vector2(2, 2)

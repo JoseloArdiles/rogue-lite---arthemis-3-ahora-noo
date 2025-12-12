@@ -1,0 +1,9 @@
+[gd_resource type="Resource" script_class="BossTelegraphConfig" load_steps=2 format=3 uid="uid://fww3rij5pkmc"]
+
+[ext_resource type="Script" uid="uid://cef0fg7ej64ge" path="res://scripts/boss/boss_telegraph_config.gd" id="1_hldvg"]
+
+[resource]
+script = ExtResource("1_hldvg")
+projectile_line_width = 5.0
+document_storm_telegraph_duration = 1.5
+metadata/_custom_type_script = "uid://cef0fg7ej64ge"

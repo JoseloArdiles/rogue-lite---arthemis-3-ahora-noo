@@ -1,6 +1,15 @@
-[gd_scene load_steps=2 format=3 uid="uid://2kpy5je2uumj"]
+[gd_scene load_steps=4 format=3 uid="uid://2kpy5je2uumj"]
 
 [ext_resource type="Script" uid="uid://ersnix87q6p8" path="res://scripts/ui/menus/party_composition.gd" id="1_gli4i"]
+[ext_resource type="Theme" uid="uid://burcualre8q8" path="res://themes/corporate_theme.tres" id="2_theme"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_wood"]
+bg_color = Color(0.545, 0.353, 0.169, 1)
+border_width_left = 4
+border_width_top = 4
+border_width_right = 4
+border_width_bottom = 4
+border_color = Color(0.396, 0.251, 0.118, 1)
 
 [node name="PartyComposition" type="Control"]
 layout_mode = 3
@@ -9,82 +18,318 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
+theme = ExtResource("2_theme")
 script = ExtResource("1_gli4i")
 
-[node name="ColorRect" type="ColorRect" parent="."]
+[node name="Background" type="Panel" parent="."]
+z_index = -2
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
-color = Color(0, 0, 0, 0.83137256)
+theme_override_styles/panel = SubResource("StyleBoxFlat_wood")
 
-[node name="MenuContainer" type="VBoxContainer" parent="."]
+[node name="WoodTexture" type="ColorRect" parent="Background"]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
+color = Color(0.545, 0.353, 0.169, 0.2)
 
-[node name="TitleLabel" type="Label" parent="MenuContainer"]
+[node name="DecorationLayer" type="Control" parent="."]
+z_index = -1
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="Decoration1" type="ColorRect" parent="DecorationLayer"]
+layout_mode = 0
+offset_left = 60.0
+offset_top = 120.0
+offset_right = 188.0
+offset_bottom = 248.0
+rotation = 0.0872665
+color = Color(0.89, 0.75, 0.25, 0.12)
+
+[node name="Decoration2" type="ColorRect" parent="DecorationLayer"]
+layout_mode = 1
+anchors_preset = 3
+anchor_left = 1.0
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -156.0
+offset_top = -184.0
+offset_right = -60.0
+offset_bottom = -88.0
+grow_horizontal = 0
+grow_vertical = 0
+rotation = -0.0872665
+color = Color(0.118, 0.227, 0.373, 0.08)
+
+[node name="Header" type="PanelContainer" parent="."]
+layout_mode = 1
+anchors_preset = 10
+anchor_right = 1.0
+offset_bottom = 100.0
+grow_horizontal = 2
+
+[node name="HeaderBG" type="ColorRect" parent="Header"]
 layout_mode = 2
-text = "Select ia company"
+color = Color(0.95, 0.93, 0.9, 0.98)
+
+[node name="MarginContainer" type="MarginContainer" parent="Header"]
+layout_mode = 2
+theme_override_constants/margin_left = 32
+theme_override_constants/margin_top = 24
+theme_override_constants/margin_right = 32
+theme_override_constants/margin_bottom = 24
+
+[node name="HeaderRow" type="HBoxContainer" parent="Header/MarginContainer"]
+layout_mode = 2
+theme_override_constants/separation = 24
+alignment = 1
+
+[node name="BackButton" type="Button" parent="Header/MarginContainer/HeaderRow"]
+custom_minimum_size = Vector2(120, 50)
+layout_mode = 2
+size_flags_horizontal = 0
+theme_override_font_sizes/font_size = 16
+text = "← Volver"
+
+[node name="TitleContainer" type="VBoxContainer" parent="Header/MarginContainer/HeaderRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 4
+
+[node name="TitleLabel" type="Label" parent="Header/MarginContainer/HeaderRow/TitleContainer"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.118, 0.227, 0.373, 1)
+theme_override_font_sizes/font_size = 26
+text = "ASIGNACIÓN DE PERSONAL IA"
 horizontal_alignment = 1
 
-[node name="PlayerCharacterContainer" type="VBoxContainer" parent="MenuContainer"]
-custom_minimum_size = Vector2(0, 60)
+[node name="SubtitleLabel" type="Label" parent="Header/MarginContainer/HeaderRow/TitleContainer"]
 layout_mode = 2
-
-[node name="PlayerCharLabel" type="Label" parent="MenuContainer/PlayerCharacterContainer"]
-layout_mode = 2
+theme_override_colors/font_color = Color(0.5, 0.5, 0.5, 1)
+theme_override_font_sizes/font_size = 12
+text = "Departamento de Automatización"
 horizontal_alignment = 1
 
-[node name="SlotsLabel" type="Label" parent="MenuContainer"]
+[node name="Spacer" type="Control" parent="Header/MarginContainer/HeaderRow"]
+custom_minimum_size = Vector2(120, 0)
 layout_mode = 2
-horizontal_alignment = 1
 
-[node name="AddAIContainer" type="HBoxContainer" parent="MenuContainer"]
+[node name="MainContainer" type="MarginContainer" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_top = 100.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/margin_left = 32
+theme_override_constants/margin_top = 24
+theme_override_constants/margin_right = 32
+theme_override_constants/margin_bottom = 24
+
+[node name="ContentSplit" type="HBoxContainer" parent="MainContainer"]
+layout_mode = 2
+theme_override_constants/separation = 24
+
+[node name="CompanionsPanel" type="PanelContainer" parent="MainContainer/ContentSplit"]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_stretch_ratio = 2.0
+
+[node name="PanelBG" type="ColorRect" parent="MainContainer/ContentSplit/CompanionsPanel"]
+layout_mode = 2
+color = Color(1, 1, 1, 0.95)
+
+[node name="MarginContainer" type="MarginContainer" parent="MainContainer/ContentSplit/CompanionsPanel"]
+layout_mode = 2
+theme_override_constants/margin_left = 20
+theme_override_constants/margin_top = 20
+theme_override_constants/margin_right = 20
+theme_override_constants/margin_bottom = 20
+
+[node name="VBoxContainer" type="VBoxContainer" parent="MainContainer/ContentSplit/CompanionsPanel/MarginContainer"]
+layout_mode = 2
+theme_override_constants/separation = 16
+
+[node name="HeaderRow" type="HBoxContainer" parent="MainContainer/ContentSplit/CompanionsPanel/MarginContainer/VBoxContainer"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="Icon" type="Label" parent="MainContainer/ContentSplit/CompanionsPanel/MarginContainer/VBoxContainer/HeaderRow"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.118, 0.227, 0.373, 1)
+theme_override_font_sizes/font_size = 20
+
+[node name="Title" type="Label" parent="MainContainer/ContentSplit/CompanionsPanel/MarginContainer/VBoxContainer/HeaderRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(0.118, 0.227, 0.373, 1)
+theme_override_font_sizes/font_size = 16
+text = "Unidades IA Disponibles"
+
+[node name="CountLabel" type="Label" parent="MainContainer/ContentSplit/CompanionsPanel/MarginContainer/VBoxContainer/HeaderRow"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.5, 0.5, 0.5, 1)
+theme_override_font_sizes/font_size = 11
+text = "0/2 seleccionados"
+
+[node name="Separator" type="HSeparator" parent="MainContainer/ContentSplit/CompanionsPanel/MarginContainer/VBoxContainer"]
+layout_mode = 2
+
+[node name="ScrollContainer" type="ScrollContainer" parent="MainContainer/ContentSplit/CompanionsPanel/MarginContainer/VBoxContainer"]
+layout_mode = 2
+size_flags_vertical = 3
+horizontal_scroll_mode = 0
+
+[node name="CompanionsGrid" type="GridContainer" parent="MainContainer/ContentSplit/CompanionsPanel/MarginContainer/VBoxContainer/ScrollContainer"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/h_separation = 16
+theme_override_constants/v_separation = 16
+columns = 2
+
+[node name="TeamPanel" type="PanelContainer" parent="MainContainer/ContentSplit"]
+custom_minimum_size = Vector2(380, 0)
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="PanelBG" type="ColorRect" parent="MainContainer/ContentSplit/TeamPanel"]
+layout_mode = 2
+color = Color(1, 1, 1, 0.95)
+
+[node name="MarginContainer" type="MarginContainer" parent="MainContainer/ContentSplit/TeamPanel"]
+layout_mode = 2
+theme_override_constants/margin_left = 20
+theme_override_constants/margin_top = 20
+theme_override_constants/margin_right = 20
+theme_override_constants/margin_bottom = 20
+
+[node name="VBoxContainer" type="VBoxContainer" parent="MainContainer/ContentSplit/TeamPanel/MarginContainer"]
+layout_mode = 2
+theme_override_constants/separation = 16
+
+[node name="HeaderRow" type="HBoxContainer" parent="MainContainer/ContentSplit/TeamPanel/MarginContainer/VBoxContainer"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="Icon" type="Label" parent="MainContainer/ContentSplit/TeamPanel/MarginContainer/VBoxContainer/HeaderRow"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.118, 0.227, 0.373, 1)
+theme_override_font_sizes/font_size = 20
+text = "👥"
+
+[node name="Title" type="Label" parent="MainContainer/ContentSplit/TeamPanel/MarginContainer/VBoxContainer/HeaderRow"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.118, 0.227, 0.373, 1)
+theme_override_font_sizes/font_size = 16
+text = "Tu Equipo"
+
+[node name="PlayerCard" type="PanelContainer" parent="MainContainer/ContentSplit/TeamPanel/MarginContainer/VBoxContainer"]
+layout_mode = 2
+
+[node name="CardBG" type="ColorRect" parent="MainContainer/ContentSplit/TeamPanel/MarginContainer/VBoxContainer/PlayerCard"]
+layout_mode = 2
+color = Color(0.118, 0.227, 0.373, 0.15)
+
+[node name="CardBorder" type="ColorRect" parent="MainContainer/ContentSplit/TeamPanel/MarginContainer/VBoxContainer/PlayerCard"]
+layout_mode = 2
+color = Color(0, 0, 0, 0)
+
+[node name="MarginContainer" type="MarginContainer" parent="MainContainer/ContentSplit/TeamPanel/MarginContainer/VBoxContainer/PlayerCard"]
+layout_mode = 2
+theme_override_constants/margin_left = 12
+theme_override_constants/margin_top = 12
+theme_override_constants/margin_right = 12
+theme_override_constants/margin_bottom = 12
+
+[node name="HBoxContainer" type="HBoxContainer" parent="MainContainer/ContentSplit/TeamPanel/MarginContainer/VBoxContainer/PlayerCard/MarginContainer"]
 layout_mode = 2
 theme_override_constants/separation = 10
-alignment = 1
 
-[node name="AddKnightButton" type="Button" parent="MenuContainer/AddAIContainer"]
+[node name="AvatarPanel" type="Panel" parent="MainContainer/ContentSplit/TeamPanel/MarginContainer/VBoxContainer/PlayerCard/MarginContainer/HBoxContainer"]
+custom_minimum_size = Vector2(40, 40)
 layout_mode = 2
-text = "Add Knight AI"
 
-[node name="AddArcherButton" type="Button" parent="MenuContainer/AddAIContainer"]
-layout_mode = 2
-text = "Add Archer AI"
-
-[node name="AddClericButton" type="Button" parent="MenuContainer/AddAIContainer"]
-layout_mode = 2
-text = "Add Cleric AI"
-
-[node name="AICharactersContainer" type="VBoxContainer" parent="MenuContainer"]
-layout_mode = 2
-alignment = 1
-
-[node name="Label" type="Label" parent="MenuContainer/AICharactersContainer"]
-layout_mode = 2
-text = "AI Companions:"
+[node name="AvatarLabel" type="Label" parent="MainContainer/ContentSplit/TeamPanel/MarginContainer/VBoxContainer/PlayerCard/MarginContainer/HBoxContainer/AvatarPanel"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_font_sizes/font_size = 24
+text = "👤"
 horizontal_alignment = 1
+vertical_alignment = 1
 
-[node name="AIList" type="VBoxContainer" parent="MenuContainer/AICharactersContainer"]
-custom_minimum_size = Vector2(40, 50)
+[node name="InfoVBox" type="VBoxContainer" parent="MainContainer/ContentSplit/TeamPanel/MarginContainer/VBoxContainer/PlayerCard/MarginContainer/HBoxContainer"]
 layout_mode = 2
-alignment = 1
+size_flags_horizontal = 3
+theme_override_constants/separation = 2
 
-[node name="ActionButtons" type="HBoxContainer" parent="MenuContainer"]
+[node name="NameLabel" type="Label" parent="MainContainer/ContentSplit/TeamPanel/MarginContainer/VBoxContainer/PlayerCard/MarginContainer/HBoxContainer/InfoVBox"]
 layout_mode = 2
-alignment = 1
+theme_override_colors/font_color = Color(0.1, 0.1, 0.1, 1)
+theme_override_font_sizes/font_size = 13
+text = "Tú (Líder)"
 
-[node name="StartButton" type="Button" parent="MenuContainer/ActionButtons"]
+[node name="ClassLabel" type="Label" parent="MainContainer/ContentSplit/TeamPanel/MarginContainer/VBoxContainer/PlayerCard/MarginContainer/HBoxContainer/InfoVBox"]
 layout_mode = 2
-theme_override_constants/outline_size = 3
-text = "iniciar"
+theme_override_colors/font_color = Color(0.5, 0.5, 0.5, 1)
+theme_override_font_sizes/font_size = 11
+text = "Knight"
 
-[node name="BackButton" type="Button" parent="MenuContainer/ActionButtons"]
+[node name="SlotsContainer" type="VBoxContainer" parent="MainContainer/ContentSplit/TeamPanel/MarginContainer/VBoxContainer"]
 layout_mode = 2
-text = "regresar"
+theme_override_constants/separation = 12
+
+[node name="InfoPanel" type="PanelContainer" parent="MainContainer/ContentSplit/TeamPanel/MarginContainer/VBoxContainer"]
+layout_mode = 2
+
+[node name="InfoBG" type="ColorRect" parent="MainContainer/ContentSplit/TeamPanel/MarginContainer/VBoxContainer/InfoPanel"]
+layout_mode = 2
+color = Color(0.89, 0.75, 0.25, 0.2)
+
+[node name="MarginContainer" type="MarginContainer" parent="MainContainer/ContentSplit/TeamPanel/MarginContainer/VBoxContainer/InfoPanel"]
+layout_mode = 2
+theme_override_constants/margin_left = 12
+theme_override_constants/margin_top = 12
+theme_override_constants/margin_right = 12
+theme_override_constants/margin_bottom = 12
+
+[node name="HBoxContainer" type="HBoxContainer" parent="MainContainer/ContentSplit/TeamPanel/MarginContainer/VBoxContainer/InfoPanel/MarginContainer"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="Icon" type="Label" parent="MainContainer/ContentSplit/TeamPanel/MarginContainer/VBoxContainer/InfoPanel/MarginContainer/HBoxContainer"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 16
+text = "✨"
+
+[node name="Text" type="Label" parent="MainContainer/ContentSplit/TeamPanel/MarginContainer/VBoxContainer/InfoPanel/MarginContainer/HBoxContainer"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(0.1, 0.1, 0.1, 1)
+theme_override_font_sizes/font_size = 11
+text = "Los compañeros IA actuarán de forma autónoma según su personalidad programada."
+autowrap_mode = 2
+
+[node name="ConfirmButton" type="Button" parent="MainContainer/ContentSplit/TeamPanel/MarginContainer/VBoxContainer"]
+custom_minimum_size = Vector2(0, 55)
+layout_mode = 2
+theme_override_font_sizes/font_size = 16
+text = "👤 CONTINUAR SOLO"

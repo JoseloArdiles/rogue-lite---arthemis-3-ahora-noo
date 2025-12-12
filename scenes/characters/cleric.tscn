@@ -3,41 +3,34 @@
 [ext_resource type="PackedScene" uid="uid://d30s0lr2nflaa" path="res://scenes/character.tscn" id="1_qrr8t"]
 [ext_resource type="Script" uid="uid://qlakqc85l2jk" path="res://scripts/characters/cleric.gd" id="2_qrr8t"]
 [ext_resource type="Script" uid="uid://bquvwls55eemd" path="res://scripts/core/combat_stats.gd" id="3_2thvd"]
+[ext_resource type="Resource" uid="uid://d1pfjmhjyurhk" path="res://resources/cleric_aiming_config.tres" id="3_uk3uo"]
 [ext_resource type="Script" uid="uid://cmn31ejnjnbjx" path="res://scripts/finite_state_machine.gd" id="3_yprl5"]
 [ext_resource type="Resource" uid="uid://c2lcldtohungl" path="res://resources/cleric_effects.tres" id="4_4y5rd"]
-[ext_resource type="Texture2D" uid="uid://bciidvg8vgxfn" path="res://assets/heroes/knight/knight_idle_spritesheet.png" id="4_pah6c"]
 [ext_resource type="Texture2D" uid="uid://dltbh5llvpxpt" path="res://assets/effects (new)/enemy_afterdead_explosion_anim_spritesheet.png" id="5_2mpgw"]
-[ext_resource type="Texture2D" uid="uid://bfcymxdt0dkqt" path="res://assets/heroes/knight/knight_run_spritesheet.png" id="6_3ma43"]
-[ext_resource type="Texture2D" uid="uid://dfkxajh254rhh" path="res://assets/heroes/cup.png" id="7_phxlh"]
+[ext_resource type="Texture2D" uid="uid://dvwnla5b0f2kt" path="res://assets/CAFETERO/Caminata/1.png" id="6_walk1"]
+[ext_resource type="Texture2D" uid="uid://b8xukqauxgwj0" path="res://assets/CAFETERO/Idle/0.png" id="7_rc7nq"]
+[ext_resource type="Texture2D" uid="uid://bepj5dcjoummr" path="res://assets/CAFETERO/GOLPEADO/COFFEE HIT.png" id="8_hit"]
+[ext_resource type="Texture2D" uid="uid://cl63unuc7yfm0" path="res://assets/CAFETERO/Idle/1.png" id="8_wh3qd"]
+[ext_resource type="Texture2D" uid="uid://bvxfe3acdmem7" path="res://assets/CAFETERO/ARMA/CAFÉ.png" id="9_cup"]
+[ext_resource type="Texture2D" uid="uid://udyujy41pk0f" path="res://assets/CAFETERO/Caminata/2.png" id="9_mkp0y"]
+[ext_resource type="Texture2D" uid="uid://dv4bqq70c0san" path="res://assets/CAFETERO/Idle/2.png" id="9_pn4ab"]
+[ext_resource type="Texture2D" uid="uid://x1iuibsij6yv" path="res://assets/CAFETERO/Idle/3.png" id="10_ljqh8"]
+[ext_resource type="Texture2D" uid="uid://csf4y83sd1oca" path="res://assets/CAFETERO/Caminata/3.png" id="10_oqpd5"]
+[ext_resource type="Texture2D" uid="uid://d2cdlg5rcnp1a" path="res://assets/CAFETERO/Caminata/4.png" id="11_6ppxj"]
+[ext_resource type="Texture2D" uid="uid://c1pm33c68snmk" path="res://assets/CAFETERO/Idle/4.png" id="11_dlusj"]
+[ext_resource type="Texture2D" uid="uid://dnugsdim1eg5l" path="res://assets/CAFETERO/Idle/5.png" id="12_7abfk"]
+[ext_resource type="Texture2D" uid="uid://bw7fey2cdopld" path="res://assets/CAFETERO/Caminata/5.png" id="12_awv6m"]
+[ext_resource type="Texture2D" uid="uid://d32sxndegldsw" path="res://assets/CAFETERO/Caminata/6.png" id="13_sf2sd"]
 
 [sub_resource type="Resource" id="Resource_4y5rd"]
 script = ExtResource("3_2thvd")
 max_hp = 80
+hp_regen_rate = 2.0
+move_speed = 180
+acceleration = 60
+base_damage = 0
+attack_range = 300.0
 metadata/_custom_type_script = "uid://bquvwls55eemd"
-
-[sub_resource type="AtlasTexture" id="AtlasTexture_qlg0r"]
-atlas = ExtResource("4_pah6c")
-region = Rect2(0, 0, 16, 16)
-
-[sub_resource type="AtlasTexture" id="AtlasTexture_tuyoq"]
-atlas = ExtResource("4_pah6c")
-region = Rect2(16, 0, 16, 16)
-
-[sub_resource type="AtlasTexture" id="AtlasTexture_fjrip"]
-atlas = ExtResource("4_pah6c")
-region = Rect2(32, 0, 16, 16)
-
-[sub_resource type="AtlasTexture" id="AtlasTexture_smehm"]
-atlas = ExtResource("4_pah6c")
-region = Rect2(48, 0, 16, 16)
-
-[sub_resource type="AtlasTexture" id="AtlasTexture_ur7pv"]
-atlas = ExtResource("4_pah6c")
-region = Rect2(64, 0, 16, 16)
-
-[sub_resource type="AtlasTexture" id="AtlasTexture_y4r1p"]
-atlas = ExtResource("4_pah6c")
-region = Rect2(80, 0, 16, 16)
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_qfm1y"]
 atlas = ExtResource("5_2mpgw")
@@ -55,50 +48,26 @@ region = Rect2(32, 0, 16, 16)
 atlas = ExtResource("5_2mpgw")
 region = Rect2(48, 0, 16, 16)
 
-[sub_resource type="AtlasTexture" id="AtlasTexture_d2wvv"]
-atlas = ExtResource("6_3ma43")
-region = Rect2(0, 0, 16, 16)
-
-[sub_resource type="AtlasTexture" id="AtlasTexture_3v2ag"]
-atlas = ExtResource("6_3ma43")
-region = Rect2(16, 0, 16, 16)
-
-[sub_resource type="AtlasTexture" id="AtlasTexture_jej6c"]
-atlas = ExtResource("6_3ma43")
-region = Rect2(32, 0, 16, 16)
-
-[sub_resource type="AtlasTexture" id="AtlasTexture_f1ej7"]
-atlas = ExtResource("6_3ma43")
-region = Rect2(48, 0, 16, 16)
-
-[sub_resource type="AtlasTexture" id="AtlasTexture_oprun"]
-atlas = ExtResource("6_3ma43")
-region = Rect2(64, 0, 16, 16)
-
-[sub_resource type="AtlasTexture" id="AtlasTexture_a8ls1"]
-atlas = ExtResource("6_3ma43")
-region = Rect2(80, 0, 16, 16)
-
 [sub_resource type="SpriteFrames" id="SpriteFrames_qfm1y"]
 animations = [{
 "frames": [{
 "duration": 1.0,
-"texture": SubResource("AtlasTexture_qlg0r")
+"texture": ExtResource("7_rc7nq")
 }, {
 "duration": 1.0,
-"texture": SubResource("AtlasTexture_tuyoq")
+"texture": ExtResource("8_wh3qd")
 }, {
 "duration": 1.0,
-"texture": SubResource("AtlasTexture_fjrip")
+"texture": ExtResource("9_pn4ab")
 }, {
 "duration": 1.0,
-"texture": SubResource("AtlasTexture_smehm")
+"texture": ExtResource("10_ljqh8")
 }, {
 "duration": 1.0,
-"texture": SubResource("AtlasTexture_ur7pv")
+"texture": ExtResource("11_dlusj")
 }, {
 "duration": 1.0,
-"texture": SubResource("AtlasTexture_y4r1p")
+"texture": ExtResource("12_7abfk")
 }],
 "loop": true,
 "name": &"Idle",
@@ -123,22 +92,30 @@ animations = [{
 }, {
 "frames": [{
 "duration": 1.0,
-"texture": SubResource("AtlasTexture_d2wvv")
+"texture": ExtResource("8_hit")
+}],
+"loop": true,
+"name": &"hurt",
+"speed": 5.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("6_walk1")
 }, {
 "duration": 1.0,
-"texture": SubResource("AtlasTexture_3v2ag")
+"texture": ExtResource("9_mkp0y")
 }, {
 "duration": 1.0,
-"texture": SubResource("AtlasTexture_jej6c")
+"texture": ExtResource("10_oqpd5")
 }, {
 "duration": 1.0,
-"texture": SubResource("AtlasTexture_f1ej7")
+"texture": ExtResource("11_6ppxj")
 }, {
 "duration": 1.0,
-"texture": SubResource("AtlasTexture_oprun")
+"texture": ExtResource("12_awv6m")
 }, {
 "duration": 1.0,
-"texture": SubResource("AtlasTexture_a8ls1")
+"texture": ExtResource("13_sf2sd")
 }],
 "loop": true,
 "name": &"move",
@@ -146,8 +123,8 @@ animations = [{
 }]
 
 [sub_resource type="CapsuleShape2D" id="CapsuleShape2D_qlg0r"]
-radius = 5.0
-height = 16.0
+radius = 30.0
+height = 96.0
 
 [sub_resource type="Animation" id="Animation_fulsm"]
 resource_name = "Idle"
@@ -283,31 +260,31 @@ tracks/0/keys = {
 "times": PackedFloat32Array(0),
 "transitions": PackedFloat32Array(1),
 "update": 1,
-"values": [&"Idle"]
+"values": [&"hurt"]
 }
 tracks/1/type = "value"
 tracks/1/imported = false
 tracks/1/enabled = true
-tracks/1/path = NodePath("AnimatedSprite2D:frame")
+tracks/1/path = NodePath("AnimatedSprite2D:visible")
 tracks/1/interp = 1
 tracks/1/loop_wrap = true
 tracks/1/keys = {
-"times": PackedFloat32Array(0),
-"transitions": PackedFloat32Array(1),
-"update": 1,
-"values": [5]
-}
-tracks/2/type = "value"
-tracks/2/imported = false
-tracks/2/enabled = true
-tracks/2/path = NodePath("AnimatedSprite2D:visible")
-tracks/2/interp = 1
-tracks/2/loop_wrap = true
-tracks/2/keys = {
 "times": PackedFloat32Array(0, 0.049927693, 0.15042317, 0.25283894, 0.35397452, 0.473673, 0.6),
 "transitions": PackedFloat32Array(1, 1, 1, 1, 1, 1, 1),
 "update": 1,
 "values": [true, false, true, false, true, false, true]
+}
+tracks/2/type = "value"
+tracks/2/imported = false
+tracks/2/enabled = true
+tracks/2/path = NodePath("AnimatedSprite2D:frame")
+tracks/2/interp = 1
+tracks/2/loop_wrap = true
+tracks/2/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 1,
+"values": [0]
 }
 
 [sub_resource type="Animation" id="Animation_60mlk"]
@@ -349,13 +326,27 @@ _data = {
 }
 
 [node name="cleric" groups=["playable_character"] instance=ExtResource("1_qrr8t")]
+position = Vector2(301, 201)
 collision_layer = 2
 collision_mask = 13
 script = ExtResource("2_qrr8t")
-heal_amount = 20
+heal_amount = 30
 cup_speed = 100.0
-cup_lifetime = 0.9
-cup_heal_radius = 200.0
+cup_lifetime = 3.0
+cup_heal_radius = 80.0
+aiming_config = ExtResource("3_uk3uo")
+enable_aiming_indicator = true
+buff_enabled = true
+buff_heals_required = 5
+buff_accumulate = false
+buff_count_only_effective = false
+buff_duration = 10.0
+buff_stack_mode = 0
+buff_value_archer_attack_speed = 0.33
+buff_value_knight_range = 1.5
+buff_indicator_type = 1
+buff_indicator_anchor = 0
+buff_indicator_offset = Vector2(0, -60)
 player_color = Color(1, 1, 1, 1)
 combat_stats = SubResource("Resource_4y5rd")
 hit_effects = ExtResource("4_4y5rd")
@@ -364,14 +355,15 @@ hit_effects = ExtResource("4_4y5rd")
 script = ExtResource("3_yprl5")
 
 [node name="AnimatedSprite2D" parent="." index="1"]
-texture_filter = 1
+texture_filter = 2
 texture_repeat = 1
-position = Vector2(-7, 7)
+position = Vector2(2, 0)
+scale = Vector2(0.06, 0.054)
 sprite_frames = SubResource("SpriteFrames_qfm1y")
 animation = &"Idle"
 
 [node name="CollisionShape2D" parent="." index="2"]
-visible = false
+position = Vector2(-10, 0)
 shape = SubResource("CapsuleShape2D_qlg0r")
 
 [node name="AnimationPlayer" parent="." index="3"]
@@ -380,15 +372,18 @@ libraries = {
 }
 
 [node name="staff" type="Node2D" parent="." index="4"]
+visible = false
 
 [node name="Sprite2D" type="Sprite2D" parent="staff" index="0"]
 texture_filter = 1
-position = Vector2(-5, 7)
-scale = Vector2(0.6875, 0.6875)
-texture = ExtResource("7_phxlh")
+position = Vector2(5.9999895, 0.9999963)
+scale = Vector2(0.009776979, 0.00974359)
+texture = ExtResource("9_cup")
+
+[node name="CPUParticles2D" type="CPUParticles2D" parent="staff/Sprite2D" index="0"]
+visible = false
 
 [node name="CupSpawnPoint" type="Marker2D" parent="staff" index="1"]
 position = Vector2(-2, 5)
 
 [node name="Camera2D" type="Camera2D" parent="." index="5"]
-zoom = Vector2(2, 2)

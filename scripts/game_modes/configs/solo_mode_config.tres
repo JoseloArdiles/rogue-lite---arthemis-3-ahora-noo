@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="GameModeConfig" load_steps=2 format=3 uid="uid://oxocd3p46amk"]
+
+[ext_resource type="Script" uid="uid://bmkeldbxlbrni" path="res://scripts/game_modes/game_mode_config.gd" id="1_fuvn3"]
+
+[resource]
+script = ExtResource("1_fuvn3")
+mode_id = "solo"
+mode_name = "Expedición Individual"
+mode_subtitle = "Misión en Solitario"
+mode_icon = "👤"
+mode_description = "Enfrenta los desafíos corporativos por tu cuenta. Sin apoyo, sin excusas."
+mode_details = Array[String](["Un solo empleado", "Dificultad estándar", "Progresión completa"])
+mode_color = Color(0.23857065, 0.35707107, 1.2937886, 1)
+is_recommended = true
+max_ai_companions = 0
+scene_flow = Array[String](["character_selection", "game"])
+victory_text = "¡Expedición Completada!"
+defeat_text = "Expedición Fallida"
+locked_message = ""
+metadata/_custom_type_script = "uid://bmkeldbxlbrni"

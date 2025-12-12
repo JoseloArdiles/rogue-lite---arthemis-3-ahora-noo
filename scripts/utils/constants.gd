@@ -1,91 +1,70 @@
 extends Node
 
-## Constantes globales del juego - SISTEMA DE COLISIONES MEJORADO
+## Constantes globales del juego - ✅ ACTUALIZADO para nuevo sistema multiplayer
 
 # ==================== 🎯 CAPAS DE COLISIÓN (BITS) ====================
 
-## Definición de bits individuales (0-31)
 const LAYER_BITS = {
-	"WORLD": 0,        # Bit 0 (valor: 1)
-	"PLAYERS": 1,      # Bit 1 (valor: 2)
-	"ENEMIES": 2,      # Bit 2 (valor: 4)
-	"PROJECTILES": 3,  # Bit 3 (valor: 8)
-	"PICKUPS": 4,      # Bit 4 (valor: 16)
-	"TRIGGERS": 5      # Bit 5 (valor: 32)
+	"WORLD": 0,
+	"PLAYERS": 1,
+	"ENEMIES": 2,
+	"PROJECTILES": 3,
+	"PICKUPS": 4,
+	"TRIGGERS": 5
 }
 
-## Valores de las capas (powers of 2)
 const LAYERS = {
-	"WORLD": 1,        # 2^0 = 1
-	"PLAYERS": 2,      # 2^1 = 2
-	"ENEMIES": 4,      # 2^2 = 4
-	"PROJECTILES": 8,  # 2^3 = 8
-	"PICKUPS": 16,     # 2^4 = 16
-	"TRIGGERS": 32     # 2^5 = 32
+	"WORLD": 1,
+	"PLAYERS": 2,
+	"ENEMIES": 4,
+	"PROJECTILES": 8,
+	"PICKUPS": 16,
+	"TRIGGERS": 32
 }
 
 # ==================== 🎭 CONFIGURACIONES DE COLISIÓN POR TIPO ====================
 
-## Configuración para cada tipo de entidad
 const COLLISION_CONFIG = {
-	# JUGADORES (Knight, Archer, Cleric)
 	"player": {
-		"layer": LAYERS.PLAYERS,                              # Está en: Players
-		"mask": LAYERS.WORLD | LAYERS.ENEMIES | LAYERS.PICKUPS  # Colisiona con: World + Enemies + Pickups
+		"layer": LAYERS.PLAYERS,
+		"mask": LAYERS.WORLD | LAYERS.ENEMIES | LAYERS.PICKUPS
 	},
-	
-	# HITBOX DE JUGADOR (espadas, etc)
 	"player_hitbox": {
-		"layer": 0,                      # No está en ninguna capa física
-		"mask": LAYERS.ENEMIES           # Solo detecta: Enemies
+		"layer": 0,
+		"mask": LAYERS.ENEMIES
 	},
-	
-	# PROYECTILES DE JUGADOR (flechas)
 	"player_projectile": {
-		"layer": LAYERS.PROJECTILES,                # Está en: Projectiles
-		"mask": LAYERS.WORLD | LAYERS.ENEMIES       # Colisiona con: World + Enemies
+		"layer": LAYERS.PROJECTILES,
+		"mask": LAYERS.WORLD | LAYERS.ENEMIES
 	},
-	
-	# PROYECTILES DE CURACIÓN (healing cup)
 	"healing_projectile": {
-		"layer": LAYERS.PROJECTILES,                # Está en: Projectiles
-		"mask": LAYERS.WORLD | LAYERS.PLAYERS       # Colisiona con: World + Players
+		"layer": LAYERS.PROJECTILES,
+		"mask": LAYERS.WORLD | LAYERS.PLAYERS
 	},
-	
-	# ENEMIGOS
 	"enemy": {
-		"layer": LAYERS.ENEMIES,                    # Está en: Enemies
-		"mask": LAYERS.WORLD | LAYERS.PLAYERS       # Colisiona con: World + Players
+		"layer": LAYERS.ENEMIES,
+		"mask": LAYERS.WORLD | LAYERS.PLAYERS | LAYERS.ENEMIES
 	},
-	
-	# HITBOX DE ENEMIGO
 	"enemy_hitbox": {
-		"layer": 0,                      # No está en ninguna capa física
-		"mask": LAYERS.PLAYERS           # Solo detecta: Players
+		"layer": 0,
+		"mask": LAYERS.PLAYERS
 	},
-	
-	# PROYECTILES DE ENEMIGO (clips, papers del boss)
 	"enemy_projectile": {
-		"layer": LAYERS.PROJECTILES,                # Está en: Projectiles
-		"mask": LAYERS.WORLD | LAYERS.PLAYERS       # Colisiona con: World + Players
+		"layer": LAYERS.PROJECTILES,
+		"mask": LAYERS.WORLD | LAYERS.PLAYERS
 	},
-	
-	# BOSS (extensión de enemy)
 	"boss": {
-		"layer": LAYERS.ENEMIES,                    # Está en: Enemies
-		"mask": LAYERS.WORLD | LAYERS.PLAYERS       # Colisiona con: World + Players
+		"layer": LAYERS.ENEMIES,
+		"mask": LAYERS.WORLD | LAYERS.PLAYERS
 	},
-	
-	# HITBOX DEL BOSS (body slam, etc)
 	"boss_hitbox": {
-		"layer": 0,                      # No está en ninguna capa física
-		"mask": LAYERS.PLAYERS           # Solo detecta: Players
+		"layer": 0,
+		"mask": LAYERS.PLAYERS
 	}
 }
 
 # ==================== 🛠️ FUNCIONES HELPER DE COLISIÓN ====================
 
-## Configurar collision_layer y collision_mask de un nodo
 static func setup_collision(node: CollisionObject2D, config_name: String) -> void:
 	if not COLLISION_CONFIG.has(config_name):
 		push_error("Collision config '%s' no existe!" % config_name)
@@ -94,63 +73,94 @@ static func setup_collision(node: CollisionObject2D, config_name: String) -> voi
 	var config = COLLISION_CONFIG[config_name]
 	node.collision_layer = config.layer
 	node.collision_mask = config.mask
-	
-	print(" Collision configured: %s | Layer: %d | Mask: %d" % [node.name, config.layer, config.mask])
 
-## Habilitar una capa específica (por bit)
 static func enable_layer(current: int, layer_name: String) -> int:
 	if not LAYERS.has(layer_name):
 		push_error("Layer '%s' no existe!" % layer_name)
 		return current
 	return current | LAYERS[layer_name]
 
-## Deshabilitar una capa específica (por bit)
 static func disable_layer(current: int, layer_name: String) -> int:
 	if not LAYERS.has(layer_name):
 		push_error("Layer '%s' no existe!" % layer_name)
 		return current
 	return current & ~LAYERS[layer_name]
 
-## Verificar si una capa está habilitada
 static func has_layer(mask: int, layer_name: String) -> bool:
 	if not LAYERS.has(layer_name):
 		return false
 	return (mask & LAYERS[layer_name]) != 0
 
-## Verificar si dos objetos pueden colisionar
 static func can_collide(obj_a: CollisionObject2D, obj_b: CollisionObject2D) -> bool:
 	return (obj_a.collision_mask & obj_b.collision_layer) != 0 and \
 		   (obj_a.collision_layer & obj_b.collision_mask) != 0
 
-## Imprimir configuración de colisión (debug)
-static func debug_collision(node: CollisionObject2D) -> void:
-	print("━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━")
-	print("🔍 Collision Debug: %s" % node.name)
-	print("  Layer: %d (binary: %s)" % [node.collision_layer, _int_to_binary(node.collision_layer)])
-	print("  Mask:  %d (binary: %s)" % [node.collision_mask, _int_to_binary(node.collision_mask)])
-	print("  Layer names: %s" % _get_layer_names(node.collision_layer))
-	print("  Mask names:  %s" % _get_layer_names(node.collision_mask))
-	print("━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━")
+# ==================== 🌐 CONSTANTES DE RED (✅ ACTUALIZADO) ====================
 
-## Helper: Convertir int a binario legible
-static func _int_to_binary(value: int) -> String:
-	var binary = ""
-	for i in range(32):
-		binary = str(value & 1) + binary
-		value >>= 1
-		if i % 8 == 7 and i < 31:
-			binary = "_" + binary
-	return "0b" + binary
+const NETWORK = {
+	# Puertos
+	"default_port": 3500,
+	"broadcast_port": 3501,
+	"websocket_port": 8080,
+	
+	# Límites
+	"max_players": 4,
+	"server_timeout": 5.0,
+	
+	# Sincronización
+	"sync_interval": 0.05,
+	"position_threshold": 2.0,
+	"velocity_threshold": 10.0,
+	
+	# Interpolación
+	"interpolation_enabled": true,
+	"interpolation_speed": 0.3,
+	
+	# Predicción del cliente
+	"client_prediction": true,
+	"reconciliation_threshold": 50.0
+}
 
-## Helper: Obtener nombres de las capas activas
-static func _get_layer_names(mask: int) -> Array[String]:
-	var names: Array[String] = []
-	for layer_name in LAYERS:
-		if (mask & LAYERS[layer_name]) != 0:
-			names.append(layer_name)
-	return names
+# ==================== 🖥️ DETECCIÓN DE PLATAFORMA (✅ ACTUALIZADO) ====================
 
-# ==================== RESTO DE CONSTANTES (mantenidas) ====================
+## Detectar si estamos en headless server
+static func is_headless() -> bool:
+	return DisplayServer.get_name() == "headless"
+
+## Detectar si estamos en HTML5
+static func is_web() -> bool:
+	return OS.has_feature("web")
+
+## ⚠️ DEPRECADO - Usar NetworkBridge en su lugar
+static func should_use_websocket() -> bool:
+	push_warning("should_use_websocket() is deprecated. Use NetworkBridge instead.")
+	return is_web() or is_headless()
+
+## Obtener tipo de deployment
+static func get_deployment_mode() -> String:
+	if is_headless():
+		return "HEADLESS_SERVER"
+	elif is_web():
+		return "WEB_CLIENT"
+	else:
+		return "DESKTOP"
+
+# ==================== 🆕 HELPERS PARA NETWORK BRIDGE ====================
+
+## Determinar modo de red recomendado según plataforma
+static func get_recommended_network_mode() -> int:  # NetworkTypes.NetworkMode
+	if is_web():
+		return 3  # NetworkTypes.NetworkMode.ONLINE_WEBSOCKET
+	elif is_headless():
+		return 3  # NetworkTypes.NetworkMode.ONLINE_WEBSOCKET
+	else:
+		return 1  # NetworkTypes.NetworkMode.LOCAL_LAN (default para desktop)
+
+## Verificar si puede usar LAN Discovery
+static func can_use_lan_discovery() -> bool:
+	return not is_web() and not is_headless()
+
+# ==================== RESTO DE CONSTANTES (sin cambios) ====================
 
 const GROUPS = {
 	"playable_character": "playable_character",
@@ -196,16 +206,6 @@ const AI = {
 	"reaction_time": 0.2,
 	"update_interval": 0.1,
 	"target_search_radius": 500.0
-}
-
-const NETWORK = {
-	"default_port": 3500,
-	"broadcast_port": 3501,
-	"max_players": 4,
-	"server_timeout": 3.0,
-	"sync_interval": 0.1,
-	"position_threshold": 1.0,
-	"velocity_threshold": 5.0
 }
 
 const UI = {

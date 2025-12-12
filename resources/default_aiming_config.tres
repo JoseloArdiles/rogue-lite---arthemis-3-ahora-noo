@@ -1,0 +1,58 @@
+[gd_resource type="Resource" script_class="AimingIndicatorConfig" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://resources/aiming_indicator_config.gd" id="1_abc123"]
+
+[resource]
+script = ExtResource("1_abc123")
+
+# Trajectory Line
+trajectory_enabled = true
+trajectory_style = 0
+trajectory_color_in_range = Color(0.3, 1, 0.8, 0.6)
+trajectory_color_out_range = Color(1, 0.3, 0.3, 0.6)
+trajectory_width = 3.0
+trajectory_max_length = 0.0
+trajectory_dash_spacing = 15.0
+trajectory_dash_length = 10.0
+trajectory_arrow_size = 15.0
+
+# Impact Zone
+impact_enabled = true
+impact_color = Color(0.3, 1, 0.8, 0.3)
+impact_border_color = Color(0.3, 1, 0.8, 0.8)
+impact_border_width = 2.0
+impact_fill_style = 0
+impact_pulse_speed = 3.0
+impact_pulse_min_alpha = 0.2
+impact_pulse_max_alpha = 0.5
+
+# Range Indicator
+range_enabled = true
+range_style = 0
+range_circle_color = Color(1, 1, 1, 0.2)
+range_circle_width = 1.5
+range_show_distance_text = true
+range_text_font_size = 16
+range_text_color_in = Color(0.3, 1, 0.8, 1)
+range_text_color_out = Color(1, 0.3, 0.3, 1)
+
+# Ally Highlight
+ally_highlight_enabled = true
+ally_highlight_color = Color(0.3, 1, 0.3, 0.5)
+ally_highlight_width = 3.0
+ally_show_name = false
+ally_name_font_size = 14
+
+# Behavior
+behavior_mode = 0
+behavior_activation_key = "aim_key"
+behavior_update_only_on_mouse_move = false
+behavior_hide_on_cooldown = false
+behavior_local_player_only = true
+
+# Technical
+tech_z_index = 10
+tech_circle_segments = 32
+tech_antialiasing = true
+tech_use_separate_layer = false
+tech_canvas_layer = 100

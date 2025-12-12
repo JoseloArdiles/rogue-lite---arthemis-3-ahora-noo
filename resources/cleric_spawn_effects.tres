@@ -1,0 +1,7 @@
+[gd_resource type="Resource" script_class="SpawnEffectsConfig" load_steps=2 format=3 uid="uid://bibbfcjsiqtws"]
+
+[ext_resource type="Script" uid="uid://s6drevqqiaml" path="res://scripts/effects/spawn_effects_config.gd" id="1_palox"]
+
+[resource]
+script = ExtResource("1_palox")
+metadata/_custom_type_script = "uid://s6drevqqiaml"

@@ -2,7 +2,7 @@ extends Node
 class_name ProceduralLevelBuilder
 
 ## Procedural terrain generation using multiple algorithms
-## Supports Perlin Noise, Cellular Automata, and Grid-based generation
+## ✨ REFACTORIZADO: Niveles contenidos + visuales mejorados + door openings
 
 # ==================== GENERATION ====================
 
@@ -30,27 +30,34 @@ func _generate_noise_terrain(width: int, height: int, config: LevelGeneratorConf
 	noise.noise_type = FastNoiseLite.TYPE_PERLIN
 	noise.frequency = 1.0 / config.noise_scale
 	
+	var wall_thickness = config.wall_thickness
+	
 	# Generate terrain
 	for y in range(height):
 		for x in range(width):
-			var noise_value = noise.get_noise_2d(x, y)
-			noise_value = (noise_value + 1.0) / 2.0  # Normalize to 0-1
-			
 			var tile_type = 0
 			
-			# Border walls
-			if x == 0 or x == width - 1 or y == 0 or y == height - 1:
-				tile_type = 1
-			# Noise-based terrain
-			elif noise_value > config.noise_threshold:
-				tile_type = 1  # Wall
+			# ✅ MEJORADO: Bordes gruesos configurables
+			if config.create_enclosed_area:
+				if x < wall_thickness or x >= width - wall_thickness or \
+				   y < wall_thickness or y >= height - wall_thickness:
+					tile_type = 1  # Wall
+				else:
+					# Interior: usar noise
+					var noise_value = noise.get_noise_2d(x, y)
+					noise_value = (noise_value + 1.0) / 2.0
+					tile_type = 1 if noise_value > config.noise_threshold else 0
 			else:
-				tile_type = 0  # Floor
+				# Sin encerrar: solo noise
+				var noise_value = noise.get_noise_2d(x, y)
+				noise_value = (noise_value + 1.0) / 2.0
+				tile_type = 1 if noise_value > config.noise_threshold else 0
 			
 			terrain.append(tile_type)
 	
 	# Post-process: smooth
-	terrain = _smooth_terrain(terrain, width, height)
+	if not config.create_enclosed_area:
+		terrain = _smooth_terrain(terrain, width, height)
 	
 	return terrain
 
@@ -66,11 +73,14 @@ func _generate_cellular_automata_terrain(width: int, height: int, config: LevelG
 	for _iteration in range(config.cellular_automata_iterations):
 		terrain = _cellular_automata_step(terrain, width, height, config)
 	
-	# Ensure borders are walls
-	for y in range(height):
-		for x in range(width):
-			if x == 0 or x == width - 1 or y == 0 or y == height - 1:
-				terrain[x + y * width] = 1
+	# ✅ MEJORADO: Bordes gruesos configurables
+	var wall_thickness = config.wall_thickness
+	if config.create_enclosed_area:
+		for y in range(height):
+			for x in range(width):
+				if x < wall_thickness or x >= width - wall_thickness or \
+				   y < wall_thickness or y >= height - wall_thickness:
+					terrain[x + y * width] = 1
 	
 	return terrain
 
@@ -115,23 +125,129 @@ func _count_neighbors(terrain: Array, x: int, y: int, width: int, height: int) -
 	
 	return count
 
-# ==================== GRID-BASED ====================
+# ==================== 🆕 GRID-BASED (REFACTORIZADO) ====================
 
-func _generate_grid_based_terrain(width: int, height: int, _config: LevelGeneratorConfig) -> Array:
+func _generate_grid_based_terrain(width: int, height: int, config: LevelGeneratorConfig) -> Array:
 	var terrain: Array = []
+	var wall_thickness = config.wall_thickness
 	
-	# Simple grid: borders are walls, rest is floor
+	# ✅ MEJORADO: Crear rectángulo completamente cerrado
 	for y in range(height):
 		for x in range(width):
 			var tile_type = 0
 			
-			# Thick border
-			if x < 3 or x >= width - 3 or y < 3 or y >= height - 3:
-				tile_type = 1  # Wall
+			if config.create_enclosed_area:
+				# Bordes exteriores
+				if x < wall_thickness or x >= width - wall_thickness or \
+				   y < wall_thickness or y >= height - wall_thickness:
+					tile_type = 1  # Wall
+				else:
+					tile_type = 0  # Floor
+				
+				# Capa interna decorativa (opcional)
+				if config.add_inner_wall_layer:
+					if x == wall_thickness or x == width - wall_thickness - 1 or \
+					   y == wall_thickness or y == height - wall_thickness - 1:
+						# Añadir "columnas" decorativas aleatorias
+						if randf() > 0.7:
+							tile_type = 1
+			else:
+				tile_type = 0
 			
 			terrain.append(tile_type)
 	
 	return terrain
+
+# ==================== 🆕 DOOR OPENING ====================
+
+## Crear apertura en la pared para puerta/portal
+func create_door_opening(
+	terrain: Array, 
+	width: int, 
+	height: int, 
+	position: LevelGeneratorConfig.DoorPosition,
+	opening_size: int = 3
+) -> Vector2i:
+	"""
+	Rompe el wall en la posición especificada
+	Retorna la posición (x, y) del centro de la apertura
+	"""
+	var wall_thickness = 2  # Asumimos grosor de 2
+	var door_pos := Vector2i()
+	
+	match position:
+		LevelGeneratorConfig.DoorPosition.RIGHT:
+			# Pared derecha, centrado verticalmente
+			var center_y = int(height / 2.0)
+			door_pos = Vector2i(width - wall_thickness - 1, center_y)
+			_clear_wall_section(terrain, width, height, door_pos, opening_size, true)
+		
+		LevelGeneratorConfig.DoorPosition.LEFT:
+			# Pared izquierda, centrado verticalmente
+			var center_y = int(height / 2.0)
+			door_pos = Vector2i(wall_thickness, center_y)
+			_clear_wall_section(terrain, width, height, door_pos, opening_size, true)
+		
+		LevelGeneratorConfig.DoorPosition.TOP:
+			# Pared superior, centrado horizontalmente
+			var center_x = int(width / 2.0)
+			door_pos = Vector2i(center_x, wall_thickness)
+			_clear_wall_section(terrain, width, height, door_pos, opening_size, false)
+		
+		LevelGeneratorConfig.DoorPosition.BOTTOM:
+			# Pared inferior, centrado horizontalmente
+			var center_x = int(width / 2.0)
+			door_pos = Vector2i(center_x, height - wall_thickness - 1)
+			_clear_wall_section(terrain, width, height, door_pos, opening_size, false)
+		
+		LevelGeneratorConfig.DoorPosition.RANDOM:
+			# Elegir pared aleatoria
+			var walls = ["right", "left", "top", "bottom"]
+			var chosen_wall = walls[randi() % walls.size()]
+			
+			match chosen_wall:
+				"right":
+					var center_y = int(height / 2.0)
+					door_pos = Vector2i(width - wall_thickness - 1, center_y)
+					_clear_wall_section(terrain, width, height, door_pos, opening_size, true)
+				"left":
+					var center_y = int(height / 2.0)
+					door_pos = Vector2i(wall_thickness, center_y)
+					_clear_wall_section(terrain, width, height, door_pos, opening_size, true)
+				"top":
+					var center_x = int(width / 2.0)
+					door_pos = Vector2i(center_x, wall_thickness)
+					_clear_wall_section(terrain, width, height, door_pos, opening_size, false)
+				"bottom":
+					var center_x = int(width / 2.0)
+					door_pos = Vector2i(center_x, height - wall_thickness - 1)
+					_clear_wall_section(terrain, width, height, door_pos, opening_size, false)
+	
+	return door_pos
+
+## Helper: Limpiar sección de pared
+func _clear_wall_section(
+	terrain: Array,
+	width: int,
+	height: int,
+	center: Vector2i,
+	size: int,
+	is_vertical: bool
+) -> void:
+	var half_size = int(size / 2.0)
+	
+	if is_vertical:
+		# Apertura vertical (pared izquierda/derecha)
+		for dy in range(-half_size, half_size + 1):
+			var y = center.y + dy
+			if y >= 0 and y < height:
+				terrain[center.x + y * width] = 0  # Floor
+	else:
+		# Apertura horizontal (pared superior/inferior)
+		for dx in range(-half_size, half_size + 1):
+			var x = center.x + dx
+			if x >= 0 and x < width:
+				terrain[x + center.y * width] = 0  # Floor
 
 # ==================== POST-PROCESSING ====================
 
@@ -141,7 +257,6 @@ func _smooth_terrain(terrain: Array, width: int, height: int) -> Array:
 	# Simple smoothing: replace isolated tiles
 	for y in range(1, height - 1):
 		for x in range(1, width - 1):
-			var _current = terrain[x + y * width]
 			var neighbors = _count_different_neighbors(terrain, x, y, width, height)
 			
 			# If different from most neighbors, change to majority
@@ -217,7 +332,7 @@ func create_path(terrain: Array, start: Vector2i, end: Vector2i, width: int, hei
 
 ## Find large open area (for spawn/safe zone)
 func find_open_area(terrain: Array, width: int, height: int, min_size: int = 50) -> Vector2i:
-	var best_pos = Vector2i(width / 2, height / 2)
+	var best_pos = Vector2i(int(width / 2.0), int(height / 2.0))
 	var best_score = 0
 	
 	for y in range(min_size, height - min_size, 10):

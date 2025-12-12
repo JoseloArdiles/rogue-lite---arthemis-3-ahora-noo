@@ -19,6 +19,7 @@ anchor_bottom = 0.252
 offset_left = -0.8
 offset_bottom = 1.800003
 grow_horizontal = 2
+grow_vertical = 2
 mouse_filter = 2
 script = ExtResource("1_70265")
 
@@ -44,16 +45,12 @@ theme_override_styles/panel = SubResource("StyleBoxFlat_p4u1e")
 
 [node name="VBoxContainer" type="VBoxContainer" parent="MarginContainer/BackgroundPanel"]
 layout_mode = 1
-anchors_preset = -1
-anchor_right = 0.39100003
-anchor_bottom = 2.7500002
-offset_left = 3.0
-offset_right = 463.83997
-offset_bottom = 23.999992
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
-theme_override_constants/separation = 5
-alignment = 1
+theme_override_constants/separation = 21
 
 [node name="BossNameLabel" type="Label" parent="MarginContainer/BackgroundPanel/VBoxContainer"]
 layout_mode = 2
@@ -71,9 +68,10 @@ layout_mode = 2
 z_index = 1
 custom_minimum_size = Vector2(600, 30)
 layout_mode = 0
-offset_top = 5.0
-offset_right = 758.0
-offset_bottom = 35.0
+offset_left = 6.6000004
+offset_top = -18.689999
+offset_right = 1053.6
+offset_bottom = 11.310001
 size_flags_vertical = 2
 theme_override_styles/fill = SubResource("StyleBoxFlat_7nbs0")
 value = 100.0
@@ -82,9 +80,10 @@ show_percentage = false
 [node name="HealthBarBack" type="ProgressBar" parent="MarginContainer/BackgroundPanel/VBoxContainer/HealthBarsContainer"]
 custom_minimum_size = Vector2(600, 30)
 layout_mode = 0
-offset_top = 5.0
-offset_right = 758.0
-offset_bottom = 35.0
+offset_left = 6.6000004
+offset_top = -19.0
+offset_right = 1053.6
+offset_bottom = 11.0
 size_flags_vertical = 2
 theme_override_styles/fill = SubResource("StyleBoxFlat_70265")
 value = 100.0

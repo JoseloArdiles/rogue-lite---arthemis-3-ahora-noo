@@ -18,7 +18,7 @@ var is_initialized: bool = false
 
 # Configuración
 @export var update_interval: float = 0.2
-@export var detection_range: float = 500.0
+@export var detection_range: float = 1500.0
 @export var attack_range: float = 150.0
 @export var path_update_interval: float = 0.3
 
@@ -206,12 +206,49 @@ func update_ai_logic() -> void:
 	pass
 
 # ====================  UTILIDADES ====================
-
+## Método para reinicializar después de cambio de nivel
+func reinitialize_after_level_change() -> void:
+	print("🔄 Reinicializando AIController después de cambio de nivel")
+	
+	# 1. Detener navegación actual
+	stop_navigation()
+	
+	# 2. Resetear estados
+	is_navigating = false
+	current_navigation_target = Vector2.ZERO
+	current_target = null
+	
+	# 3. Reiniciar timers
+	if update_timer:
+		update_timer.stop()
+		update_timer.start()
+	
+	if path_timer:
+		path_timer.stop()
+		path_timer.start()
+	
+	# 4. Forzar nueva decisión
+	if update_timer:
+		update_timer.emit_signal("timeout")
+	
+	print("✅ AIController reinicializado")
 func find_nearest_enemy() -> Enemy:
 	if not controlled_character:
 		return null
 	
 	var enemies = get_tree().get_nodes_in_group("enemies")
+	
+	# DEBUG: Mostrar todos los enemigos encontrados
+	print("🔍 Buscando enemigos. Total en grupo 'enemies': ", enemies.size())
+	for enemy in enemies:
+		# Se usa is_instance_valid() para asegurar que el objeto no ha sido liberado
+		if is_instance_valid(enemy):
+			var name = enemy.name
+			var is_boss = enemy.is_in_group("boss")
+			print("	- ", name, " | Boss: ", is_boss, " | Pos: ", enemy.global_position)
+		else:
+			print("	- INVALID_INSTANCE")
+	
 	if enemies.is_empty():
 		return null
 	
@@ -219,14 +256,23 @@ func find_nearest_enemy() -> Enemy:
 	var min_distance: float = INF
 	
 	for enemy in enemies:
-		if not enemy is Enemy or not is_instance_valid(enemy) or enemy.is_dead:
+		# Filtra enemigos inválidos, no son del tipo Enemy, o están muertos
+		if not enemy is Enemy or not is_instance_valid(enemy) or (enemy.has_method("is_dead") and enemy.is_dead):
 			continue
 		
 		var distance = controlled_character.global_position.distance_to(enemy.global_position)
 		
+		# Comprueba si está dentro del rango y es el más cercano hasta ahora
 		if distance <= detection_range and distance < min_distance:
 			min_distance = distance
 			nearest = enemy
+	
+	if nearest:
+		print("🎯 Enemigo más cercano encontrado: ", nearest.name, 
+			  " | Distancia: ", min_distance, 
+			  " | Rango detección: ", detection_range)
+	else:
+		print("❌ No se encontró enemigo en rango (detection_range = ", detection_range, ")")
 	
 	return nearest
 

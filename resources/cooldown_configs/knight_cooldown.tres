@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="CooldownIndicatorConfig" load_steps=2 format=3 uid="uid://dcp370qu6s1s3"]
+
+[ext_resource type="Script" uid="uid://cadbb07pcf45r" path="res://scripts/ui/cooldown/cooldown_indicator_config.gd" id="1_mxw3q"]
+
+[resource]
+script = ExtResource("1_mxw3q")
+type = 1
+offset = Vector2(-120, -120)
+radial_radius = 40.0
+radial_thickness = 6.0
+number_font_size = 25
+pulse_glow_color = Color(0.3019608, 0.03529412, 1, 1)
+ready_animation = 3
+metadata/_custom_type_script = "uid://cadbb07pcf45r"

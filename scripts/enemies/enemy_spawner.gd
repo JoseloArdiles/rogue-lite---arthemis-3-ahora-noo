@@ -2,39 +2,26 @@ extends Node2D
 class_name EnemySpawner
 
 ## Sistema de generación de enemigos con escalado de dificultad
+## 🆕 Ahora sincroniza spawns con clientes SIN call_local
 
 # Escenas de enemigos disponibles
-## Array de escenas de enemigos que pueden ser spawneadas aleatoriamente
 @export var enemy_scenes: Array[PackedScene] = []
 
 # Configuración de spawn
 @export_group("Spawn Settings")
-## Tasa inicial de spawn en enemigos por segundo
 @export var spawn_rate: float = 2.0
-
-## Número máximo de enemigos activos simultáneamente
 @export var max_enemies: int = 50
-
-## Si el sistema de spawn está activado
 @export var spawn_enabled: bool = true
 
 # Distancia desde el borde de la pantalla
 @export_group("Spawn Area")
-## Margen adicional fuera de la pantalla donde spawnear enemigos (en píxeles)
-@export var spawn_margin: float = Constants.SPAWNING.spawn_margin
-
-## Distancia mínima del jugador para spawnear enemigos (en píxeles)
-@export var min_distance_from_player: float = Constants.SPAWNING.min_distance_from_player
+@export var spawn_margin: float = constants.SPAWNING.spawn_margin
+@export var min_distance_from_player: float = constants.SPAWNING.min_distance_from_player
 
 # Dificultad progresiva
 @export_group("Difficulty Scaling")
-## Habilitar aumento automático de dificultad con el tiempo
 @export var enable_difficulty_scaling: bool = true
-
-## Incremento de spawn rate cada minuto (enemigos/segundo)
 @export var spawn_rate_increase: float = 0.1
-
-## Tasa máxima de spawn permitida (enemigos/segundo)
 @export var max_spawn_rate: float = 10.0
 
 # Referencias
@@ -52,21 +39,26 @@ var current_spawn_rate: float = 0.0
 var character_search_attempts: int = 0
 var max_search_attempts: int = 20
 
-#  CRÍTICO: Variable para controlar si este spawner está activo
+# CRÍTICO: Variable para controlar si este spawner está activo
 var is_active: bool = false
 
 func _ready() -> void:
 	add_to_group("enemy_spawner")
 	
-	#  CRÍTICO: Solo activar en servidor o single player
+	# CRÍTICO: Solo activar en servidor o single player
 	if multiplayer.has_multiplayer_peer():
 		if multiplayer.is_server():
 			is_active = true
-			print("EnemySpawner: ACTIVE (Server)")
+			print("╔═══════════════════════════════════════╗")
+			print("  EnemySpawner: ACTIVE (Server)")
+			print("╚═══════════════════════════════════════╝")
 		else:
 			is_active = false
 			set_process(false)
-			print("EnemySpawner: DISABLED (Client)")
+			print("╔═══════════════════════════════════════╗")
+			print("  EnemySpawner: DISABLED (Client)")
+			print("  └─ Will receive enemy syncs from server")
+			print("╚═══════════════════════════════════════╝")
 			return
 	else:
 		is_active = true
@@ -95,14 +87,13 @@ func _ready() -> void:
 	difficulty_timer.timeout.connect(_on_difficulty_timer_timeout)
 	
 	# Inicializar
-	current_spawn_rate = Constants.SPAWNING.base_spawn_rate
+	current_spawn_rate = constants.SPAWNING.base_spawn_rate
 	update_spawn_rate()
 	
 	# Buscar personaje con reintentos
 	call_deferred("_find_active_character_with_retry")
 
 func _find_active_character_with_retry() -> void:
-	# Solo si estamos activos
 	if not is_active:
 		return
 	
@@ -112,9 +103,8 @@ func _find_active_character_with_retry() -> void:
 		_find_active_character()
 		
 		if active_character and is_instance_valid(active_character):
-			print("EnemySpawner: Character found after ", character_search_attempts, " attempts")
+
 			
-			# Iniciar timers ahora que encontramos el personaje
 			if spawn_enabled:
 				spawn_timer.start()
 				if enable_difficulty_scaling:
@@ -128,45 +118,38 @@ func _find_active_character_with_retry() -> void:
 	push_error("EnemySpawner: No se pudo encontrar el personaje después de ", max_search_attempts, " intentos")
 
 func _find_active_character() -> void:
-	# Primero: Usar PlayerManager
 	if has_node("/root/PlayerManager"):
 		var player_manager = get_node("/root/PlayerManager")
 		active_character = player_manager.get_active_character()
 		
 		if active_character and is_instance_valid(active_character):
-			print("EnemySpawner: Found character via PlayerManager: ", active_character.name)
 			return
 	
-	# Segundo: Buscar en grupo
 	var characters = get_tree().get_nodes_in_group("playable_character")
 	
 	if not characters.is_empty():
 		if multiplayer.has_multiplayer_peer():
-			# En multiplayer, buscar cualquier personaje (el servidor necesita un objetivo)
 			for c in characters:
 				if c is Character and not c.is_dead:
 					active_character = c
-					print("EnemySpawner: Found character: ", c.name)
+
 					return
 		else:
-			# Single player
 			if characters[0] is Character:
 				active_character = characters[0]
-				print("EnemySpawner: Found character in single player: ", active_character.name)
+
 				return
 	
 	if character_search_attempts % 5 == 0:
 		print("EnemySpawner: Character not found yet (attempt ", character_search_attempts, ")")
 
 func _process(_delta: float) -> void:
-	# Solo procesar si estamos activos
 	if not is_active:
 		return
 	
 	# Limpiar enemigos muertos
 	current_enemies = current_enemies.filter(func(enemy): return is_instance_valid(enemy))
 	
-	# Re-encontrar personaje si se perdió
 	if not is_instance_valid(active_character):
 		if character_search_attempts < max_search_attempts:
 			call_deferred("_find_active_character")
@@ -188,27 +171,28 @@ func _on_difficulty_timer_timeout() -> void:
 	if enable_difficulty_scaling:
 		increase_difficulty()
 
-#  FUNCIÓN spawn_enemy CORREGIDA
+# 🆕 FUNCIÓN spawn_enemy CORREGIDA Y SINCRONIZADA
 func spawn_enemy() -> void:
-	# Solo el servidor o single player puede spawnear
 	if not is_active:
 		return
 	
 	if enemy_scenes.is_empty():
 		push_error("EnemySpawner: No hay escenas de enemigos asignadas")
 		return
-	
-	# Verificar personaje activo
+
 	if not active_character or not is_instance_valid(active_character):
 		print("EnemySpawner: Cannot spawn - no valid character")
 		return
 	
 	# Seleccionar enemigo aleatorio
-	var enemy_scene = enemy_scenes[randi() % enemy_scenes.size()]
-	var enemy = enemy_scene.instantiate()
+	var enemy_scene_index = randi() % enemy_scenes.size()
+	var enemy_scene = enemy_scenes[enemy_scene_index]
 	
 	# Calcular posición de spawn
 	var spawn_pos = get_random_spawn_position()
+	
+	# Sonido de spawn
+	AudioManager.play_sfx_at_position("enemies/enemy_spawn", spawn_pos, -3.0, "enemy_spawn")	
 	
 	# Verificar distancia del personaje
 	var attempts = 0
@@ -216,21 +200,78 @@ func spawn_enemy() -> void:
 		spawn_pos = get_random_spawn_position()
 		attempts += 1
 	
-	enemy.global_position = spawn_pos
-	
 	# Asignar nombre único
 	var enemy_id = "enemy_" + str(enemies_spawned)
-	enemy.name = enemy_id
 	
-	# Agregar al mundo
-	get_parent().add_child(enemy, true)
+	# 🆕 Spawnear localmente
+	var enemy = _spawn_enemy_local(enemy_scene, spawn_pos, enemy_id)
+	
+	if not enemy:
+		return
+	
+	# 🆕 Sincronizar con clientes (SIN call_local)
+	if multiplayer.has_multiplayer_peer():
+		_sync_enemy_spawn_to_clients(enemy_scene_index, spawn_pos, enemy_id)
 	
 	# Agregar a la lista
 	current_enemies.append(enemy)
 	enemies_spawned += 1
 	
 	if enemies_spawned % 10 == 0:
-		print("EnemySpawner: ", enemies_spawned, " enemies spawned | Active: ", current_enemies.size())
+		print("🔴 EnemySpawner: ", enemies_spawned, " enemies spawned | Active: ", current_enemies.size())
+
+# 🆕 Spawnear enemigo localmente (sin RPC)
+func _spawn_enemy_local(enemy_scene: PackedScene, spawn_pos: Vector2, enemy_id: String) -> Enemy:
+	var enemy = enemy_scene.instantiate()
+	enemy.global_position = spawn_pos
+	enemy.name = enemy_id
+	
+	# Agregar al mundo
+	get_parent().add_child(enemy, true)
+	
+	return enemy
+
+# 🆕 HELPER: Enviar RPC solo a clientes (sin call_local)
+func _sync_enemy_spawn_to_clients(
+	enemy_scene_index: int,
+	spawn_pos: Vector2,
+	enemy_id: String
+) -> void:
+	# Enviar a TODOS los peers conectados (excepto nosotros)
+	for connected_peer in multiplayer.get_peers():
+		sync_enemy_spawn.rpc_id(connected_peer, enemy_scene_index, spawn_pos, enemy_id)
+
+# 🆕 RPC: Sincronizar spawn de enemigo con clientes (SIN call_local)
+@rpc("authority", "reliable")
+func sync_enemy_spawn(enemy_scene_index: int, spawn_pos: Vector2, enemy_id: String) -> void:
+	# 🔴 IMPORTANTE: Solo los clientes ejecutan esto
+	if multiplayer.is_server():
+		print("📥 [SERVER] Ignoring own RPC sync_enemy_spawn (no call_local)")
+		return
+	
+	print("📥 [CLIENT] Received enemy spawn: ", enemy_id)
+	
+	# Verificar índice válido
+	if enemy_scene_index < 0 or enemy_scene_index >= enemy_scenes.size():
+		push_error("Invalid enemy scene index: ", enemy_scene_index)
+		return
+	
+	# Spawnear enemigo localmente en el cliente
+	var enemy_scene = enemy_scenes[enemy_scene_index]
+	var enemy = _spawn_enemy_local(enemy_scene, spawn_pos, enemy_id)
+	
+	if enemy:
+		print("  └─ [CLIENT] Enemy spawned as visual proxy: ", enemy_id)
+
+# 🆕 RPC: Sincronizar muerte de enemigo
+@rpc("authority", "reliable")
+func sync_enemy_death(enemy_id: String) -> void:
+	print("📥 Received sync_enemy_death: ", enemy_id)
+	
+	# Buscar y eliminar el enemigo
+	var enemy_node = get_node_or_null("../" + enemy_id)
+	if enemy_node and is_instance_valid(enemy_node):
+		enemy_node.queue_free()
 
 func get_random_spawn_position() -> Vector2:
 	var viewport_size = get_viewport_rect().size
@@ -320,11 +361,27 @@ func clear_all_enemies() -> void:
 	if not is_active:
 		return
 	
+	# 🆕 Sincronizar limpieza con clientes
+	if multiplayer.has_multiplayer_peer():
+		for connected_peer in multiplayer.get_peers():
+			sync_clear_all_enemies.rpc_id(connected_peer)
+	
+	# Limpiar localmente
+	_clear_enemies_local()
+
+# 🆕 Limpiar enemigos localmente
+func _clear_enemies_local() -> void:
 	for enemy in current_enemies:
 		if is_instance_valid(enemy):
 			enemy.queue_free()
 	current_enemies.clear()
-	print("All enemies cleared")
+	print("All enemies cleared locally")
+
+# 🆕 RPC: Sincronizar limpieza de enemigos
+@rpc("authority", "reliable")
+func sync_clear_all_enemies() -> void:
+	print("📥 [CLIENT] Received sync_clear_all_enemies")
+	_clear_enemies_local()
 
 func set_spawn_rate(new_rate: float) -> void:
 	if not is_active:
@@ -341,13 +398,11 @@ func _input(event: InputEvent) -> void:
 	if not is_active:
 		return
 	
-	# F1 para spawnear manualmente
 	if event.is_action_pressed("ui_home"):
 		if active_character and is_instance_valid(active_character):
 			spawn_enemy()
 		else:
 			print("Cannot spawn - no valid character")
 	
-	# F2 para limpiar enemigos
 	if event.is_action_pressed("ui_end"):
 		clear_all_enemies()

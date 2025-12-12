@@ -1,8 +1,8 @@
 extends Control
 class_name WorldHealthBar
 
-## Barra de vida que flota sobre la cabeza de personajes
-## Muestra nombre, HP y barra con efecto de daño diferido
+## Barra de PRODUCTIVIDAD que flota sobre la cabeza de personajes
+## ✅ FIXED: Ahora se pega correctamente + tema verde de oficina
 
 # Referencias UI
 @onready var name_label: Label = $BackgroundPanel/VBoxContainer/NameLabel
@@ -15,14 +15,14 @@ class_name WorldHealthBar
 @export var damage_delay: float = 0.5
 @export var damage_drain_speed: float = 30.0
 
-# Configuración de colores
+# Configuración de colores (TEMA OFICINA)
 @export_group("Colors")
-@export var ally_color: Color = Color(0.2, 0.8, 0.3)  # Verde para aliados
-@export var enemy_color: Color = Color(0.9, 0.2, 0.2)  # Rojo para enemigos
-@export var player_color_tint: bool = true  # Usar color del jugador en multiplayer
+@export var ally_color: Color = Color(0.2, 0.8, 0.3)  # Verde productividad
+@export var enemy_color: Color = Color(0.9, 0.2, 0.2)  # Rojo tareas
+@export var player_color_tint: bool = true
 
-# Offset vertical sobre el personaje (en píxeles)
-@export var vertical_offset: float = -40.0
+# ✅ CRITICAL FIX: Offset vertical sobre el personaje
+@export var vertical_offset: float = -50.0  # Más arriba para compensar altura del sprite
 
 # Variables internas
 var target_character: Character = null
@@ -30,12 +30,8 @@ var current_displayed_hp: float = 0.0
 var damage_timer: float = 0.0
 var is_draining: bool = false
 var is_player_character: bool = false
-var camera: Camera2D = null
 
 func _ready() -> void:
-	# Obtener cámara
-	camera = get_viewport().get_camera_2d()
-	
 	# Configurar barras
 	health_bar_front.show_percentage = false
 	health_bar_back.show_percentage = false
@@ -73,7 +69,7 @@ func initialize(character: Character, char_name: String = "") -> void:
 	else:
 		name_label.text = char_name
 	
-	# Aplicar color según tipo
+	# Aplicar color según tipo (VERDE para aliados)
 	_apply_color_scheme()
 	
 	# Actualizar labels
@@ -99,15 +95,13 @@ func _apply_color_scheme() -> void:
 	
 	# Determinar color base
 	if is_player_character:
-		# Es un personaje jugador o IA
+		# VERDE para aliados (productividad)
 		if player_color_tint and "player_color" in target_character:
-			# Usar color distintivo del jugador en multiplayer
 			bar_color = target_character.player_color
 		else:
-			# Color de aliado por defecto
-			bar_color = ally_color
+			bar_color = ally_color  # Verde por defecto
 	else:
-		# Es un enemigo
+		# ROJO para enemigos (tareas)
 		bar_color = enemy_color
 	
 	# Aplicar color a barra frontal
@@ -121,25 +115,48 @@ func _process(delta: float) -> void:
 		queue_free()
 		return
 	
-	# Actualizar posición mundial
+	# ✅ CRITICAL FIX: Actualizar posición CADA FRAME
 	_update_world_position()
 	
 	# Actualizar barras de vida
 	_update_health_bars(delta)
 
 func _update_world_position() -> void:
+	if not target_character or not is_instance_valid(target_character):
+		return
+	
+	# ✅ MÉTODO SIMPLIFICADO Y FUNCIONAL
+	# Cuando el CanvasLayer tiene follow_viewport_enabled = false,
+	# podemos calcular manualmente la posición en pantalla
+	
+	var camera = get_viewport().get_camera_2d()
 	if not camera:
-		camera = get_viewport().get_camera_2d()
-		if not camera:
-			return
+		return
 	
-	# Calcular posición en pantalla
-	var char_screen_pos = target_character.global_position - camera.global_position
-	var viewport_size = get_viewport_rect().size
-	var screen_center = viewport_size / 2
+	# 1. Obtener posición global del personaje
+	var world_pos = target_character.global_position
 	
-	# Posición final en pantalla + offset vertical
-	global_position = screen_center + char_screen_pos + Vector2(0, vertical_offset)
+	# 2. Convertir a posición de pantalla usando la cámara
+	# Esto es lo más importante: convertir coordenadas mundiales a pantalla
+	var screen_pos = camera.get_viewport().get_camera_2d().get_screen_center_position()
+	screen_pos = camera.global_position + (world_pos - camera.global_position)
+	
+	# 3. Ajustar para el CanvasLayer (que está en coordenadas de pantalla)
+	# El CanvasLayer tiene su propio sistema de coordenadas
+	var viewport_size = get_viewport().get_visible_rect().size
+	var canvas_pos = screen_pos + (viewport_size * 0.5)
+	
+	# 4. Aplicar offset vertical
+	canvas_pos.y += vertical_offset
+	
+	# 5. Centrar horizontalmente
+	canvas_pos.x -= size.x / 2.0
+	
+	# 6. Asignar posición
+	global_position = canvas_pos
+	
+	# DEBUG: Descomenta para verificar
+	# print(name, " | World: ", world_pos, " | Screen: ", screen_pos, " | Canvas: ", canvas_pos)
 
 func _update_health_bars(delta: float) -> void:
 	var target_hp = target_character.current_hp

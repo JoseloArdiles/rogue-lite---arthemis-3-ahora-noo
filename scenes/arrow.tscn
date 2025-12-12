@@ -1,11 +1,11 @@
 [gd_scene load_steps=4 format=3 uid="uid://b8tu1yhc3qggd"]
 
 [ext_resource type="Script" uid="uid://bveu3qmub3h36" path="res://scripts/combat/arrow.gd" id="1_23jat"]
-[ext_resource type="Texture2D" uid="uid://c471fx1g8fp1x" path="res://assets/heroes/arrow.png" id="2_q8ifc"]
+[ext_resource type="Texture2D" uid="uid://c0kjrruuatoq2" path="res://assets/RANGO (LAPICERA)/ARMA LAPICERO/LAPICERO1.png" id="2_23jat"]
 
 [sub_resource type="CapsuleShape2D" id="CapsuleShape2D_23jat"]
-radius = 1.9995873
-height = 15.996697
+radius = 3.0197046
+height = 41.95068
 
 [node name="arrow" type="Area2D"]
 collision_layer = 32
@@ -14,9 +14,10 @@ script = ExtResource("1_23jat")
 
 [node name="Sprite2D" type="Sprite2D" parent="."]
 texture_filter = 1
-position = Vector2(0, -1)
-rotation = -5.5079584
-texture = ExtResource("2_q8ifc")
+position = Vector2(-0.57078683, -0.4174822)
+rotation = -4.730876
+scale = Vector2(0.06, 0.06)
+texture = ExtResource("2_23jat")
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="."]
 position = Vector2(-1.0000002, 2.3841858e-07)

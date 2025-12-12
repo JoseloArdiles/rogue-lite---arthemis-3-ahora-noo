@@ -2,14 +2,15 @@ extends Resource
 class_name LevelGeneratorConfig
 
 ## Configuration resource for procedural level generation
-## All parameters are exposed for inspector editing
+## ✅ FIXED: Método validate() completo
 
 # ==================== ENUMS ====================
 
 enum GenerationMethod {
 	NOISE = 0,
 	CELLULAR_AUTOMATA = 1,
-	GRID_BASED = 2
+	GRID_BASED = 2,
+	OFFICE_LAYOUT = 3
 }
 
 enum TransitionType {
@@ -25,6 +26,19 @@ enum TransitionAnimation {
 	SPIN = 3
 }
 
+enum DoorPosition {
+	RIGHT = 0,
+	LEFT = 1,
+	TOP = 2,
+	BOTTOM = 3,
+	RANDOM = 4
+}
+
+enum TransitionMode {
+	TELEPORT = 0,
+	SMOOTH = 1
+}
+
 # ==================== GENERAL ====================
 
 @export_group("General Settings")
@@ -32,48 +46,48 @@ enum TransitionAnimation {
 @export var use_seeding: bool = true
 @export var enable_procedural: bool = true
 
+# ==================== 🏢 OFFICE LAYOUT SETTINGS ====================
+
+@export_group("Office Layout (NEW)")
+@export var use_office_layout: bool = true
+@export var office_tile_config_path: String = "res://office_tile_config.tres"
+@export_range(0.1, 1.0) var office_room_density: float = 0.6
+@export_range(4, 10) var office_hallway_width: int = 6
+@export_range(0.0, 1.0) var office_private_room_chance: float = 0.3
+@export_range(0.0, 1.0) var office_meeting_room_chance: float = 0.2
+@export_range(1, 5) var office_room_spacing: int = 2
+
 # ==================== WORLD SIZE ====================
 
 @export_group("World Size")
-@export var base_level_width: int = 80
-@export var base_level_height: int = 60
+@export var base_level_width: int = 120
+@export var base_level_height: int = 67
 @export var width_per_player: int = 20
 @export var height_per_player: int = 15
-@export var min_level_width: int = 60
-@export var max_level_width: int = 150
-@export var min_level_height: int = 45
+@export var min_level_width: int = 100
+@export var max_level_width: int = 200
+@export var min_level_height: int = 60
 @export var max_level_height: int = 120
 @export var tile_size: int = 16
 
-# ==================== GENERATION ALGORITHM ====================
+# ==================== LEVEL BOUNDARIES ====================
 
-@export_group("Generation Algorithm")
-@export var generation_method: GenerationMethod = GenerationMethod.NOISE
-@export var noise_scale: float = 50.0
-@export var noise_threshold: float = 0.45
-@export var cellular_automata_iterations: int = 4
-@export var cellular_automata_death_limit: int = 3
-@export var cellular_automata_birth_limit: int = 4
-
-# ==================== TERRAIN FEATURES ====================
-
-@export_group("Terrain Features")
-@export var enable_safe_zones: bool = true
-@export var safe_zone_radius: float = 150.0
-@export var safe_zone_count: int = 1
-@export var safe_zone_at_spawn: bool = true
-
-@export var enable_obstacles: bool = true
-@export var obstacle_density: float = 0.15
-@export var min_obstacle_size: int = 3
-@export var max_obstacle_size: int = 8
+@export_group("Level Boundaries")
+@export var create_enclosed_area: bool = true
+@export_range(1, 5) var wall_thickness: int = 2
+@export var add_inner_wall_layer: bool = false
+@export var door_position: DoorPosition = DoorPosition.RIGHT
+@export_range(2, 6) var door_opening_size: int = 3
 
 # ==================== DESTRUCTIBLE OBJECTS ====================
 
 @export_group("Destructible Objects")
 @export var enable_destructibles: bool = true
 @export var destructible_density: float = 0.08
-@export var destructible_object_scene: String = ""
+@export var destructible_desk_scene: String = "res://scenes/level_objects/mesa.tscn"
+@export var destructible_chair_scene: String = "res://scenes/level_objects/silla.tscn"
+@export var destructible_door_scene: String = "res://scenes/level_objects/puerta.tscn"
+@export var destructible_object_scene: String = "res://scenes/level_objects/mesa.tscn"
 @export var destructible_min_clusters: int = 2
 @export var destructible_max_clusters: int = 6
 @export var destructibles_per_cluster: int = 3
@@ -93,7 +107,7 @@ enum TransitionAnimation {
 
 @export_group("Tileset Configuration")
 @export var tileset: TileSet = null
-@export var use_tileset: bool = false
+@export var use_tileset: bool = true
 @export var default_tile_layer: int = 0
 @export var floor_tile_id: int = 0
 @export var wall_tile_id: int = 5
@@ -108,6 +122,9 @@ enum TransitionAnimation {
 @export var transition_animation_type: TransitionAnimation = TransitionAnimation.FADE
 @export var spawn_transition_portal: bool = true
 @export var portal_animation_enabled: bool = true
+@export var transition_mode: TransitionMode = TransitionMode.SMOOTH
+@export_range(50.0, 300.0) var transition_attract_radius: float = 150.0
+@export_range(100.0, 1000.0) var transition_attract_force: float = 400.0
 
 # ==================== MULTIPLAYER ====================
 
@@ -137,20 +154,23 @@ enum TransitionAnimation {
 @export_range(0.5, 2.0) var obstacle_multiplier: float = 1.0
 @export_range(0.5, 2.0) var destructible_multiplier: float = 1.0
 
-# ==================== VISUAL PLACEHOLDERS ====================
+# ==================== COLLISION LAYERS ====================
 
-@export_group("Placeholder Graphics (No Tileset)")
-@export var use_placeholder_graphics: bool = true
-@export var placeholder_floor_color: Color = Color(0.78, 0.76, 0.74, 1.0)
-@export var placeholder_wall_color: Color = Color(0.3, 0.3, 0.3, 1.0)
-@export var placeholder_obstacle_color: Color = Color(0.5, 0.5, 0.5, 1.0)
-@export var placeholder_safe_zone_color: Color = Color(0.3, 0.8, 0.3, 0.2)
-@export var placeholder_grid_enabled: bool = true
-@export var placeholder_grid_color: Color = Color(0.5, 0.5, 0.5, 0.2)
+@export_group("Collision Configuration")
+@export var auto_setup_collisions: bool = true
+@export var wall_collision_layer: int = 1
+@export var furniture_collision_layer: int = 1
+@export var furniture_collision_mask: int = 6
+
+# ==================== NAVIGATION ====================
+
+@export_group("Navigation Settings")
+@export var auto_generate_navigation: bool = true
+@export var update_existing_navigation: bool = true
+@export var navigation_margin: float = 8.0
 
 # ==================== HELPER METHODS ====================
 
-## Calculate final level dimensions based on player count
 func get_level_dimensions(player_count: int = 1) -> Vector2i:
 	var width = base_level_width
 	var height = base_level_height
@@ -164,23 +184,19 @@ func get_level_dimensions(player_count: int = 1) -> Vector2i:
 	
 	return Vector2i(width, height)
 
-## Get level size in pixels
 func get_level_size_pixels(player_count: int = 1) -> Vector2:
 	var dims = get_level_dimensions(player_count)
 	return Vector2(dims.x * tile_size, dims.y * tile_size)
 
-## Duplicate for creating variations
 func duplicate_config() -> LevelGeneratorConfig:
 	var new_config = LevelGeneratorConfig.new()
 	
-	# Copy all properties
 	for property in get_property_list():
 		if property.usage & PROPERTY_USAGE_STORAGE:
 			new_config.set(property.name, get(property.name))
 	
 	return new_config
 
-## Create a copy with modified difficulty
 func create_difficulty_variant(new_difficulty: int) -> LevelGeneratorConfig:
 	var variant = duplicate_config()
 	variant.difficulty_level = new_difficulty
@@ -189,14 +205,23 @@ func create_difficulty_variant(new_difficulty: int) -> LevelGeneratorConfig:
 	variant.destructible_multiplier = 1.0
 	return variant
 
-## Validate configuration
+## ✅ FIXED: Método validate() completo con return
 func validate() -> bool:
 	if base_level_width < 20 or base_level_height < 20:
 		push_warning("Level too small!")
 		return false
 	
-	if noise_threshold < 0.0 or noise_threshold > 1.0:
-		push_warning("Invalid noise threshold!")
+	if tile_size <= 0:
+		push_error("Invalid tile_size: ", tile_size)
 		return false
 	
+	if min_level_width > max_level_width:
+		push_error("min_level_width cannot be greater than max_level_width")
+		return false
+	
+	if min_level_height > max_level_height:
+		push_error("min_level_height cannot be greater than max_level_height")
+		return false
+	
+	# ✅ Todo válido
 	return true

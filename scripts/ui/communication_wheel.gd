@@ -116,7 +116,7 @@ func open_wheel() -> void:
 	if available_messages.is_empty():
 		print("No messages available. Set character type first.")
 		return
-	
+	AudioManager.play_sfx("communication/wheel_open", -3.0)
 	is_open = true
 	visible = true
 	
@@ -136,7 +136,7 @@ func open_wheel() -> void:
 func close_wheel() -> void:
 	is_open = false
 	hovered_index = -1
-	
+	AudioManager.play_sfx("communication/wheel_close", -3.0)
 	#  NUEVO: Ocultar typing indicator
 	_hide_typing_indicator()
 	
@@ -235,7 +235,7 @@ func clear_message_buttons() -> void:
 func update_hover(mouse_pos: Vector2) -> void:
 	var center = size / 2
 	var distance = mouse_pos.distance_to(center)
-	
+	AudioManager.play_sfx("communication/wheel_hover", -3.0)
 	if distance < 40:
 		hovered_index = -1
 		reset_all_buttons()

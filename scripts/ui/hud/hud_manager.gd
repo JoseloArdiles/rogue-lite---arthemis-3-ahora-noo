@@ -2,18 +2,18 @@ extends CanvasLayer
 class_name HUDManager
 
 ## Manager central del HUD y sistemas de comunicación
-## Orquesta todos los subsistemas: overhead, chat, pings, emotes, etc.
 
 # ==================== CONFIGURACIÓN ====================
 
 @export var comm_config: CommunicationConfig
 
 # ==================== REFERENCIAS A NODOS ====================
-
-@onready var health_bar: HealthBar = $HealthBar
-@onready var round_ui: Control = $RoundUI
+@onready var boss_health_bar_container: Control = get_node_or_null("BossHealthBarContainer")
 @onready var communication_wheel: CommunicationWheel = $CommunicationWheel
 @onready var message_display: MessageDisplay = $MessageDisplay
+@onready var status_label: Label = get_node_or_null("StatusLabel")
+var player_stats_display: PlayerStatsDisplay = null
+var office_round_display: OfficeRoundDisplay = null
 
 # ==================== SISTEMAS DE COMUNICACIÓN ====================
 
@@ -25,7 +25,7 @@ var emote_system: EmoteSystem
 var active_character: Character = null
 var quick_response_scene: PackedScene = preload("res://scenes/ui/communication/quick_response.tscn")
 
-# ✨ NUEVO: Sistema de derribado
+# ✨ Sistema de derribado
 var downed_system: DownedSystem = null
 var downed_indicator_label: Label = null
 
@@ -45,21 +45,23 @@ func _ready() -> void:
 	add_to_group("hud_manager")
 	add_to_group("ui_layer")
 	
+	_create_office_ui()
+	
 	# Inicializar sistemas de comunicación
 	_setup_communication_systems()
 	
-	#  NUEVO: Conectar a señal del main para recibir personaje spawneado
+	# Conectar a señal del main para recibir personaje spawneado
 	var main_scene = get_tree().current_scene
 	if main_scene and main_scene.has_signal("character_spawned"):
 		main_scene.character_spawned.connect(_on_character_spawned)
 		print("HUDManager: Listening for character spawn...")
 	else:
 		# Fallback: buscar inmediatamente
-		call_deferred("_find_active_character")
+		print("HUDManager: No spawn signal found, using fallback search")
+		_find_active_character_with_retry()
 	
 	print("HUDManager initialized with config")
 	
-	# ✨ NUEVO: Buscar sistema de derribado
 	downed_system = get_tree().get_first_node_in_group("downed_system")
 	
 	if downed_system:
@@ -73,6 +75,59 @@ func _ready() -> void:
 			_create_downed_indicator()
 		
 		print("HUDManager connected to DownedSystem")
+	_create_boss_health_container()	
+
+func _find_active_character_with_retry() -> void:
+	if active_character:
+		return
+	
+	# Intentar varias veces (útil si el personaje se crea después del HUD)
+	for i in range(10):
+		await get_tree().create_timer(0.5).timeout
+		_find_active_character()
+		if active_character:
+			break
+	
+	if not active_character:
+		push_error("HUDManager: No active character found after 5 seconds")
+		
+func _create_office_ui() -> void:
+	# PlayerStatsDisplay (TOP LEFT) - Cargar desde escena
+	var player_stats_display_scene = preload("res://scenes/ui/hud/player_stats_display.tscn")
+	player_stats_display = player_stats_display_scene.instantiate()
+	player_stats_display.name = "PlayerStatsDisplay"
+	add_child(player_stats_display)
+	
+	# Esperar a que la escena esté completamente lista
+	await get_tree().process_frame
+	
+	# Posicionar después de que esté listo
+	player_stats_display.position = Vector2(16, 16)
+	
+	# OfficeRoundDisplay (TOP CENTER) - Cargar desde escena
+	var office_round_display_scene = preload("res://scenes/ui/hud/office_round_display.tscn")
+	office_round_display = office_round_display_scene.instantiate()
+	office_round_display.name = "OfficeRoundDisplay"
+	add_child(office_round_display)
+	
+	# Esperar a que la escena esté completamente lista
+	await get_tree().process_frame
+	
+	# CORREGIDO: Centrar horizontalmente usando anclaje
+	office_round_display.anchor_left = 0.5
+	office_round_display.anchor_right = 0.5
+	office_round_display.anchor_top = 0.0
+	office_round_display.anchor_bottom = 0.0
+	
+	# Establecer tamaño y posición
+	office_round_display.offset_left = -200  # Mitad del ancho deseado (400/2)
+	office_round_display.offset_right = 200  # Mitad del ancho deseado (400/2)
+	office_round_display.offset_top = 16
+	office_round_display.offset_bottom = 16 + 80  # Altura de 80px
+	
+	# Asegurar que no tenga escala
+	office_round_display.scale = Vector2.ONE
+	
 
 func _setup_communication_systems() -> void:
 	# Chat Log
@@ -130,11 +185,10 @@ func _create_emote_system() -> void:
 
 # ==================== CHARACTER SETUP ====================
 
-##  NUEVO: Callback cuando spawne un personaje
 func _on_character_spawned(character: Character) -> void:
 	# Solo tomar el primer personaje local/controlable
 	if active_character:
-		return  # Ya tenemos uno
+		return
 	
 	# Verificar si es el personaje del jugador local
 	if multiplayer.has_multiplayer_peer():
@@ -146,24 +200,20 @@ func _on_character_spawned(character: Character) -> void:
 		if not character.is_in_group("ai_character"):
 			_set_active_character(character)
 
-##  NUEVO: Configurar personaje activo
 func _set_active_character(character: Character) -> void:
 	active_character = character
 	
 	# Configurar todos los sistemas del personaje
 	_setup_character_systems()
 	
-	print(" HUDManager: Active character set to ", active_character.name)
-
-## Fallback: buscar personaje si no se recibió señal
+	print("✅ HUDManager: Active character set to ", active_character.name)
 func _find_active_character() -> void:
-	# Si ya tenemos personaje, no buscar
 	if active_character:
 		return
 	
 	await get_tree().create_timer(0.5).timeout
 	
-	# CAMBIADO: Usar PlayerManager si está disponible
+	# Usar PlayerManager si está disponible
 	if has_node("/root/PlayerManager"):
 		var player_manager = get_node("/root/PlayerManager")
 		active_character = player_manager.get_active_character()
@@ -172,21 +222,26 @@ func _find_active_character() -> void:
 	if not active_character:
 		if multiplayer.has_multiplayer_peer():
 			var local_id = multiplayer.get_unique_id()
+			# Buscar por nombre (ID)
 			active_character = get_node_or_null("/root/main/" + str(local_id))
 			
+			# Buscar en todos los nodos del árbol
 			if not active_character:
 				var characters = get_tree().get_nodes_in_group("playable_character")
 				for c in characters:
-					if c.name == str(local_id):
+					if c.name == str(local_id) or (c.is_local_player and not c.is_ai_controlled):
 						active_character = c
 						break
 		else:
-			# Modo single player - buscar cualquier personaje jugable NO IA
+			# Single player: buscar personaje que NO sea IA
 			var characters = get_tree().get_nodes_in_group("playable_character")
 			for c in characters:
-				if not c.is_in_group("ai_character"):
+				if not c.is_in_group("ai_character") and c.is_local_player:
 					active_character = c
 					break
+			# Si no encontramos, tomar el primero
+			if not active_character and characters.size() > 0:
+				active_character = characters[0]
 	
 	if active_character:
 		_set_active_character(active_character)
@@ -194,10 +249,15 @@ func _find_active_character() -> void:
 		push_error("HUDManager: No active character found")
 
 func _setup_character_systems() -> void:
-	# Health Bar
-	if health_bar:
-		health_bar.initialize(active_character)
-		print("  → Health bar initialized for: ", active_character.name)
+	if player_stats_display:
+		await get_tree().process_frame
+		
+		# Verificar si tiene el método initialize
+		if player_stats_display.has_method("initialize"):
+			player_stats_display.initialize(active_character)
+			print("  → PlayerStatsDisplay initialized for: ", active_character.name)
+		else:
+			push_error("PlayerStatsDisplay doesn't have initialize method!")
 	
 	# Communication Wheel
 	_setup_communication_wheel()
@@ -209,7 +269,6 @@ func _setup_character_systems() -> void:
 	# Emote System
 	if emote_system:
 		emote_system.set_controlled_character(active_character)
-
 func _setup_communication_wheel() -> void:
 	if not communication_wheel:
 		print("Warning: CommunicationWheel not found")
@@ -245,7 +304,7 @@ func _setup_communication_wheel() -> void:
 # ==================== PROCESS ====================
 
 func _process(_delta: float) -> void:
-	# ✨ NUEVO: Actualizar contador de derribados
+	# ✨ Actualizar contador de derribados
 	if downed_system and downed_indicator_label:
 		_update_downed_indicator()
 
@@ -325,7 +384,6 @@ func _on_quick_response_sent(response: String) -> void:
 func _on_ping_created(position: Vector2, player_name: String) -> void:
 	print("Ping created by ", player_name, " at ", position)
 	
-	# Opcional: Mostrar mensaje en chat
 	if chat_log:
 		chat_log.add_message(player_name, "📍 Ping!", "common")
 
@@ -338,11 +396,10 @@ func _on_emote_played(emote_name: String) -> void:
 # ==================== HELPERS ====================
 
 func _get_emoji_for_message(message: String) -> String:
-	# Mapear mensajes a emojis
 	if "Gracias" in message:
 		return "🙏"
 	elif "Buen trabajo" in message:
-		return "👏"
+		return "👍"
 	elif "Cuidado" in message:
 		return "⚠️"
 	elif "Sígueme" in message:
@@ -379,7 +436,6 @@ func get_active_character() -> Character:
 
 # ==================== ✨ SISTEMA DE DERRIBADO ====================
 
-# ✨ NUEVO: Crear indicador de aliados derribados
 func _create_downed_indicator() -> void:
 	downed_indicator_label = Label.new()
 	add_child(downed_indicator_label)
@@ -410,32 +466,59 @@ func _update_downed_indicator() -> void:
 		downed_indicator_label.visible = true
 		downed_indicator_label.text = "💀 Aliados derribados: " + str(downed_count)
 		
-		# Parpadeo si está configurado
 		if downed_system.config.blink_downed_healthbars:
 			var blink = sin(Time.get_ticks_msec() / 1000.0 * downed_system.config.blink_speed * PI)
 			downed_indicator_label.modulate.a = 0.5 + (blink * 0.5)
 	else:
 		downed_indicator_label.visible = false
 
-# ✨ NUEVO: Callbacks de señales
 func _on_character_downed(character: Character) -> void:
 	print("HUD: ", character.name, " has been downed!")
-	
-	# Efecto visual/sonido (opcional)
-	# Si tienes sistema de audio, reproducir sonido aquí
 
 func _on_character_revived(character: Character) -> void:
 	print("HUD: ", character.name, " has been revived!")
-	
-	# Efecto visual/sonido (opcional)
 
 func _on_all_players_downed() -> void:
 	print("HUD: All players downed!")
 	
-	# Mostrar mensaje de advertencia
 	if message_display and message_display.has_method("display_message"):
 		message_display.display_message(
 			"¡TODO EL EQUIPO DERRIBADO!",
 			"SISTEMA",
 			"common"
 		)
+func _create_boss_health_container() -> void:
+	# Crear contenedor para la barra del jefe
+	var container = Control.new()
+	container.name = "BossHealthBarContainer"
+	add_child(container)
+	
+	# Posicionar en la parte inferior central
+	container.anchor_left = 0.0
+	container.anchor_right = 1.0
+	container.anchor_top = 1.0
+	container.anchor_bottom = 1.0
+	container.offset_left = 0.0
+	container.offset_right = 0.0
+	container.offset_top = -120.0  # 120px arriba del fondo
+	container.offset_bottom = 0.0
+	
+	print("✅ Boss health container created")
+	
+func show_boss_phase_change(phase: int, subtitle: String) -> void:
+	
+	if message_display and message_display.has_method("display_message"):
+		message_display.display_message(
+			"⚠️ BOSS PHASE " + str(phase) + "!",
+			"SYSTEM",
+			"common"
+		)
+	# Mostrar notificación especial
+	if status_label:
+		status_label.text = "BOSS ENRAGED: " + subtitle
+		status_label.modulate = Color(1.0, 0.3, 0.0)
+
+		var tween = create_tween()
+		tween.set_loops(3)
+		tween.tween_property(status_label, "modulate:a", 0.3, 0.3)
+		tween.tween_property(status_label, "modulate:a", 1.0, 0.3)

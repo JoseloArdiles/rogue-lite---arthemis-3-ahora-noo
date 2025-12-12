@@ -111,8 +111,6 @@ func _on_healed(_amount: int) -> void:
 	pass
 
 # ==================== ✨ SISTEMA DE DAÑO MEJORADO ====================
-
-## Sistema de daño sincronizado con efectos visuales y sistema de derribado
 ## Sistema de daño sincronizado con efectos visuales y sistema de derribado
 func take_damage(amount: int, direction: Vector2, force: int) -> void:
 	print("🩸 ", name, " taking damage: ", amount, " | Current HP: ", current_hp)
@@ -148,14 +146,25 @@ func take_damage(amount: int, direction: Vector2, force: int) -> void:
 		damaged.emit(amount)
 		health_changed.emit(current_hp, combat_stats.max_hp)
 		
+		# ✅ CORREGIDO: Calcular is_critical una sola vez
+		var is_critical = _is_critical_hit(amount)
+		
 		# ✨ Efectos visuales de daño
 		if hit_effects and VFXManager:
-			var is_critical = _is_critical_hit(amount)
-			
 			if is_critical:
 				VFXManager.critical_damage_effect(self, amount, hit_effects)
 			else:
 				VFXManager.damage_effect(self, amount, hit_effects)
+		
+		# 🎯 SONIDO ESPACIAL DE IMPACTO
+		var impact_sound = "impact/hit_critical" if is_critical else "impact/hit_heavy"
+		
+		AudioManager.play_sfx_at_position(
+			impact_sound,
+			global_position,
+			AudioManager.config.impact_volume_modifier,
+			"impact"
+		)
 		
 		# Sincronizar daño con otros jugadores
 		if multiplayer.has_multiplayer_peer():
@@ -171,10 +180,12 @@ func take_damage(amount: int, direction: Vector2, force: int) -> void:
 	# Permitir personalización del daño
 	_on_damage_taken(amount, direction, force)
 	
-	#  CRÍTICO: Verificar muerte o derribado SOLO en autoridad
+	# 🔴 CRÍTICO: Verificar muerte o derribado SOLO en autoridad
 	if is_authority and current_hp <= 0:
 		print("   ⚠️ HP reached 0, calling _handle_death_or_downed()")
 		_handle_death_or_downed()
+
+
 
 ##  Manejar muerte o derribado
 func _handle_death_or_downed() -> void:

@@ -34,6 +34,16 @@ func _ready() -> void:
 	health_bar_front.modulate = Color(0.9, 0.2, 0.2)  # Rojo intenso
 	health_bar_back.modulate = Color(1.0, 0.9, 0.0)   # Amarillo
 	
+	# 🆕 POSICIONAR EN LA PARTE INFERIOR DE LA PANTALLA
+	anchor_left = 0.0
+	anchor_right = 1.0
+	anchor_top = 1.0       # Anclar a la parte inferior
+	anchor_bottom = 1.0
+	offset_left = 250.0     # Margen izquierdo de 50px
+	offset_right = -250.0   # Margen derecho de 50px
+	offset_top = -120.0    # 120px arriba desde el fondo
+	offset_bottom = 0.0    # En el fondo
+	
 	# Ocultar hasta que se inicialice
 	visible = false
 	
@@ -90,12 +100,15 @@ func initialize(boss: Character, boss_name: String = "") -> void:
 
 func _play_intro_animation() -> void:
 	# Aparecer desde arriba
-	position.y = -100
+	modulate.a = 0.0
+	position.y = 100
+	scale = Vector2(1.0, 0.5)
 	visible = true
 	
 	var tween = create_tween()
-	tween.set_ease(Tween.EASE_OUT)
-	tween.set_trans(Tween.TRANS_BACK)
+	tween.set_parallel(true)
+	tween.tween_property(self, "modulate:a", 1.0, 0.8)
+	tween.tween_property(self, "scale", Vector2(1.0, 1.0), 0.8).set_trans(Tween.TRANS_BACK)
 	tween.tween_property(self, "position:y", 0, 0.8)
 	
 	# Efecto de pulso en el nombre
@@ -198,7 +211,7 @@ func _play_outro_animation() -> void:
 	tween.tween_property(self, "modulate:a", 0.0, 1.0)
 	
 	# Mover hacia arriba
-	tween.tween_property(self, "position:y", -100, 1.0)
+	tween.tween_property(self, "position:y", 100, 1.0)
 	
 	await tween.finished
 	queue_free()

@@ -1,0 +1,406 @@
+[gd_scene load_steps=5 format=3 uid="uid://bkniyirdof3ip"]
+
+[ext_resource type="Script" uid="uid://bbnh23qxyoke3" path="res://scripts/ui/loading_screen.gd" id="1"]
+[ext_resource type="Theme" uid="uid://c8j5nan2pqr4t" path="res://themes/lobby_corporate_theme.tres" id="1_s2kth"]
+[ext_resource type="Script" uid="uid://c20kegkq6h2pa" path="res://scripts/ui/loading_control_demo.gd" id="2"]
+[ext_resource type="Script" uid="uid://c4n1evj3fkuls" path="res://scripts/ui/loading_comm_wheel_demo.gd" id="3"]
+
+[node name="LoadingScreen" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme = ExtResource("1_s2kth")
+script = ExtResource("1")
+minimum_display_time = 12.0
+
+[node name="Background" type="ColorRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.118, 0.227, 0.373, 1)
+
+[node name="BackgroundPattern" type="ColorRect" parent="Background"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(1, 1, 1, 0.05)
+
+[node name="FloatingDocuments" type="Control" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="HeaderContainer" type="PanelContainer" parent="."]
+layout_mode = 1
+anchors_preset = 10
+anchor_right = 1.0
+offset_left = 98.0
+offset_top = 78.0
+offset_right = -100.0
+offset_bottom = 162.0
+grow_horizontal = 2
+
+[node name="HBox" type="HBoxContainer" parent="HeaderContainer"]
+layout_mode = 2
+theme_override_constants/separation = 16
+
+[node name="IconPanel" type="Panel" parent="HeaderContainer/HBox"]
+custom_minimum_size = Vector2(80, 80)
+layout_mode = 2
+
+[node name="Icon" type="Label" parent="HeaderContainer/HBox/IconPanel"]
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -20.0
+offset_top = -20.0
+offset_right = 20.0
+offset_bottom = 20.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_font_sizes/font_size = 40
+text = "☕"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="TextContainer" type="VBoxContainer" parent="HeaderContainer/HBox"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 4
+
+[node name="Title" type="Label" parent="HeaderContainer/HBox/TextContainer"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 24
+text = "COFFEEBRAKERS"
+
+[node name="Version" type="Label" parent="HeaderContainer/HBox/TextContainer"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 12
+text = "Sistema de Gestión v0.9.0"
+
+[node name="ProgressInfo" type="VBoxContainer" parent="HeaderContainer/HBox"]
+layout_mode = 2
+size_flags_vertical = 4
+alignment = 1
+
+[node name="Label" type="Label" parent="HeaderContainer/HBox/ProgressInfo"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 10
+text = "CARGANDO"
+horizontal_alignment = 2
+
+[node name="Percent" type="Label" parent="HeaderContainer/HBox/ProgressInfo"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.889, 0.752, 0.247, 1)
+theme_override_font_sizes/font_size = 28
+text = "54%"
+horizontal_alignment = 2
+
+[node name="CenterContainer" type="CenterContainer" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_top = 80.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="MainCard" type="PanelContainer" parent="CenterContainer"]
+custom_minimum_size = Vector2(1000, 0)
+layout_mode = 2
+
+[node name="VBox" type="VBoxContainer" parent="CenterContainer/MainCard"]
+layout_mode = 2
+theme_override_constants/separation = 20
+
+[node name="LoadingSection" type="VBoxContainer" parent="CenterContainer/MainCard/VBox"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="HBox" type="HBoxContainer" parent="CenterContainer/MainCard/VBox/LoadingSection"]
+layout_mode = 2
+theme_override_constants/separation = 16
+
+[node name="SpinnerContainer" type="CenterContainer" parent="CenterContainer/MainCard/VBox/LoadingSection/HBox"]
+custom_minimum_size = Vector2(60, 60)
+layout_mode = 2
+
+[node name="LoadingIcon" type="Label" parent="CenterContainer/MainCard/VBox/LoadingSection/HBox/SpinnerContainer"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 40
+text = "⚙️"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="MessageContainer" type="VBoxContainer" parent="CenterContainer/MainCard/VBox/LoadingSection/HBox"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 4
+
+[node name="Message" type="Label" parent="CenterContainer/MainCard/VBox/LoadingSection/HBox/MessageContainer"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 14
+text = "Procesando solicitud de acceso..."
+
+[node name="Dots" type="Label" parent="CenterContainer/MainCard/VBox/LoadingSection/HBox/MessageContainer"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.5, 0.5, 0.5, 1)
+theme_override_font_sizes/font_size = 12
+text = "Por favor espere..."
+
+[node name="ProgressSection" type="VBoxContainer" parent="CenterContainer/MainCard/VBox"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="ProgressHeader" type="HBoxContainer" parent="CenterContainer/MainCard/VBox/ProgressSection"]
+layout_mode = 2
+
+[node name="Label" type="Label" parent="CenterContainer/MainCard/VBox/ProgressSection/ProgressHeader"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 10
+text = "PROGRESO"
+
+[node name="Value" type="Label" parent="CenterContainer/MainCard/VBox/ProgressSection/ProgressHeader"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.118, 0.227, 0.373, 1)
+theme_override_font_sizes/font_size = 12
+text = "54%"
+
+[node name="ProgressBarContainer" type="Panel" parent="CenterContainer/MainCard/VBox/ProgressSection"]
+custom_minimum_size = Vector2(0, 24)
+layout_mode = 2
+
+[node name="Bar" type="ProgressBar" parent="CenterContainer/MainCard/VBox/ProgressSection/ProgressBarContainer"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -1.0
+offset_right = -1.0
+grow_horizontal = 2
+grow_vertical = 2
+show_percentage = false
+
+[node name="Fill" type="ColorRect" parent="CenterContainer/MainCard/VBox/ProgressSection/ProgressBarContainer/Bar"]
+layout_mode = 0
+offset_right = 500.0
+offset_bottom = 24.0
+color = Color(0.118, 0.227, 0.373, 1)
+
+[node name="StatusSection" type="HBoxContainer" parent="CenterContainer/MainCard/VBox"]
+layout_mode = 2
+theme_override_constants/separation = 20
+
+[node name="Status1" type="HBoxContainer" parent="CenterContainer/MainCard/VBox/StatusSection"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 8
+
+[node name="Indicator" type="ColorRect" parent="CenterContainer/MainCard/VBox/StatusSection/Status1"]
+custom_minimum_size = Vector2(8, 8)
+layout_mode = 2
+color = Color(0.5, 0.5, 0.5, 1)
+
+[node name="Label" type="Label" parent="CenterContainer/MainCard/VBox/StatusSection/Status1"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 10
+text = "SERVIDOR"
+
+[node name="Status2" type="HBoxContainer" parent="CenterContainer/MainCard/VBox/StatusSection"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 8
+
+[node name="Indicator" type="ColorRect" parent="CenterContainer/MainCard/VBox/StatusSection/Status2"]
+custom_minimum_size = Vector2(8, 8)
+layout_mode = 2
+color = Color(0.5, 0.5, 0.5, 1)
+
+[node name="Label" type="Label" parent="CenterContainer/MainCard/VBox/StatusSection/Status2"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 10
+text = "DATOS"
+
+[node name="Status3" type="HBoxContainer" parent="CenterContainer/MainCard/VBox/StatusSection"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 8
+
+[node name="Indicator" type="ColorRect" parent="CenterContainer/MainCard/VBox/StatusSection/Status3"]
+custom_minimum_size = Vector2(8, 8)
+layout_mode = 2
+color = Color(0.5, 0.5, 0.5, 1)
+
+[node name="Label" type="Label" parent="CenterContainer/MainCard/VBox/StatusSection/Status3"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 10
+text = "RECURSOS"
+
+[node name="Separator1" type="HSeparator" parent="CenterContainer/MainCard/VBox"]
+layout_mode = 2
+
+[node name="ContentHBox" type="HBoxContainer" parent="CenterContainer/MainCard/VBox"]
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_constants/separation = 20
+
+[node name="LeftPanel" type="VBoxContainer" parent="CenterContainer/MainCard/VBox/ContentHBox"]
+layout_mode = 2
+theme_override_constants/separation = 16
+
+[node name="EmployeeSection" type="VBoxContainer" parent="CenterContainer/MainCard/VBox/ContentHBox/LeftPanel"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="Header" type="Label" parent="CenterContainer/MainCard/VBox/ContentHBox/LeftPanel/EmployeeSection"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 12
+text = "👤 EMPLEADO EN MISIÓN"
+
+[node name="Content" type="PanelContainer" parent="CenterContainer/MainCard/VBox/ContentHBox/LeftPanel/EmployeeSection"]
+layout_mode = 2
+
+[node name="VBox" type="VBoxContainer" parent="CenterContainer/MainCard/VBox/ContentHBox/LeftPanel/EmployeeSection/Content"]
+layout_mode = 2
+
+[node name="HBox" type="HBoxContainer" parent="CenterContainer/MainCard/VBox/ContentHBox/LeftPanel/EmployeeSection/Content/VBox"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="Icon" type="Label" parent="CenterContainer/MainCard/VBox/ContentHBox/LeftPanel/EmployeeSection/Content/VBox/HBox"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 32
+text = "🛡️"
+
+[node name="Info" type="VBoxContainer" parent="CenterContainer/MainCard/VBox/ContentHBox/LeftPanel/EmployeeSection/Content/VBox/HBox"]
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="NameLabel" type="Label" parent="CenterContainer/MainCard/VBox/ContentHBox/LeftPanel/EmployeeSection/Content/VBox/HBox/Info"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 16
+text = "Sir Reginald"
+
+[node name="RoleLabel" type="Label" parent="CenterContainer/MainCard/VBox/ContentHBox/LeftPanel/EmployeeSection/Content/VBox/HBox/Info"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.5, 0.5, 0.5, 1)
+theme_override_font_sizes/font_size = 12
+text = "Caballero Corporativo"
+
+[node name="DestinationSection" type="VBoxContainer" parent="CenterContainer/MainCard/VBox/ContentHBox/LeftPanel"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="Header" type="Label" parent="CenterContainer/MainCard/VBox/ContentHBox/LeftPanel/DestinationSection"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 12
+text = "📍 DESTINO"
+
+[node name="Content" type="PanelContainer" parent="CenterContainer/MainCard/VBox/ContentHBox/LeftPanel/DestinationSection"]
+layout_mode = 2
+
+[node name="VBox" type="VBoxContainer" parent="CenterContainer/MainCard/VBox/ContentHBox/LeftPanel/DestinationSection/Content"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="LocationLabel" type="Label" parent="CenterContainer/MainCard/VBox/ContentHBox/LeftPanel/DestinationSection/Content/VBox"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 14
+text = "Sótano de Archivos - Piso B-3"
+
+[node name="ObjectiveLabel" type="Label" parent="CenterContainer/MainCard/VBox/ContentHBox/LeftPanel/DestinationSection/Content/VBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.5, 0.5, 0.5, 1)
+theme_override_font_sizes/font_size = 12
+text = "Objetivo: Recuperar el informe Q4 perdido"
+
+[node name="RightPanel" type="VBoxContainer" parent="CenterContainer/MainCard/VBox/ContentHBox"]
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="ControlsSection" type="VBoxContainer" parent="CenterContainer/MainCard/VBox/ContentHBox/RightPanel"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="Header" type="Label" parent="CenterContainer/MainCard/VBox/ContentHBox/RightPanel/ControlsSection"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 12
+text = "🎮 CONTROLES"
+
+[node name="DemosContainer" type="HBoxContainer" parent="CenterContainer/MainCard/VBox/ContentHBox/RightPanel/ControlsSection"]
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_constants/separation = 12
+
+[node name="MovementDemo" type="Control" parent="CenterContainer/MainCard/VBox/ContentHBox/RightPanel/ControlsSection/DemosContainer"]
+custom_minimum_size = Vector2(200, 200)
+layout_mode = 2
+size_flags_horizontal = 3
+script = ExtResource("2")
+
+[node name="CommDemo" type="Control" parent="CenterContainer/MainCard/VBox/ContentHBox/RightPanel/ControlsSection/DemosContainer"]
+custom_minimum_size = Vector2(200, 200)
+layout_mode = 2
+size_flags_horizontal = 3
+script = ExtResource("3")
+
+[node name="Separator2" type="HSeparator" parent="CenterContainer/MainCard/VBox"]
+layout_mode = 2
+
+[node name="TipSection" type="PanelContainer" parent="CenterContainer/MainCard/VBox"]
+layout_mode = 2
+
+[node name="HBox" type="HBoxContainer" parent="CenterContainer/MainCard/VBox/TipSection"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="Icon" type="Label" parent="CenterContainer/MainCard/VBox/TipSection/HBox"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 20
+text = "💡"
+
+[node name="TipText" type="Label" parent="CenterContainer/MainCard/VBox/TipSection/HBox"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 11
+text = "Consejo: Los enemigos marcados con ⚠️ tienen ataques especiales. ¡Esquívalos!"
+autowrap_mode = 3
+
+[node name="FooterLabel" type="Label" parent="."]
+visible = false
+layout_mode = 1
+anchors_preset = 7
+anchor_left = 0.5
+anchor_top = 1.0
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_left = -200.0
+offset_top = -40.0
+offset_right = 200.0
+offset_bottom = -20.0
+grow_horizontal = 2
+grow_vertical = 0
+theme_override_colors/font_color = Color(1, 1, 1, 0.4)
+theme_override_font_sizes/font_size = 10
+text = "© 2025 RogueCorp™ - Todos los derechos reservados"
+horizontal_alignment = 1
+
+[node name="SkipTimer" type="Timer" parent="."]
+one_shot = true

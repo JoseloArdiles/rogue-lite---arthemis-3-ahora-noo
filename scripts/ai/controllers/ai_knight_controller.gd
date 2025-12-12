@@ -8,13 +8,13 @@ class_name AIKnightController
 
 # Configuración específica del Knight
 ## Rango máximo para perseguir enemigos en píxeles
-@export var chase_range: float = 400.0
+@export var chase_range: float = 1200.0
 
 ## Rango de ataque cuerpo a cuerpo en píxeles
-@export var melee_attack_range: float = 80.0
+@export var melee_attack_range: float = 240.0
 
 ## Rango para detectar y proteger aliados en peligro en píxeles
-@export var protect_range: float = 200.0
+@export var protect_range: float = 1000.0
 
 ## Umbral de HP para proteger aliados (0.5 = proteger si HP < 50%)
 @export_range(0.0, 1.0) var ally_hp_threshold: float = 0.5

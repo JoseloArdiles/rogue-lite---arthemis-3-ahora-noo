@@ -1,0 +1,256 @@
+[gd_scene load_steps=5 format=3 uid="uid://6cgvtantbbrr"]
+
+[ext_resource type="Script" uid="uid://dwq1o7iwsxbgb" path="res://scripts/ui/menus/in_game_menu.gd" id="1_menu"]
+[ext_resource type="PackedScene" uid="uid://d0c4gkhc05teb" path="res://scenes/ui/menus/Options.tscn" id="2_options"]
+[ext_resource type="PackedScene" uid="uid://dtkcbt27ib1ve" path="res://scenes/ui/sticky_note.tscn" id="3_sticky"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_panel"]
+content_margin_left = 0.0
+content_margin_top = 0.0
+content_margin_right = 0.0
+content_margin_bottom = 0.0
+bg_color = Color(0.95, 0.93, 0.9, 0.98)
+border_width_left = 3
+border_width_top = 3
+border_width_right = 3
+border_width_bottom = 3
+border_color = Color(0.75, 0.6, 0.3, 1)
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_right = 8
+corner_radius_bottom_left = 8
+shadow_color = Color(0, 0, 0, 0.3)
+shadow_size = 8
+shadow_offset = Vector2(4, 4)
+
+[node name="InGameMenu" type="CanvasLayer"]
+layer = 100
+script = ExtResource("1_menu")
+
+[node name="DimOverlay" type="ColorRect" parent="."]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.1, 0.1, 0.15, 0.7)
+
+[node name="MenuPanel" type="Panel" parent="."]
+custom_minimum_size = Vector2(500, 600)
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -250.0
+offset_top = -300.0
+offset_right = 250.0
+offset_bottom = 300.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_panel")
+
+[node name="MainContainer" type="VBoxContainer" parent="MenuPanel"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/separation = 0
+
+[node name="HeaderContainer" type="PanelContainer" parent="MenuPanel/MainContainer"]
+custom_minimum_size = Vector2(0, 140)
+layout_mode = 2
+
+[node name="HeaderBG" type="ColorRect" parent="MenuPanel/MainContainer/HeaderContainer"]
+layout_mode = 2
+color = Color(0.1, 0.15, 0.25, 1)
+
+[node name="HeaderContent" type="VBoxContainer" parent="MenuPanel/MainContainer/HeaderContainer"]
+layout_mode = 2
+theme_override_constants/separation = 8
+alignment = 1
+
+[node name="IconContainer" type="CenterContainer" parent="MenuPanel/MainContainer/HeaderContainer/HeaderContent"]
+layout_mode = 2
+
+[node name="IconBG" type="Panel" parent="MenuPanel/MainContainer/HeaderContainer/HeaderContent/IconContainer"]
+custom_minimum_size = Vector2(70, 70)
+layout_mode = 2
+
+[node name="PanelBG" type="ColorRect" parent="MenuPanel/MainContainer/HeaderContainer/HeaderContent/IconContainer/IconBG"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.89, 0.75, 0.25, 0.2)
+
+[node name="PauseIcon" type="Label" parent="MenuPanel/MainContainer/HeaderContainer/HeaderContent/IconContainer"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 42
+text = "⏸"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="TitleContainer" type="VBoxContainer" parent="MenuPanel/MainContainer/HeaderContainer/HeaderContent"]
+layout_mode = 2
+theme_override_constants/separation = 4
+
+[node name="TitleLabel" type="Label" parent="MenuPanel/MainContainer/HeaderContainer/HeaderContent/TitleContainer"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.89, 0.75, 0.25, 1)
+theme_override_font_sizes/font_size = 32
+text = "PAUSA"
+horizontal_alignment = 1
+
+[node name="SubtitleLabel" type="Label" parent="MenuPanel/MainContainer/HeaderContainer/HeaderContent/TitleContainer"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.7, 0.7, 0.7, 1)
+theme_override_font_sizes/font_size = 12
+text = "El tiempo no espera a nadie... excepto ahora"
+horizontal_alignment = 1
+
+[node name="StatsContainer" type="PanelContainer" parent="MenuPanel/MainContainer"]
+custom_minimum_size = Vector2(0, 80)
+layout_mode = 2
+
+[node name="StatsBG" type="ColorRect" parent="MenuPanel/MainContainer/StatsContainer"]
+layout_mode = 2
+color = Color(0.85, 0.83, 0.8, 1)
+
+[node name="StatsGrid" type="HBoxContainer" parent="MenuPanel/MainContainer/StatsContainer"]
+layout_mode = 2
+theme_override_constants/separation = 20
+alignment = 1
+
+[node name="FloorStat" type="VBoxContainer" parent="MenuPanel/MainContainer/StatsContainer/StatsGrid"]
+custom_minimum_size = Vector2(120, 0)
+layout_mode = 2
+theme_override_constants/separation = 4
+alignment = 1
+
+[node name="ValueLabel" type="Label" parent="MenuPanel/MainContainer/StatsContainer/StatsGrid/FloorStat"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.1, 0.15, 0.25, 1)
+theme_override_font_sizes/font_size = 28
+text = "7"
+horizontal_alignment = 1
+
+[node name="NameLabel" type="Label" parent="MenuPanel/MainContainer/StatsContainer/StatsGrid/FloorStat"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.4, 0.4, 0.4, 1)
+theme_override_font_sizes/font_size = 11
+text = "PISO"
+horizontal_alignment = 1
+
+[node name="Separator" type="VSeparator" parent="MenuPanel/MainContainer/StatsContainer/StatsGrid"]
+custom_minimum_size = Vector2(2, 0)
+layout_mode = 2
+
+[node name="TasksStat" type="VBoxContainer" parent="MenuPanel/MainContainer/StatsContainer/StatsGrid"]
+custom_minimum_size = Vector2(180, 0)
+layout_mode = 2
+theme_override_constants/separation = 4
+alignment = 1
+
+[node name="ValueLabel" type="Label" parent="MenuPanel/MainContainer/StatsContainer/StatsGrid/TasksStat"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.1, 0.15, 0.25, 1)
+theme_override_font_sizes/font_size = 28
+text = "23"
+horizontal_alignment = 1
+
+[node name="NameLabel" type="Label" parent="MenuPanel/MainContainer/StatsContainer/StatsGrid/TasksStat"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.4, 0.4, 0.4, 1)
+theme_override_font_sizes/font_size = 11
+text = "TAREAS COMPLETADAS"
+horizontal_alignment = 1
+
+[node name="ButtonsContainer" type="VBoxContainer" parent="MenuPanel/MainContainer"]
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_constants/separation = 12
+alignment = 1
+
+[node name="Spacer1" type="Control" parent="MenuPanel/MainContainer/ButtonsContainer"]
+custom_minimum_size = Vector2(0, 20)
+layout_mode = 2
+
+[node name="ResumeButton" type="Button" parent="MenuPanel/MainContainer/ButtonsContainer"]
+custom_minimum_size = Vector2(400, 60)
+layout_mode = 2
+size_flags_horizontal = 4
+theme_override_colors/font_color = Color(0.1, 0.1, 0.1, 1)
+theme_override_colors/font_pressed_color = Color(1, 1, 1, 1)
+theme_override_font_sizes/font_size = 20
+text = "CONTINUAR TRABAJO"
+
+[node name="OptionsButton" type="Button" parent="MenuPanel/MainContainer/ButtonsContainer"]
+custom_minimum_size = Vector2(400, 50)
+layout_mode = 2
+size_flags_horizontal = 4
+theme_override_font_sizes/font_size = 18
+text = "CONFIGURACIÓN"
+
+[node name="MainMenuButton" type="Button" parent="MenuPanel/MainContainer/ButtonsContainer"]
+custom_minimum_size = Vector2(400, 50)
+layout_mode = 2
+size_flags_horizontal = 4
+theme_override_font_sizes/font_size = 18
+text = "MENÚ PRINCIPAL"
+
+[node name="Separator" type="HSeparator" parent="MenuPanel/MainContainer/ButtonsContainer"]
+custom_minimum_size = Vector2(0, 20)
+layout_mode = 2
+
+[node name="QuitButton" type="Button" parent="MenuPanel/MainContainer/ButtonsContainer"]
+custom_minimum_size = Vector2(400, 50)
+layout_mode = 2
+size_flags_horizontal = 4
+theme_override_colors/font_color = Color(0.7, 0.2, 0.2, 1)
+theme_override_font_sizes/font_size = 18
+text = "🚪 RENUNCIAR"
+
+[node name="Spacer2" type="Control" parent="MenuPanel/MainContainer/ButtonsContainer"]
+custom_minimum_size = Vector2(0, 20)
+layout_mode = 2
+
+[node name="FooterContainer" type="PanelContainer" parent="MenuPanel/MainContainer"]
+custom_minimum_size = Vector2(0, 60)
+layout_mode = 2
+
+[node name="FooterBG" type="ColorRect" parent="MenuPanel/MainContainer/FooterContainer"]
+layout_mode = 2
+color = Color(0.85, 0.83, 0.8, 0.5)
+
+[node name="FooterButtons" type="HBoxContainer" parent="MenuPanel/MainContainer/FooterContainer"]
+layout_mode = 2
+theme_override_constants/separation = 16
+alignment = 1
+
+[node name="VolumeButton" type="Button" parent="MenuPanel/MainContainer/FooterContainer/FooterButtons"]
+custom_minimum_size = Vector2(50, 40)
+layout_mode = 2
+theme_override_font_sizes/font_size = 20
+text = "🔊"
+
+[node name="HelpButton" type="Button" parent="MenuPanel/MainContainer/FooterContainer/FooterButtons"]
+custom_minimum_size = Vector2(50, 40)
+layout_mode = 2
+theme_override_font_sizes/font_size = 20
+text = "❓"
+
+[node name="StickyNote" parent="MenuPanel" instance=ExtResource("3_sticky")]
+visible = false
+layout_mode = 1
+offset_left = 520.0
+offset_top = 250.0
+offset_right = 670.0
+offset_bottom = 350.0
+
+[node name="OptionsPanel" parent="." instance=ExtResource("2_options")]
+visible = false

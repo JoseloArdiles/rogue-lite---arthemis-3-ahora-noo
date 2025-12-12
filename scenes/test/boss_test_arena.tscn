@@ -1,0 +1,74 @@
+[gd_scene load_steps=10 format=3 uid="uid://dahoaeof5nbn"]
+
+[ext_resource type="Script" uid="uid://bdvecb1ust35s" path="res://scripts/test/boss_test_arena.gd" id="1_arena"]
+[ext_resource type="PackedScene" uid="uid://dp3nwr74gnc13" path="res://enemies/boss/deadline_boss.tscn" id="2_boss"]
+[ext_resource type="Texture2D" uid="uid://qq6qsgqldesl" path="res://assets/OFFICE2/pisos/FLOOR1.png" id="2_fbw3s"]
+[ext_resource type="Script" uid="uid://cluncu5lytedc" path="res://scripts/test/boss_debug_ui.gd" id="3_ui"]
+
+[sub_resource type="Environment" id="Environment_1"]
+background_mode = 3
+glow_enabled = true
+glow_intensity = 0.3
+
+[sub_resource type="CameraAttributesPractical" id="CameraAttributesPractical_1"]
+
+[sub_resource type="NavigationPolygon" id="NavigationPolygon_1"]
+vertices = PackedVector2Array(50, 50, 1950, 50, 1950, 1450, 50, 1450)
+polygons = Array[PackedInt32Array]([PackedInt32Array(0, 1, 2, 3)])
+outlines = Array[PackedVector2Array]([PackedVector2Array(50, 50, 1950, 50, 1950, 1450, 50, 1450, 50, 50)])
+
+[sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_epyf7"]
+texture = ExtResource("2_fbw3s")
+texture_region_size = Vector2i(64, 64)
+0:0/0 = 0
+
+[sub_resource type="TileSet" id="TileSet_ivsd1"]
+tile_size = Vector2i(64, 64)
+sources/2 = SubResource("TileSetAtlasSource_epyf7")
+
+[node name="BossTestArena" type="Node2D"]
+script = ExtResource("1_arena")
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+environment = SubResource("Environment_1")
+camera_attributes = SubResource("CameraAttributesPractical_1")
+
+[node name="NavigationRegion2D" type="NavigationRegion2D" parent="."]
+navigation_polygon = SubResource("NavigationPolygon_1")
+
+[node name="TileMapLayer" type="TileMapLayer" parent="NavigationRegion2D"]
+rotation = -0.23751959
+tile_set = SubResource("TileSet_ivsd1")
+collision_visibility_mode = 1
+
+[node name="DeadlineBoss" parent="." instance=ExtResource("2_boss")]
+position = Vector2(1200, 700)
+
+[node name="Camera2D" type="Camera2D" parent="."]
+position = Vector2(1000, 750)
+zoom = Vector2(0.8, 0.8)
+
+[node name="CanvasLayer" type="CanvasLayer" parent="."]
+layer = 100
+
+[node name="BossDebugUI" type="Control" parent="CanvasLayer"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("3_ui")
+
+[node name="BackgroundMusic" type="AudioStreamPlayer" parent="."]
+autoplay = true
+
+[node name="ArenaLabel" type="Label" parent="."]
+offset_left = 850.0
+offset_top = 20.0
+offset_right = 1150.0
+offset_bottom = 60.0
+theme_override_font_sizes/font_size = 32
+text = "🎯 BOSS TEST ARENA"
+horizontal_alignment = 1

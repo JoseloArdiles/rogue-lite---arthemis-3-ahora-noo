@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="GameModeConfig" load_steps=2 format=3 uid="uid://nuw6hsdhccnj"]
+
+[ext_resource type="Script" uid="uid://bmkeldbxlbrni" path="res://scripts/game_modes/game_mode_config.gd" id="1_75oaf"]
+
+[resource]
+script = ExtResource("1_75oaf")
+mode_id = "team-ai"
+mode_name = "Equipo Corporativo"
+mode_subtitle = "Con Asistentes IA"
+mode_icon = "👥"
+mode_description = "Forma un equipo con compañeros IA que te ayudarán en tu misión."
+mode_details = Array[String](["Hasta 2 compañeros IA", "Sinergias de equipo", "Estrategia colaborativa"])
+mode_color = Color(0.7458753, 0.74323845, 1.1551381e-06, 1)
+allows_ai_companions = true
+max_ai_companions = 2
+scene_flow = Array[String](["character_selection", "party_composition", "game"])
+skip_party_composition = false
+victory_text = "¡Misión de Equipo Completada!"
+defeat_text = "Equipo Eliminado"
+metadata/_custom_type_script = "uid://bmkeldbxlbrni"

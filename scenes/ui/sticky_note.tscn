@@ -1,0 +1,18 @@
+[gd_scene load_steps=2 format=3 uid="uid://dtkcbt27ib1ve"]
+
+[ext_resource type="Script" path="res://scripts/ui/sticky_note.gd" id="1_sticky"]
+
+[node name="StickyNote" type="Control"]
+layout_mode = 3
+anchors_preset = 0
+offset_right = 150.0
+offset_bottom = 100.0
+script = ExtResource("1_sticky")
+note_title = "💡 TIP:"
+note_lines = Array[String](["Presiona ESC", "para continuar"])
+note_color = Color(1, 0.95, 0.4, 1)
+note_rotation = 5.0
+enable_shadow = true
+enable_float_animation = true
+float_speed = 2.0
+float_amplitude = 8.0

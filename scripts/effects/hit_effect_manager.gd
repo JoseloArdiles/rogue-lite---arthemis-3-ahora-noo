@@ -35,6 +35,10 @@ func play_hit_effects(
 	var is_local_event = _is_local_event(target)
 	var is_damage_to_player = target.is_in_group("playable_character")
 	
+	if not is_heal:
+		AudioManager.play_impact_sound(amount, is_critical)
+	else:
+		AudioManager.play_heal_sound(is_critical)	
 	# 🆕 VERIFICAR FILTROS
 	if not config.should_show_effects(is_local_event, is_damage_to_player):
 		return

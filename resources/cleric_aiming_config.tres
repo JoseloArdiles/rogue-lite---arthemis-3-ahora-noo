@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="AimingIndicatorConfig" load_steps=2 format=3 uid="uid://d1pfjmhjyurhk"]
+
+[ext_resource type="Script" uid="uid://cw2f0fmnbn2tc" path="res://resources/aiming_indicator_config.gd" id="1_ihmu6"]
+
+[resource]
+script = ExtResource("1_ihmu6")
+trajectory_style = 2
+impact_enabled = false
+range_enabled = false
+metadata/_custom_type_script = "uid://cw2f0fmnbn2tc"

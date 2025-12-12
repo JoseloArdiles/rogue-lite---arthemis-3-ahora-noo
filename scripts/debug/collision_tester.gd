@@ -22,8 +22,8 @@ func _ready() -> void:
 func _test_configurations() -> void:
 	print(" Testing collision configurations...")
 	
-	for config_name in Constants.COLLISION_CONFIG:
-		var config = Constants.COLLISION_CONFIG[config_name]
+	for config_name in constants.COLLISION_CONFIG:
+		var config = constants.COLLISION_CONFIG[config_name]
 		print("  ✓ %s: Layer=%d, Mask=%d" % [config_name, config.layer, config.mask])
 
 func _validate_scene_collisions() -> void:
@@ -34,18 +34,18 @@ func _validate_scene_collisions() -> void:
 	for player in players:
 		if player is CollisionObject2D:
 			print("\n  Player: " + str(player.name))
-			Constants.debug_collision(player)
+			constants.debug_collision(player)
 	
 	# Validar enemigos
 	var enemies = get_tree().get_nodes_in_group("enemies")
 	for enemy in enemies:
 		if enemy is CollisionObject2D:
 			print("\n  Enemy: " + str(enemy.name))
-			Constants.debug_collision(enemy)
+			constants.debug_collision(enemy)
 	
 	# Validar proyectiles
 	var projectiles = get_tree().get_nodes_in_group("projectiles")
 	for proj in projectiles:
 		if proj is CollisionObject2D:
 			print("\n  Projectile: " + str(proj.name))
-			Constants.debug_collision(proj)
+			constants.debug_collision(proj)

@@ -28,9 +28,12 @@ func _get_transition() -> int:
 func _enter_state(_previous_state: int, new_state: int) -> void:
 	match new_state:
 		states.chase:
-			animation_player.play("fly")
+			call_deferred("_play_animation", "fly")
 		states.hurt:
-			animation_player.play("hurt")
+			call_deferred("_play_animation", "hurt")
 		states.dead:
-			animation_player.play("dead")
+			call_deferred("_play_animation", "dead")
+func _play_animation(anim_name: String) -> void:
+	if animation_player:
+		animation_player.play(anim_name)
 			
